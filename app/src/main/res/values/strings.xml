@@ -236,25 +236,25 @@
     <string name="you_cannot_remove_this_preset">You cannot remove this preset</string>
     <string name="you_cannot_remove_this_component_version">You cannot remove this component version</string>
     <string name="screen_size_help"><![CDATA[
-        Game resolution. <b>Native</b> matches your phone's screen (sharpest). Lower it (for example 1280x720) if a game lags, or raise it if the picture is blurry. Most games work best at 16:9.
+        Game resolution. <b>Native</b> matches your phone\'s screen (sharpest). Lower it (for example 1280x720) if a game lags, or raise it if the picture is blurry. Most games work best at 16:9.
     ]]></string>
     <string name="screen_orientation_help"><![CDATA[
-        Direction of the game picture. Landscape suits most games; choose Portrait for vertical games, or Auto to follow the phone's rotation.
+        Direction of the game picture. Landscape suits most games; choose Portrait for vertical games, or Auto to follow the phone\'s rotation.
     ]]></string>
     <string name="swap_resolution_help"><![CDATA[
-        Swaps width and height of the chosen resolution. Turn it on only when a game's picture is rotated 90 degrees sideways. Leave it off normally.
+        Swaps width and height of the chosen resolution. Turn it on only when a game\'s picture is rotated 90 degrees sideways. Leave it off normally.
     ]]></string>
     <string name="wine_version_help"><![CDATA[
         The Wine runtime used by this container. You only need to choose here if more than one Wine version is installed; the built-in version is fine for most games.
     ]]></string>
     <string name="graphics_driver_help"><![CDATA[
-        How games draw 3D graphics on your phone's GPU. The app picks a good default automatically (Turnip for Snapdragon/Adreno, Vortek for most other GPUs); leave it unless you see black screens, flicker or crashes. Switch driver or version and restart the game if needed.
+        How games draw 3D graphics on your phone\'s GPU. The app picks a good default automatically (Turnip for Snapdragon/Adreno, Vortek for most other GPUs); leave it unless you see black screens, flicker or crashes. Switch driver or version and restart the game if needed.
     ]]></string>
     <string name="audio_driver_help"><![CDATA[
         How Windows sound is sent to your phone. ALSA is the default and usually works. Try PulseAudio if there is no sound or the audio crackles.
     ]]></string>
     <string name="hud_mode_help"><![CDATA[
-        Shows an on-screen frame-rate overlay. "FPS only" is handy for checking performance; turn it off when you don't need it.
+        Shows an on-screen frame-rate overlay. \"FPS only\" is handy for checking performance; turn it off when you don\'t need it.
     ]]></string>
     <string name="input_controls_help"><![CDATA[
         The virtual touch controls shown over the game. Pick an existing profile; you can edit layouts from the Input Controls menu.
@@ -266,7 +266,7 @@
         Windows desktop wallpaper. Choose an image or a solid color; it does not affect games.
     ]]></string>
     <string name="dpi_font_size_help"><![CDATA[
-        Size of Windows text and controls. Raise it if text is too small, lower it if windows don't fit; the default suits most games.
+        Size of Windows text and controls. Raise it if text is too small, lower it if windows don\'t fit; the default suits most games.
     ]]></string>
     <string name="mouse_warp_override_help"><![CDATA[
         Controls how the mouse is re-centered in DirectInput games. Change it only if the mouse jumps or keeps leaving the window; Disabled is the default.
@@ -275,22 +275,22 @@
         How gamepad input is mapped for DirectInput games. Standard is the default; try XInput if the gamepad is not detected or buttons are wrong.
     ]]></string>
     <string name="win_components_help"><![CDATA[
-        Here are the Windows components used by this container. <b>Builtin</b> uses Wine's own implementation; <b>Native</b> uses Windows DLLs. Keep the defaults unless a game guide tells you to change a specific entry.
+        Here are the Windows components used by this container. <b>Builtin</b> uses Wine\'s own implementation; <b>Native</b> uses Windows DLLs. Keep the defaults unless a game guide tells you to change a specific entry.
     ]]></string>
     <string name="env_vars_help"><![CDATA[
-        Advanced start-up variables passed to Wine and Box64. Don't change them unless a guide tells you to; a wrong value can stop games from starting.
+        Advanced start-up variables passed to Wine and Box64. Don\'t change them unless a guide tells you to; a wrong value can stop games from starting.
     ]]></string>
     <string name="drives_help"><![CDATA[
-        Maps a folder on your phone to a Windows drive letter. Phone storage is already mapped as Z:, so normally you don't need to add anything.
+        Maps a folder on your phone to a Windows drive letter. Phone storage is already mapped as Z:, so normally you don\'t need to add anything.
     ]]></string>
     <string name="box64_version_help"><![CDATA[
-        Box64 translates x86_64 Windows programs for your phone's ARM CPU. The default works for most games; switch versions only when a game misbehaves. Extra versions use storage space.
+        Box64 translates x86_64 Windows programs for your phone\'s ARM CPU. The default works for most games; switch versions only when a game misbehaves. Extra versions use storage space.
     ]]></string>
     <string name="box64_preset_help"><![CDATA[
-        Performance is faster but less compatible; Stable and Conservative are slower but safer. Performance is the default. Don't change it if the game runs; try a safer mode if it crashes or shows glitches.
+        Performance is faster but less compatible; Stable and Conservative are slower but safer. Performance is the default. Don\'t change it if the game runs; try a safer mode if it crashes or shows glitches.
     ]]></string>
     <string name="startup_selection_help"><![CDATA[
-        How many background services Wine loads at start-up. Essential is the default and saves memory; try Normal if a game won't start, or Aggressive to save more memory (less compatible).
+        How many background services Wine loads at start-up. Essential is the default and saves memory; try Normal if a game won\'t start, or Aggressive to save more memory (less compatible).
     ]]></string>
     <string name="windows_version_help"><![CDATA[
         Windows version reported to games. Windows 10 is the default; choose an older version only if a classic game requires it. A wrong value can stop the game from starting.

@@ -233,25 +233,32 @@ public abstract class AppUtils {
     public static void showHelpBox(Context context, View anchor, String text) {
         int padding = (int)UnitUtils.dpToPx(8);
         int screenWidthDp = (int)UnitUtils.pxToDp(getScreenWidth());
-        int textViewWidthDp = Math.min(284, screenWidthDp - 40);
         int popupWidthDp = Math.min(300, screenWidthDp - 20);
+        Rect popupPadding = new Rect();
+        PopupWindow popupProbe = new PopupWindow(context);
+        if (popupProbe.getBackground() != null)
+            popupProbe.getBackground().getPadding(popupPadding);
+        int contentWidth = Math.max(1, (int)UnitUtils.dpToPx(popupWidthDp) - popupPadding.left - popupPadding.right);
         TextView textView = new TextView(context);
-        textView.setLayoutParams(new ViewGroup.LayoutParams((int)UnitUtils.dpToPx(textViewWidthDp), ViewGroup.LayoutParams.WRAP_CONTENT));
+        textView.setLayoutParams(new ViewGroup.LayoutParams(contentWidth, ViewGroup.LayoutParams.WRAP_CONTENT));
         textView.setPadding(padding, padding, padding, padding);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         textView.setText(Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY));
-        int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec((int)UnitUtils.dpToPx(textViewWidthDp), View.MeasureSpec.EXACTLY);
+        int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY);
         int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         textView.measure(widthMeasureSpec, heightMeasureSpec);
-        int maxHeight = Math.max((int)UnitUtils.dpToPx(120), getScreenHeight() - (int)UnitUtils.dpToPx(64));
-        if (textView.getMeasuredHeight() <= maxHeight) {
-            showPopupWindow(anchor, textView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(textView.getMeasuredHeight())));
+        int maxFrameHeight = Math.max((int)UnitUtils.dpToPx(120), getScreenHeight() - (int)UnitUtils.dpToPx(64));
+        int maxContentHeight = Math.max(1, maxFrameHeight - popupPadding.top - popupPadding.bottom);
+        if (textView.getMeasuredHeight() <= maxContentHeight) {
+            int frameHeight = textView.getMeasuredHeight() + popupPadding.top + popupPadding.bottom;
+            showPopupWindow(anchor, textView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(frameHeight)));
             return;
         }
         ScrollView scrollView = new ScrollView(context);
         scrollView.setFillViewport(true);
         scrollView.addView(textView);
-        showPopupWindow(anchor, scrollView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(maxHeight)));
+        int frameHeight = maxContentHeight + popupPadding.top + popupPadding.bottom;
+        showPopupWindow(anchor, scrollView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(frameHeight)));
     }
 
     public static int getVersionCode(Context context) {

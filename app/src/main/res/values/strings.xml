@@ -726,7 +726,7 @@
     <string name="ai_diag_no_dialog_changes">The model did not return any usable change.</string>
     <string name="ai_diag_click_missing_window">The target window no longer exists.</string>
     <string name="ai_diag_repeat_error_reason">The same error appeared twice in a row.</string>
-    <string name="ai_diag_privacy_hint">Only Winlator's own internal display and container information are collected; the phone desktop and other apps are never captured. Sending to the model always asks for confirmation first.</string>
+    <string name="ai_diag_privacy_hint">Only Winlator\'s own internal display and container information are collected; the phone desktop and other apps are never captured. Sending to the model always asks for confirmation first.</string>
     <string name="ai_diag_collect_failed_simple">Failed to collect evidence</string>
     <string name="ai_settings_title">AI compatibility diagnosis settings</string>
     <string name="ai_settings_intro">Uses your own OpenAI-compatible endpoint. Screenshots and logs are only sent to the provider you configure when you run a diagnosis; they never pass through a WinlatorCN server. The API key is encrypted with the Android Keystore and stored in a private directory excluded from system backup.</string>

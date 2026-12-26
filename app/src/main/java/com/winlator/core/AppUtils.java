@@ -26,6 +26,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -239,10 +240,15 @@ public abstract class AppUtils {
         textView.setPadding(padding, padding, padding, padding);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         textView.setText(Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY));
-        int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        int widthMeasureSpec = View.MeasureSpec.makeMeasureSpec((int)UnitUtils.dpToPx(textViewWidthDp), View.MeasureSpec.EXACTLY);
         int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         textView.measure(widthMeasureSpec, heightMeasureSpec);
-        showPopupWindow(anchor, textView, popupWidthDp, textView.getMeasuredHeight());
+        int maxHeight = Math.max((int)UnitUtils.dpToPx(120), getScreenHeight() - (int)UnitUtils.dpToPx(64));
+        int popupHeight = Math.min(textView.getMeasuredHeight(), maxHeight);
+        ScrollView scrollView = new ScrollView(context);
+        scrollView.setFillViewport(true);
+        scrollView.addView(textView);
+        showPopupWindow(anchor, scrollView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(popupHeight)));
     }
 
     public static int getVersionCode(Context context) {

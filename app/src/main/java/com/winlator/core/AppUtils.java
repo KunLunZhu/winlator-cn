@@ -244,11 +244,14 @@ public abstract class AppUtils {
         int heightMeasureSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         textView.measure(widthMeasureSpec, heightMeasureSpec);
         int maxHeight = Math.max((int)UnitUtils.dpToPx(120), getScreenHeight() - (int)UnitUtils.dpToPx(64));
-        int popupHeight = Math.min(textView.getMeasuredHeight(), maxHeight);
+        if (textView.getMeasuredHeight() <= maxHeight) {
+            showPopupWindow(anchor, textView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(textView.getMeasuredHeight())));
+            return;
+        }
         ScrollView scrollView = new ScrollView(context);
         scrollView.setFillViewport(true);
         scrollView.addView(textView);
-        showPopupWindow(anchor, scrollView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(popupHeight)));
+        showPopupWindow(anchor, scrollView, popupWidthDp, (int)Math.ceil(UnitUtils.pxToDp(maxHeight)));
     }
 
     public static int getVersionCode(Context context) {

@@ -155,6 +155,36 @@ public class ContainerDetailFragment extends Fragment {
 
         view.findViewById(R.id.BTHelpDXWrapper).setOnClickListener((v) -> AppUtils.showHelpBox(context, v, R.string.dxwrapper_help_content));
 
+        final int[][] helpBindings = {
+                {R.id.BTHelpScreenSize, R.string.screen_size_help},
+                {R.id.BTHelpScreenOrientation, R.string.screen_orientation_help},
+                {R.id.BTHelpSwapResolution, R.string.swap_resolution_help},
+                {R.id.BTHelpWineVersion, R.string.wine_version_help},
+                {R.id.BTHelpGraphicsDriver, R.string.graphics_driver_help},
+                {R.id.BTHelpAudioDriver, R.string.audio_driver_help},
+                {R.id.BTHelpHUDMode, R.string.hud_mode_help},
+                {R.id.BTHelpInputControls, R.string.input_controls_help},
+                {R.id.BTHelpTheme, R.string.theme_help},
+                {R.id.BTHelpBackground, R.string.desktop_background_help},
+                {R.id.BTHelpDpi, R.string.dpi_font_size_help},
+                {R.id.BTHelpMouseWarp, R.string.mouse_warp_override_help},
+                {R.id.BTHelpDInputMapper, R.string.directinput_mapper_type_help},
+                {R.id.BTHelpWinComponents, R.string.win_components_help},
+                {R.id.BTHelpEnvVars, R.string.env_vars_help},
+                {R.id.BTHelpDrives, R.string.drives_help},
+                {R.id.BTHelpBox64Version, R.string.box64_version_help},
+                {R.id.BTHelpBox64Preset, R.string.box64_preset_help},
+                {R.id.BTHelpStartupSelection, R.string.startup_selection_help},
+                {R.id.BTHelpWindowsVersion, R.string.windows_version_help},
+                {R.id.BTHelpProcessorAffinity, R.string.processor_affinity_help},
+                {R.id.BTHelpProcessorAffinity32, R.string.processor_affinity_help},
+        };
+        for (int[] item : helpBindings) {
+            View helpButton = view.findViewById(item[0]);
+            if (helpButton != null)
+                helpButton.setOnClickListener(v -> AppUtils.showHelpBox(context, v, item[1]));
+        }
+
         Spinner sAudioDriver = view.findViewById(R.id.SAudioDriver);
         AppUtils.setSpinnerSelectionFromIdentifier(sAudioDriver, isEditMode() ? container.getAudioDriver() : Container.DEFAULT_AUDIO_DRIVER);
 

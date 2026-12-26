@@ -35,10 +35,19 @@
                     android:layout_weight="1"
                     android:orientation="vertical">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/screen_size" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/screen_size" />
+                        <ImageView
+                            android:id="@+id/BTHelpScreenSize"
+                            style="@style/HelpButton" />
+                    </LinearLayout>
 
                     <Spinner
                         style="@style/ComboBox"
@@ -106,10 +115,19 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/screen_orientation" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/screen_orientation" />
+                    <ImageView
+                        android:id="@+id/BTHelpScreenOrientation"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -131,6 +149,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/swap_resolution"
                         android:layout_marginLeft="8dp" />
+                    <ImageView
+                        android:id="@+id/BTHelpSwapResolution"
+                        style="@style/HelpButton" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -141,10 +162,19 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/wine_version" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wine_version" />
+                    <ImageView
+                        android:id="@+id/BTHelpWineVersion"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <Spinner
                     style="@style/ComboBox"
@@ -152,10 +182,19 @@
                     android:id="@+id/SWineVersion" />
             </LinearLayout>
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/graphics_driver" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/graphics_driver" />
+                <ImageView
+                    android:id="@+id/BTHelpGraphicsDriver"
+                    style="@style/HelpButton" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/LLGraphicsDriver"
@@ -186,10 +225,19 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/audio_driver" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/audio_driver" />
+                <ImageView
+                    android:id="@+id/BTHelpAudioDriver"
+                    style="@style/HelpButton" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -210,10 +258,19 @@
                     android:src="@drawable/icon_audio_settings" />
             </LinearLayout>
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/hud_mode" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hud_mode" />
+                <ImageView
+                    android:id="@+id/BTHelpHUDMode"
+                    style="@style/HelpButton" />
+            </LinearLayout>
 
             <Spinner
                 style="@style/ComboBox"
@@ -221,10 +278,19 @@
                 android:layout_width="match_parent"
                 android:entries="@array/hud_mode_entries" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/input_controls" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/input_controls" />
+                <ImageView
+                    android:id="@+id/BTHelpInputControls"
+                    style="@style/HelpButton" />
+            </LinearLayout>
 
             <Spinner
                 style="@style/ComboBox"
@@ -281,10 +347,19 @@
                     android:layout_marginTop="8dp">
 
                     <LinearLayout style="@style/FieldSet">
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/theme" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/theme" />
+                            <ImageView
+                                android:id="@+id/BTHelpTheme"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <RadioGroup
                             android:id="@+id/RGDesktopTheme"
@@ -306,10 +381,19 @@
                                 android:text="@string/dark" />
                         </RadioGroup>
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/background" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/background" />
+                            <ImageView
+                                android:id="@+id/BTHelpBackground"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -349,10 +433,19 @@
                             android:visibility="gone"
                             android:entries="@array/system_font_entries" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/dpi_font_size" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/dpi_font_size" />
+                            <ImageView
+                                android:id="@+id/BTHelpDpi"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <com.winlator.widget.SeekBar
                             android:id="@+id/SBLogPixels"
@@ -375,20 +468,38 @@
                     android:layout_marginTop="8dp">
 
                     <LinearLayout style="@style/FieldSet">
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/mouse_warp_override" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/mouse_warp_override" />
+                            <ImageView
+                                android:id="@+id/BTHelpMouseWarp"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <Spinner
                             style="@style/ComboBox"
                             android:id="@+id/SMouseWarpOverride"
                             android:layout_width="match_parent" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/directinput_mapper_type" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/directinput_mapper_type" />
+                            <ImageView
+                                android:id="@+id/BTHelpDInputMapper"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <Spinner
                             style="@style/ComboBox"
@@ -409,6 +520,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="4dp">
+                    <ImageView
+                        android:id="@+id/BTHelpWinComponents"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -446,6 +569,18 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="4dp">
+                    <ImageView
+                        android:id="@+id/BTHelpEnvVars"
+                        style="@style/HelpButton" />
+                </LinearLayout>
+
                 <com.winlator.widget.EnvVarsView
                     android:id="@+id/EnvVarsView"
                     android:layout_width="match_parent"
@@ -470,6 +605,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="4dp">
+                    <ImageView
+                        android:id="@+id/BTHelpDrives"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -531,10 +678,19 @@
                     android:layout_marginTop="8dp">
 
                     <LinearLayout style="@style/FieldSet">
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/box64_version" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/box64_version" />
+                            <ImageView
+                                android:id="@+id/BTHelpBox64Version"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -566,10 +722,19 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/box64_preset" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/box64_preset" />
+                            <ImageView
+                                android:id="@+id/BTHelpBox64Preset"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <Spinner
                             style="@style/ComboBox"
@@ -588,10 +753,19 @@
                     android:layout_marginTop="8dp">
 
                     <LinearLayout style="@style/FieldSet">
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/startup_selection" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/startup_selection" />
+                            <ImageView
+                                android:id="@+id/BTHelpStartupSelection"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <Spinner
                             style="@style/ComboBox"
@@ -599,10 +773,19 @@
                             android:id="@+id/SStartupSelection"
                             android:entries="@array/startup_selection_entries" />
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/windows_version" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/windows_version" />
+                            <ImageView
+                                android:id="@+id/BTHelpWindowsVersion"
+                                style="@style/HelpButton" />
+                        </LinearLayout>
 
                         <Spinner
                             style="@style/ComboBox"
@@ -615,11 +798,20 @@
                         android:text="@string/system" />
                 </FrameLayout>
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/processor_affinity"
-                    android:layout_marginTop="8dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/processor_affinity" />
+                    <ImageView
+                        android:id="@+id/BTHelpProcessorAffinity"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <com.winlator.widget.CPUListView
                     android:id="@+id/CPUListView"
@@ -628,11 +820,20 @@
                     android:gravity="center_horizontal"
                     android:layout_marginTop="4dp" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/processor_affinity_32_bit_apps"
-                    android:layout_marginTop="8dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="8dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/processor_affinity_32_bit_apps" />
+                    <ImageView
+                        android:id="@+id/BTHelpProcessorAffinity32"
+                        style="@style/HelpButton" />
+                </LinearLayout>
 
                 <com.winlator.widget.CPUListView
                     android:id="@+id/CPUListViewWoW64"

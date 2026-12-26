@@ -200,8 +200,8 @@
     <string name="advanced">高级</string>
     <string name="box64" translatable="false">Box64</string>
     <string name="system">系统</string>
-    <string name="box64_preset">Box64预设模式(影响程序的速度和稳定性)</string>
-    <string name="box64_version">Box64版本(影响程序的兼容性)</string>
+    <string name="box64_preset">Box64 预设模式</string>
+    <string name="box64_version">Box64 版本</string>
     <string name="letter">卷标</string>
     <string name="target_path">目标路径</string>
     <string name="width">宽度</string>
@@ -234,11 +234,75 @@
     <string name="preset">预设</string>
     <string name="you_cannot_remove_this_preset">您无法删除这个预设参数</string>
     <string name="you_cannot_remove_this_component_version">无法删除此组件版本</string>
+    <string name="screen_size_help"><![CDATA[
+        游戏画面的分辨率。<b>原生</b>跟随手机屏幕，最清晰；卡顿可以调低（如 1280x720），画面模糊可以调高。多数游戏适合 16:9。
+    ]]></string>
+    <string name="screen_orientation_help"><![CDATA[
+        游戏画面的方向。多数游戏选“横屏”；竖屏游戏选“竖屏”；“自动”会随手机旋转。
+    ]]></string>
+    <string name="swap_resolution_help"><![CDATA[
+        把所选分辨率的宽和高对调。只有游戏画面横竖颠倒（转了 90°）时才打开，平时保持关闭。
+    ]]></string>
+    <string name="wine_version_help"><![CDATA[
+        容器使用的 Wine 运行环境。只有安装了多个 Wine 版本时才需要选；一般用内置版本即可。
+    ]]></string>
+    <string name="graphics_driver_help"><![CDATA[
+        游戏画面怎样调用手机 GPU。系统会按机型选默认（骁龙/Adreno 一般用 Turnip，其他一般用 Vortek），通常不用改；只有黑屏、花屏、闪退时才换另一个驱动或旧版本，改完要重启游戏。
+    ]]></string>
+    <string name="audio_driver_help"><![CDATA[
+        Windows 声音输出到手机的方式。默认 ALSA，多数情况能正常用；没声音或爆音时可试 PulseAudio。
+    ]]></string>
+    <string name="hud_mode_help"><![CDATA[
+        在游戏画面上悬浮显示帧率等信息。排查卡顿时可用“仅显示帧率”，平时选“已禁用”即可。
+    ]]></string>
+    <string name="input_controls_help"><![CDATA[
+        游戏画面上显示的虚拟按键布局。选择已创建的配置；布局可在主界面的“虚拟按键”中编辑。
+    ]]></string>
+    <string name="theme_help"><![CDATA[
+        Windows 桌面的外观，只在非全屏游戏时看得到，不影响游戏画面和性能。
+    ]]></string>
+    <string name="desktop_background_help"><![CDATA[
+        Windows 桌面的背景，可选图片或纯色，不影响游戏运行。
+    ]]></string>
+    <string name="dpi_font_size_help"><![CDATA[
+        Windows 界面文字和控件的显示大小。字太小就调大，窗口超出屏幕就调小；一般保持默认。
+    ]]></string>
+    <string name="mouse_warp_override_help"><![CDATA[
+        控制 DirectInput 游戏里鼠标指针的重新定位方式。只有鼠标乱跳、视角乱转或指针移出窗口时才需要改；默认“停用”。
+    ]]></string>
+    <string name="directinput_mapper_type_help"><![CDATA[
+        手柄输入如何转换成 DirectInput。默认 Standard；手柄没反应或按键错乱时可试 XInput。
+    ]]></string>
+    <string name="win_components_help"><![CDATA[
+        这里列出容器用到的 Windows 组件。<b>内置</b>使用 Wine 自带实现，<b>外置</b>使用 Windows 原生 DLL。一般保持默认；只有游戏教程明确要求时，才改对应的一项。
+    ]]></string>
+    <string name="env_vars_help"><![CDATA[
+        传给 Wine 和 Box64 的高级启动变量。教程没要求就不要改；填错可能导致游戏打不开。
+    ]]></string>
+    <string name="drives_help"><![CDATA[
+        把手机上的文件夹映射为 Windows 盘符。手机存储已默认映射为 Z: 盘，通常不需要再添加。
+    ]]></string>
+    <string name="box64_version_help"><![CDATA[
+        Box64 负责把 x86_64 的 Windows 程序翻译给手机的 ARM 芯片运行。默认版本适合大多数游戏；只有某个游戏异常时才换其他版本，装多个版本会占空间。
+    ]]></string>
+    <string name="box64_preset_help"><![CDATA[
+        “性能”更快但兼容性略差，“稳定/保守”更慢但更稳。默认是“性能”；能正常玩就保持默认，闪退或花屏时再换更稳的模式。
+    ]]></string>
+    <string name="startup_selection_help"><![CDATA[
+        启动 Wine 时加载多少后台服务。默认“基本”最省资源；游戏黑屏或进不去时可试“正常”；内存紧张可试“激进”，但兼容性会变差。
+    ]]></string>
+    <string name="windows_version_help"><![CDATA[
+        告诉游戏当前是哪个 Windows 版本。默认 Windows 10；只有老游戏明确要求时才选旧版本，选错可能导致游戏无法启动。
+    ]]></string>
+    <string name="processor_affinity_help"><![CDATA[
+        限制游戏使用手机上的哪些 CPU 核心。默认全选即可；只有老游戏速度异常、卡顿时，才尝试只勾选部分大核。
+    ]]></string>
     <string name="dxwrapper_help_content"><![CDATA[
         <i><b>WineD3D</b></i> 是一个将 DirectX 1-11 转换为 OpenGL 的翻译层。<br /><br />
         <i><b>DXVK</b></i> 是一个将 Direct3D 9-11 转换为 Vulkan 的翻译层。<br /><br />
         <i><b>VKD3D</b></i> 是一个将 Direct3D 12 API 转换为 Vulkan 的翻译层。<br /><br />
-        <i><b>CNC DDraw</b></i> 是 DirectDraw 的一个实现，旨在为经典游戏提供更好的兼容性。
+        <i><b>CNC DDraw</b></i> 是 DirectDraw 的一个实现，旨在为经典游戏提供更好的兼容性。<br /><br />
+        默认：Direct3D 用 DXVK，DirectX 12 用 VKD3D；黑屏或花屏时可试 WineD3D。右侧“…”里是高级参数，看不懂就保持默认。
     ]]></string>
     <string name="box64_env_var_help__dynarec_safeflags" translatable="false"><![CDATA[
         Handling of flags on CALL/RET opcodes<br /><br />
@@ -296,7 +360,7 @@
     <string name="export">导出</string>
     <string name="logs_exported_to">日志导出到</string>
     <string name="general">常用运行库</string>
-    <string name="startup_selection">启动选项(程序无响应请选择"停用")</string>
+    <string name="startup_selection">启动模式（加载哪些后台服务）</string>
     <string name="wine_debug_channel">Wine调试频道</string>
     <string name="save_logs_to_file">保存日志到文件夹</string>
     <string name="save_logcat_to_file">保存logcat日志到文件夹</string>

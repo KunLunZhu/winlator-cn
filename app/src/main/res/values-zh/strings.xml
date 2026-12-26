@@ -253,7 +253,7 @@
         Windows 声音输出到手机的方式。默认 ALSA，多数情况能正常用；没声音或爆音时可试 PulseAudio。
     ]]></string>
     <string name="hud_mode_help"><![CDATA[
-        在游戏画面上悬浮显示帧率等信息。排查卡顿时可用“仅显示帧率”，平时选“已禁用”即可。
+        在游戏画面上悬浮显示帧率等信息。排查卡顿时可用“仅显示帧率 (FPS)”，平时选“已禁用”即可。
     ]]></string>
     <string name="input_controls_help"><![CDATA[
         游戏画面上显示的虚拟按键布局。选择已创建的配置；布局可在主界面的“虚拟按键”中编辑。
@@ -286,7 +286,7 @@
         Box64 负责把 x86_64 的 Windows 程序翻译给手机的 ARM 芯片运行。默认版本适合大多数游戏；只有某个游戏异常时才换其他版本，装多个版本会占空间。
     ]]></string>
     <string name="box64_preset_help"><![CDATA[
-        “性能”更快但兼容性略差，“稳定/保守”更慢但更稳。默认是“性能”；能正常玩就保持默认，闪退或花屏时再换更稳的模式。
+        “性能模式”更快但兼容性略差，“均衡模式”折中，“稳定模式/兼容模式”更慢但更稳。默认“性能模式”；能正常玩就保持默认，闪退或花屏时再换更稳的模式。
     ]]></string>
     <string name="startup_selection_help"><![CDATA[
         启动 Wine 时加载多少后台服务。默认“基本”最省资源；游戏黑屏或进不去时可试“正常”；内存紧张可试“激进”，但兼容性会变差。
@@ -302,7 +302,7 @@
         <i><b>DXVK</b></i> 是一个将 Direct3D 9-11 转换为 Vulkan 的翻译层。<br /><br />
         <i><b>VKD3D</b></i> 是一个将 Direct3D 12 API 转换为 Vulkan 的翻译层。<br /><br />
         <i><b>CNC DDraw</b></i> 是 DirectDraw 的一个实现，旨在为经典游戏提供更好的兼容性。<br /><br />
-        默认：Direct3D 用 DXVK，DirectX 12 用 VKD3D；黑屏或花屏时可试 WineD3D。右侧“…”里是高级参数，看不懂就保持默认。
+        默认：Direct3D 用 DXVK，DirectX 12 用 VKD3D；黑屏或花屏时可试 WineD3D。点右侧齿轮图标可调高级参数，看不懂就保持默认。
     ]]></string>
     <string name="box64_env_var_help__dynarec_safeflags" translatable="false"><![CDATA[
         Handling of flags on CALL/RET opcodes<br /><br />

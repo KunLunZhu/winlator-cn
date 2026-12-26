@@ -505,4 +505,42 @@ public class GLRenderer implements GLSurfaceView.Renderer, WindowManager.OnWindo
         });
         xServerView.requestRender();
     }
+
+    /**
+     * Captures the complete X display (1:1 with xServer.screenInfo) from the current
+     * render list. This only reads Winlator's own framebuffer; no MediaProjection or
+     * screenshot permission is needed and no other Android app is captured.
+     */
+    public void takeScreenScreenshot(final Callback<Bitmap> callback) {
+        xServerView.queueEvent(() -> {
+            Bitmap bitmap = null;
+            RenderTarget renderTarget = null;
+            boolean oldViewportNeedsUpdate = viewportNeedsUpdate;
+            try {
+                int width = xServer.screenInfo.width;
+                int height = xServer.screenInfo.height;
+                renderTarget = new RenderTarget();
+                renderTarget.allocateFramebuffer(width, height);
+                viewportNeedsUpdate = false;
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, renderTarget.getFramebuffer());
+                GLES20.glViewport(0, 0, width, height);
+                drawFrame();
+
+                int[] colors = getPixelsARGB(0, 0, width, height, true);
+                for (int i = 0; i < colors.length; i++) colors[i] |= 0xFF000000;
+                bitmap = Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888);
+            }
+            catch (Throwable ignored) {
+                bitmap = null;
+            }
+            finally {
+                viewportNeedsUpdate = oldViewportNeedsUpdate;
+                GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+                if (renderTarget != null) renderTarget.destroy();
+                if (callback != null) callback.call(bitmap);
+                xServerView.requestRender();
+            }
+        });
+        xServerView.requestRender();
+    }
 }

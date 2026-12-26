@@ -1,0 +1,113 @@
+package com.winlator.aidiag;
+
+import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Fast, offline hints that work without any API key. They never modify settings. */
+public abstract class AiLocalRules {
+    private static final Pattern DLL_AFTER_WORDS = Pattern.compile(
+            "(?i)(?:library|failed to load|could not load|unable to load|cannot find|not found|missing)[^\\n]{0,100}?([A-Za-z0-9_.+-]+\\.dll)");
+    private static final Pattern DLL_BEFORE_WORDS = Pattern.compile(
+            "(?i)([A-Za-z0-9_.+-]+\\.dll)[^\\n]{0,60}?(?:not found|missing|could not be found|was not found)");
+
+    public static JSONArray analyze(Context context, JSONArray windows, String logs) {
+        LinkedHashSet<String> rules = new LinkedHashSet<>();
+        boolean zh = Locale.getDefault().getLanguage().startsWith("zh");
+        ArrayList<String> titles = new ArrayList<>();
+        if (windows != null) {
+            for (int i = 0; i < windows.length(); i++) {
+                JSONObject window = windows.optJSONObject(i);
+                if (window == null) continue;
+                String title = window.optString("title", "");
+                String className = window.optString("className", "");
+                String combined = (title+" "+className).trim();
+                if (!combined.isEmpty()) titles.add(combined);
+            }
+        }
+
+        String[] anticheat = {"easy anti-cheat", "easyanticheat", "battleye", "vanguard", "ricochet",
+                "denuvo", "securom", "safedisc", "punkbuster", "nprotect", "gameguard", "xigncode", "anticheat", "anti-cheat"};
+        for (String title : titles) {
+            String lower = title.toLowerCase(Locale.ROOT);
+            for (String word : anticheat) {
+                if (lower.contains(word)) {
+                    rules.add(zh ? "窗口“"+clip(title)+"”疑似反作弊/DRM，通常无法靠容器配置解决"
+                            : "Window \""+clip(title)+"\" looks like anti-cheat/DRM, which container settings usually cannot fix");
+                    break;
+                }
+            }
+        }
+
+        String[] launchers = {"steam", "epic games", "ea app", "origin", "uplay", "ubisoft connect",
+                "rockstar games", "battle.net", "wegame", "galaxyclient", "gog galaxy", "launcher"};
+        for (String title : titles) {
+            String lower = title.toLowerCase(Locale.ROOT);
+            for (String word : launchers) {
+                if (lower.contains(word)) {
+                    rules.add(zh ? "窗口“"+clip(title)+"”像启动器/登录器，可能需要登录或联网"
+                            : "Window \""+clip(title)+"\" looks like a launcher/login window; it may need an account or network");
+                    break;
+                }
+            }
+        }
+
+        if (logs != null && !logs.isEmpty()) {
+            LinkedHashSet<String> dlls = new LinkedHashSet<>();
+            Matcher matcher = DLL_AFTER_WORDS.matcher(logs);
+            while (matcher.find()) dlls.add(matcher.group(1));
+            matcher = DLL_BEFORE_WORDS.matcher(logs);
+            while (matcher.find()) dlls.add(matcher.group(1));
+            for (String dll : dlls) {
+                String lower = dll.toLowerCase(Locale.ROOT);
+                if (lower.startsWith("msvcp") || lower.startsWith("msvcr") || lower.startsWith("vcruntime") || lower.startsWith("api-ms-win")) {
+                    rules.add(zh ? "日志提示缺少 Visual C++ 运行库组件 "+dll+"，可尝试启用对应 Wine 组件或安装 VC 运行库"
+                            : "Logs suggest a missing Visual C++ runtime component "+dll+"; try the matching Wine component or installing the runtime");
+                }
+                else {
+                    rules.add(zh ? "日志提示缺少 DLL："+dll+"（可尝试启用对应组件或把该 DLL 放到游戏目录）"
+                            : "Logs suggest a missing DLL: "+dll+" (enable a matching component or place the DLL next to the game)");
+                }
+            }
+
+            String lowerLogs = logs.toLowerCase(Locale.ROOT);
+            if (lowerLogs.contains("out of memory") || lowerLogs.contains("cannot allocate memory") ||
+                    lowerLogs.contains("outofmemoryerror")) {
+                rules.add(zh ? "日志出现内存不足，可尝试降低分辨率或关闭其他应用"
+                        : "Logs mention out of memory; try a lower resolution or close other apps");
+            }
+            if (lowerLogs.contains("unhandled exception") || lowerLogs.contains("page fault")) {
+                rules.add(zh ? "日志显示 Wine 进程发生了未处理异常" : "Logs show an unhandled exception inside the Wine process");
+            }
+            if (lowerLogs.contains("d3d11createdevice") || lowerLogs.contains("failed to create device") ||
+                    lowerLogs.contains("no matching device")) {
+                rules.add(zh ? "日志出现图形设备创建失败，可检查图形驱动和 DX Wrapper"
+                        : "Logs show a graphics device creation failure; check the graphics driver and DX wrapper");
+            }
+        }
+
+        if (titles.isEmpty()) {
+            rules.add(zh ? "没有检测到可见游戏窗口，可能启动失败或窗口尚未出现"
+                    : "No visible game window was detected; startup may have failed or the window may not have appeared yet");
+        }
+
+        JSONArray result = new JSONArray();
+        int count = 0;
+        for (String rule : rules) {
+            if (count++ >= 8) break;
+            result.put(rule);
+        }
+        return result;
+    }
+
+    private static String clip(String text) {
+        return text.length() > 80 ? text.substring(0, 80)+"…" : text;
+    }
+}

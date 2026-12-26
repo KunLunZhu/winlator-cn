@@ -29,6 +29,8 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
 import com.winlator.alsaserver.ALSAClient;
+import com.winlator.aidiag.AiDiagnosisCoordinator;
+import com.winlator.aidiag.AiDiagnosisDialog;
 import com.winlator.container.AudioDrivers;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerManager;
@@ -178,6 +180,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (enableLogs) ProcessHelper.addDebugCallback(debugDialog = new DebugDialog(this));
         Menu menu = navigationView.getMenu();
         menu.findItem(R.id.menu_item_logs).setVisible(enableLogs);
+        menu.findItem(R.id.menu_item_ai_diag).setVisible(false);
         navigationView.setNavigationItemSelectedListener(this);
 
         rootFS = RootFS.find(this);
@@ -186,6 +189,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             ContainerManager containerManager = new ContainerManager(this);
             container = containerManager.getContainerById(getIntent().getIntExtra("container_id", 0));
             containerManager.activateContainer(container);
+            menu.findItem(R.id.menu_item_ai_diag).setVisible(container != null);
 
             boolean wineprefixNeedsUpdate = container.getExtra("wineprefixNeedsUpdate").equals("t");
             if (wineprefixNeedsUpdate) {
@@ -278,6 +282,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             @Override
             public void onMapWindow(Window window) {
+                AiDiagnosisCoordinator.onWindowMapped(XServerDisplayActivity.this, window);
                 if (!flags[0] && window.isRenderable() && !window.getClassName().isEmpty()) {
                     xServerView.getRenderer().setCursorVisible(true);
                     preloaderDialog.closeOnUiThread();
@@ -300,6 +305,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         });
 
         setupUI();
+        AiDiagnosisCoordinator.onActivityReady(this);
 
         Executors.newSingleThreadExecutor().execute(() -> {
             if (!isGenerateWineprefix()) {
@@ -401,6 +407,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     @Override
     protected void onDestroy() {
+        AiDiagnosisCoordinator.onActivityDestroyed(this);
         winHandler.stop();
         if (environment != null) environment.stopEnvironmentComponents();
         // 兜底：Activity 未经 exit() 而销毁时也要停掉 logcat，避免进程泄漏。
@@ -447,6 +454,10 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 break;
             case R.id.menu_item_active_windows:
                 (new ActiveWindowsDialog(this)).show();
+                drawerLayout.closeDrawers();
+                break;
+            case R.id.menu_item_ai_diag:
+                if (container != null) (new AiDiagnosisDialog(this)).show();
                 drawerLayout.closeDrawers();
                 break;
             case R.id.menu_item_magnifier:
@@ -536,6 +547,31 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
         else AppUtils.restartApplication(this);
         ForegroundService.stopSession(this);
+    }
+
+    /** Restarts the same game session after an AI-applied configuration change. */
+    public void restartSessionForAi() {
+        if (environment != null) {
+            GuestProgramLauncherComponent launcher = environment.getComponent(GuestProgramLauncherComponent.class);
+            if (launcher != null) launcher.setTerminationCallback(null);
+        }
+        for (ProcessHelper.PStat process : ProcessHelper.getChildProcesses()) {
+            if (process.guestProcess) ProcessHelper.killProcess(process.pid);
+        }
+        pendingLaunchIntent = new Intent(getIntent());
+        recreate();
+    }
+
+    public XServer getXServer() {
+        return xServer;
+    }
+
+    public Container getContainer() {
+        return container;
+    }
+
+    public XServerView getXServerView() {
+        return xServerView;
     }
 
     private void setupWineSystemFiles() {

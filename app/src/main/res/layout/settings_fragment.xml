@@ -516,6 +516,30 @@
                     style="@style/FieldSetLabel"
                     android:text="@string/advanced" />
             </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout style="@style/FieldSet">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/ai_diag_title" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTAiDiagnosisSettings"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/ai_settings_title" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/ai_diag_title" />
+            </FrameLayout>
         </LinearLayout>
     </ScrollView>
 

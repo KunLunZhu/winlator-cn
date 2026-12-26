@@ -37,6 +37,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
+import com.winlator.aidiag.AiSettingsActivity;
 import com.winlator.box64.Box64EditPresetDialog;
 import com.winlator.box64.Box64Preset;
 import com.winlator.box64.Box64PresetManager;
@@ -137,6 +138,8 @@ public class SettingsFragment extends Fragment {
         View view = inflater.inflate(R.layout.settings_fragment, container, false);
         final Context context = getContext();
         preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        view.findViewById(R.id.BTAiDiagnosisSettings).setOnClickListener(v ->
+                startActivity(new Intent(context, AiSettingsActivity.class)));
 
         final Spinner sSoundFont = view.findViewById(R.id.SSoundFont);
         String soundfont = preferences.getString("soundfont", null);

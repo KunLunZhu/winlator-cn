@@ -85,6 +85,12 @@
             android:theme="@style/AppThemeDark"
             android:screenOrientation="sensorLandscape" />
 
+        <activity android:name="com.winlator.aidiag.AiSettingsActivity"
+            android:exported="false"
+            android:theme="@style/AppThemeDark"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
+            android:screenOrientation="sensor" />
+
         <activity android:name="com.winlator.ImageFilePickerActivity"
             android:exported="false"
             android:theme="@style/BottomSheetActivityDark"

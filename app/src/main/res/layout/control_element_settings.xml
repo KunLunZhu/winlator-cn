@@ -226,15 +226,17 @@
                 app:suffix="px" />
         </LinearLayout>
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBToggleSwitch"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/toggle_switch" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBMouseMoveMode"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/move_mouse_when_pressed" />
 

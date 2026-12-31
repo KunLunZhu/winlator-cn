@@ -4,8 +4,15 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:layout_marginLeft="16dp"
+    android:layout_marginRight="16dp"
+    android:layout_marginTop="4dp"
+    android:layout_marginBottom="4dp"
+    android:paddingLeft="14dp"
+    android:paddingRight="12dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp"
+    android:background="@drawable/ios_list_card">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +26,7 @@
             android:layout_height="36dp"
             android:src="@drawable/icon_gamepad"
             android:layout_marginRight="8dp"
-            app:tint="?attr/colorPrimaryDark" />
+            app:tint="?attr/colorAccent" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -31,7 +38,9 @@
                 android:id="@+id/TVTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorPrimaryVariant"
+                android:textColor="?attr/colorPrimaryText"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="17sp"
                 android:maxLines="1"
                 android:ellipsize="end" />
 

@@ -8,6 +8,9 @@
         android:id="@+id/RecyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         android:scrollbars="vertical"
         app:layoutManager="LinearLayoutManager" />
 
@@ -17,7 +20,8 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="@string/no_items_to_display"
-        android:textSize="24sp"
+        android:textColor="?attr/colorSecondaryText"
+        android:textSize="17sp"
         android:visibility="gone" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton

@@ -14,7 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -119,7 +119,7 @@ public class InputControlsFragment extends Fragment {
             }
         });
 
-        CheckBox cbDisableMouseInput = view.findViewById(R.id.CBDisableMouseInput);
+        CompoundButton cbDisableMouseInput = view.findViewById(R.id.CBDisableMouseInput);
         cbDisableMouseInput.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (currentProfile != null) {
                 currentProfile.setDisableMouseInput(isChecked);
@@ -165,7 +165,7 @@ public class InputControlsFragment extends Fragment {
             return false;
         });
 
-        CheckBox cbMoveCursorToTouchpoint = view.findViewById(R.id.CBMoveCursorToTouchpoint);
+        CompoundButton cbMoveCursorToTouchpoint = view.findViewById(R.id.CBMoveCursorToTouchpoint);
         cbMoveCursorToTouchpoint.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (currentProfile != null) {
                 currentProfile.setMoveCursorToTouchpoint(isChecked);
@@ -430,12 +430,12 @@ public class InputControlsFragment extends Fragment {
         String title = mode < modeNames.length ? modeNames[mode] + " " + getString(R.string.settings) : getString(R.string.settings);
         ((TextView) dialogView.findViewById(R.id.TVTouchpadSettingsTitle)).setText(title);
 
-        CheckBox cbTwoFingersDrag = dialogView.findViewById(R.id.CBTwoFingersDrag);
-        CheckBox cbTwoFingersScroll = dialogView.findViewById(R.id.CBTwoFingersScroll);
-        CheckBox cbTwoFingersRightClick = dialogView.findViewById(R.id.CBTwoFingersRightClick);
-        CheckBox cbLongPressRightClick = dialogView.findViewById(R.id.CBLongPressRightClick);
-        CheckBox cbPinchZoomEnabled = dialogView.findViewById(R.id.CBPinchZoomEnabled);
-        CheckBox cbShortDragEnabled = dialogView.findViewById(R.id.CBShortDragEnabled);
+        CompoundButton cbTwoFingersDrag = dialogView.findViewById(R.id.CBTwoFingersDrag);
+        CompoundButton cbTwoFingersScroll = dialogView.findViewById(R.id.CBTwoFingersScroll);
+        CompoundButton cbTwoFingersRightClick = dialogView.findViewById(R.id.CBTwoFingersRightClick);
+        CompoundButton cbLongPressRightClick = dialogView.findViewById(R.id.CBLongPressRightClick);
+        CompoundButton cbPinchZoomEnabled = dialogView.findViewById(R.id.CBPinchZoomEnabled);
+        CompoundButton cbShortDragEnabled = dialogView.findViewById(R.id.CBShortDragEnabled);
 
         cbTwoFingersDrag.setChecked(currentProfile.isTwoFingersDrag());
         cbTwoFingersScroll.setChecked(currentProfile.isTwoFingersScroll());

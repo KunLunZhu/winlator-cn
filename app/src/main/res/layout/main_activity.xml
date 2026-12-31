@@ -12,11 +12,13 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
             android:id="@+id/Toolbar"
+            app:navigationIconTint="?attr/colorAccent"
             app:layout_scrollFlags="enterAlways|scroll"
+            app:titleCentered="true"
             app:title="@string/app_name" />
 
         <FrameLayout
@@ -35,6 +37,10 @@
         app:headerLayout="@layout/main_menu_header"
         app:itemIconTint="?attr/colorAccent"
         app:itemTextColor="?attr/colorPrimaryText"
+        app:itemTextAppearance="@style/IOSDrawerText"
+        app:itemBackground="@drawable/ios_nav_item_background"
+        app:itemIconPadding="14dp"
+        app:itemHorizontalPadding="20dp"
         android:background="?attr/colorSecondarySurface"
         app:menu="@menu/main_menu"/>
 </androidx.drawerlayout.widget.DrawerLayout>

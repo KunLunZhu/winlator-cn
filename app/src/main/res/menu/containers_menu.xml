@@ -5,11 +5,15 @@
     <item
         android:icon="@drawable/daoru"
         android:id="@+id/icon_action_bar_re"
+        android:iconTint="?attr/colorAccent"
+        app:iconTint="?attr/colorAccent"
         android:title="@string/restore"
         app:showAsAction="ifRoom" />
     <item
         android:icon="@drawable/icon_action_bar_add"
         android:id="@+id/menu_item_add"
+        android:iconTint="?attr/colorAccent"
+        app:iconTint="?attr/colorAccent"
         android:title="@string/add"
         app:showAsAction="ifRoom" />
 </menu>

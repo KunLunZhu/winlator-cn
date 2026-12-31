@@ -79,9 +79,10 @@
 
                     <View style="@style/FieldSeparator" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBCapturePointerOnExternalMouse"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/capture_pointer_on_external_mouse"
                         android:layout_marginTop="8dp" />
@@ -272,23 +273,26 @@
                             android:text="@string/dark" />
                     </RadioGroup>
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBOpenAndroidBrowserFromWine"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/open_android_browser_from_wine"
                         android:layout_marginTop="8dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBPauseOnBackground"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/pause_on_background"
                         android:layout_marginTop="8dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBAllowExternalLaunch"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/allow_external_launch"
                         android:tooltipText="@string/allow_external_launch_tooltip"
@@ -306,31 +310,35 @@
                         android:layout_width="match_parent"
                         android:entries="@array/clipboard_charset_entries" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBChineseInputPaste"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/chinese_input_paste_mode"
                         android:layout_marginTop="8dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBUseAndroidClipboardOnWine"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/use_android_clipboard_on_Wine"
                         android:layout_marginTop="8dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBEnableBackgroundProtection"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/enable_background_protection"
                         android:tooltipText="@string/enable_background_protection_tooltip" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBEnableBackgroundWakelock"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:layout_marginStart="24dp"
@@ -338,9 +346,10 @@
                         android:text="@string/enable_background_wakelock"
                         android:tooltipText="@string/enable_background_wakelock_tooltip" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBSaveMemOnRunFromSteam"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/save_mem_on_run_from_steam"
                         android:layout_marginTop="8dp" />
@@ -400,9 +409,10 @@
 
                     <View style="@style/FieldSeparator" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBEnableWineDebug"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/enable_wine_debug" />
 
@@ -431,14 +441,16 @@
                         android:layout_width="match_parent"
                         android:entries="@array/box64_logs" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBSaveLogsToFile"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:text="@string/save_logs_to_file"
                         android:layout_marginTop="8dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBLogcatToFile"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"

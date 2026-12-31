@@ -3,7 +3,7 @@ package com.winlator.contentdialog;
 import android.content.Context;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 
@@ -38,7 +38,7 @@ public class GamepadPlayerConfigDialog extends ContentDialog {
         });
         loadSourceSpinner(mode, sSource, selectedValue);
 
-        final CheckBox cbEnableVibration = findViewById(R.id.CBEnableVibration);
+        final CompoundButton cbEnableVibration = findViewById(R.id.CBEnableVibration);
         cbEnableVibration.setChecked(config.getBoolean("vibration"));
 
         setOnConfirmCallback(() -> {

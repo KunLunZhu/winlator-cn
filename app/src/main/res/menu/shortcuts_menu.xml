@@ -5,12 +5,16 @@
     <item
         android:icon="@drawable/icon_action_bar_new_folder"
         android:id="@+id/menu_item_new_folder"
+        android:iconTint="?attr/colorAccent"
+        app:iconTint="?attr/colorAccent"
         android:title="@string/new_folder"
         app:showAsAction="ifRoom" />
 
     <item
         android:icon="@drawable/icon_action_bar_list"
         android:id="@+id/menu_item_view_style"
+        android:iconTint="?attr/colorAccent"
+        app:iconTint="?attr/colorAccent"
         android:title="@string/view_style"
         app:showAsAction="ifRoom" />
 </menu>

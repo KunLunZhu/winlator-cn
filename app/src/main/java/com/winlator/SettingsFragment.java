@@ -14,7 +14,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
@@ -102,7 +102,7 @@ public class SettingsFragment extends Fragment {
 
         // 用户在系统页拒绝：撤销勾选（只改 UI，不落盘，本页统一由 BTConfirm 保存）。
         // 标志已在上方清除，这里的 setChecked 重入监听器时不会影响判定。
-        CheckBox cbEnableBackgroundProtection = view.findViewById(R.id.CBEnableBackgroundProtection);
+        CompoundButton cbEnableBackgroundProtection = view.findViewById(R.id.CBEnableBackgroundProtection);
         cbEnableBackgroundProtection.setChecked(false);
     }
 
@@ -157,19 +157,19 @@ public class SettingsFragment extends Fragment {
         final int oldAppThemeId = preferences.getInt("app_theme", APP_THEME_LIGHT) == APP_THEME_DARK ? R.id.RBDark : R.id.RBLight;
         rgAppTheme.check(oldAppThemeId);
 
-        final CheckBox cbCapturePointerOnExternalMouse = view.findViewById(R.id.CBCapturePointerOnExternalMouse);
+        final CompoundButton cbCapturePointerOnExternalMouse = view.findViewById(R.id.CBCapturePointerOnExternalMouse);
         cbCapturePointerOnExternalMouse.setChecked(preferences.getBoolean("capture_pointer_on_external_mouse", false));
 
-        final CheckBox cbOpenAndroidBrowserFromWine = view.findViewById(R.id.CBOpenAndroidBrowserFromWine);
+        final CompoundButton cbOpenAndroidBrowserFromWine = view.findViewById(R.id.CBOpenAndroidBrowserFromWine);
         cbOpenAndroidBrowserFromWine.setChecked(preferences.getBoolean("open_android_browser_from_wine", true));
 
-        final CheckBox cbUseAndroidClipboardOnWine = view.findViewById(R.id.CBUseAndroidClipboardOnWine);
+        final CompoundButton cbUseAndroidClipboardOnWine = view.findViewById(R.id.CBUseAndroidClipboardOnWine);
         cbUseAndroidClipboardOnWine.setChecked(preferences.getBoolean("use_android_clipboard_on_wine", false));
 
-        final CheckBox cbPauseOnBackground = view.findViewById(R.id.CBPauseOnBackground);
+        final CompoundButton cbPauseOnBackground = view.findViewById(R.id.CBPauseOnBackground);
         cbPauseOnBackground.setChecked(preferences.getBoolean("pause_on_background", true));
 
-        final CheckBox cbAllowExternalLaunch = view.findViewById(R.id.CBAllowExternalLaunch);
+        final CompoundButton cbAllowExternalLaunch = view.findViewById(R.id.CBAllowExternalLaunch);
         cbAllowExternalLaunch.setChecked(preferences.getBoolean(ExternalLaunchActivity.PREF_ALLOW_EXTERNAL_LAUNCH, true));
 
         final Spinner sClipboardCharset = view.findViewById(R.id.SClipboardCharset);
@@ -182,13 +182,13 @@ public class SettingsFragment extends Fragment {
             }
         }
 
-        final CheckBox cbChineseInputPaste = view.findViewById(R.id.CBChineseInputPaste);
+        final CompoundButton cbChineseInputPaste = view.findViewById(R.id.CBChineseInputPaste);
         cbChineseInputPaste.setChecked(preferences.getBoolean("chinese_input_paste_mode", true));
 
-        final CheckBox cbEnableBackgroundWakelock = view.findViewById(R.id.CBEnableBackgroundWakelock);
+        final CompoundButton cbEnableBackgroundWakelock = view.findViewById(R.id.CBEnableBackgroundWakelock);
         cbEnableBackgroundWakelock.setChecked(preferences.getBoolean("enable_background_wakelock", false));
 
-        final CheckBox cbEnableBackgroundProtection = view.findViewById(R.id.CBEnableBackgroundProtection);
+        final CompoundButton cbEnableBackgroundProtection = view.findViewById(R.id.CBEnableBackgroundProtection);
         cbEnableBackgroundProtection.setChecked(preferences.getBoolean("enable_background_protection", false));
         cbEnableBackgroundProtection.setOnCheckedChangeListener((buttonView, isChecked) -> {
             cbEnableBackgroundWakelock.setVisibility(isChecked ? View.VISIBLE : View.GONE);
@@ -233,10 +233,10 @@ public class SettingsFragment extends Fragment {
         });
         cbEnableBackgroundWakelock.setVisibility(cbEnableBackgroundProtection.isChecked() ? View.VISIBLE : View.GONE);
 
-        final CheckBox cbSaveMemOnRunFromSteam = view.findViewById(R.id.CBSaveMemOnRunFromSteam);
+        final CompoundButton cbSaveMemOnRunFromSteam = view.findViewById(R.id.CBSaveMemOnRunFromSteam);
         cbSaveMemOnRunFromSteam.setChecked(preferences.getBoolean("save_mem_on_run_from_steam", true));
 
-        final CheckBox cbEnableWineDebug = view.findViewById(R.id.CBEnableWineDebug);
+        final CompoundButton cbEnableWineDebug = view.findViewById(R.id.CBEnableWineDebug);
         cbEnableWineDebug.setChecked(preferences.getBoolean("enable_wine_debug", false));
 
         final ArrayList<String> wineDebugChannels = new ArrayList<>(Arrays.asList(preferences.getString("wine_debug_channels", DEFAULT_WINE_DEBUG_CHANNELS).split(",")));
@@ -245,10 +245,10 @@ public class SettingsFragment extends Fragment {
         final Spinner sBox64Logs = view.findViewById(R.id.SBox64Logs);
         sBox64Logs.setSelection(preferences.getInt("box64_logs", 0));
 
-        final CheckBox cbSaveLogsToFile = view.findViewById(R.id.CBSaveLogsToFile);
+        final CompoundButton cbSaveLogsToFile = view.findViewById(R.id.CBSaveLogsToFile);
         cbSaveLogsToFile.setChecked(preferences.getBoolean("save_logs_to_file", false));
 
-        final CheckBox cbLogcatToFile = view.findViewById(R.id.CBLogcatToFile);
+        final CompoundButton cbLogcatToFile = view.findViewById(R.id.CBLogcatToFile);
         cbLogcatToFile.setChecked(preferences.getBoolean("save_logcat_to_file", false));
         cbLogcatToFile.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {

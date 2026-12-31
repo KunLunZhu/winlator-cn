@@ -26,10 +26,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -106,9 +104,6 @@ public class ContainersFragment extends Fragment {
         emptyTextView = frameLayout.findViewById(R.id.TVEmptyText);
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
 
-        DividerItemDecoration itemDecoration = new DividerItemDecoration(recyclerView.getContext(), DividerItemDecoration.VERTICAL);
-        itemDecoration.setDrawable(ContextCompat.getDrawable(context, R.drawable.list_item_divider));
-        recyclerView.addItemDecoration(itemDecoration);
         return frameLayout;
     }
 
@@ -446,7 +441,7 @@ public class ContainersFragment extends Fragment {
             String author = etAuthor.getText().toString().trim();
             String mobileNote = etMobileNote.getText().toString().trim();
             boolean lite = dialog.findViewById(R.id.CBLiteBackup) != null &&
-                    ((android.widget.CheckBox) dialog.findViewById(R.id.CBLiteBackup)).isChecked();
+                    ((android.widget.CompoundButton) dialog.findViewById(R.id.CBLiteBackup)).isChecked();
             dialog.dismiss();
             exportContainer(container, name, level, author, mobileNote, lite);
         });

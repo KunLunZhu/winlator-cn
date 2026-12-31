@@ -1,124 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorPrimarySurface"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/Toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIconTint="?attr/colorAccent"
+        app:titleCentered="true"
+        app:title="@string/ai_settings_title" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.85"
-            android:text="@string/ai_settings_intro"
-            android:textSize="13sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/ai_settings_base_url" />
-
-        <EditText
-            android:id="@+id/ETBaseUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/ai_settings_required_base_url"
-            android:inputType="textUri"
-            android:maxLines="2"
-            android:singleLine="false" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/ai_settings_model" />
-
-        <EditText
-            android:id="@+id/ETModel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/ai_settings_required_model"
-            android:inputType="text"
-            android:maxLines="1" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/ai_settings_api_key" />
-
-        <EditText
-            android:id="@+id/ETApiKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textPassword"
-            android:maxLines="1" />
-
-        <TextView
-            android:id="@+id/TVKeyState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:alpha="0.75"
-            android:textSize="12sp" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_settings_intro"
+                android:textColor="?attr/colorSecondaryText"
+                android:textSize="13sp" />
+
+            <LinearLayout style="@style/FieldSetPlain">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/ai_settings_base_url"
+                    android:textColor="?attr/colorSecondaryText"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/ETBaseUrl"
+                    style="@style/EditText"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="4dp"
+                    android:hint="@string/ai_settings_required_base_url"
+                    android:inputType="textUri" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/ai_settings_model"
+                    android:textColor="?attr/colorSecondaryText"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/ETModel"
+                    style="@style/EditText"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="4dp"
+                    android:hint="@string/ai_settings_required_model"
+                    android:inputType="text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/ai_settings_api_key"
+                    android:textColor="?attr/colorSecondaryText"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/ETApiKey"
+                    style="@style/EditText"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="4dp"
+                    android:inputType="textPassword" />
+
+                <TextView
+                    android:id="@+id/TVKeyState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="?attr/colorSecondaryText"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
             <Button
-                style="@style/ButtonNeutral"
+                style="@style/ButtonPositive"
                 android:id="@+id/BTSave"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/ai_settings_save" />
 
             <Button
                 style="@style/ButtonNeutral"
                 android:id="@+id/BTSaveTest"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/ai_settings_test" />
 
             <Button
                 style="@style/ButtonNeutral"
                 android:id="@+id/BTClearKey"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/ai_settings_clear_key" />
+
+            <TextView
+                android:id="@+id/TVStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                style="@style/FieldSetPlain"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    android:id="@+id/TVSnapshot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="?attr/colorSecondaryText"
+                    android:textSize="13sp" />
+
+                <Button
+                    style="@style/ButtonNeutral"
+                    android:id="@+id/BTRollback"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/ai_settings_rollback" />
+            </LinearLayout>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/TVStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textSize="14sp" />
-
-        <View
-            style="@style/FieldSeparator"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:id="@+id/TVSnapshot"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textSize="13sp" />
-
-        <Button
-            style="@style/ButtonNeutral"
-            android:id="@+id/BTRollback"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/ai_settings_rollback" />
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

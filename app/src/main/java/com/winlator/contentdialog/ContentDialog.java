@@ -160,7 +160,7 @@ public class ContentDialog extends Dialog {
 
     public static void alert(Context context, int msgResId, Runnable callback) {
         ContentDialog dialog = new ContentDialog(context);
-        dialog.setMessage(msgResId, R.drawable.content_dialog_type_alert);
+        dialog.setMessage(msgResId);
         dialog.setOnConfirmCallback(callback);
         dialog.findViewById(R.id.BTCancel).setVisibility(View.GONE);
         dialog.show();
@@ -169,7 +169,7 @@ public class ContentDialog extends Dialog {
     public static void confirm(Context context, int msgResId, Runnable callback) {
         ContentDialog dialog = new ContentDialog(context);
         dialog.setCancelable(false);
-        dialog.setMessage(msgResId, R.drawable.content_dialog_type_confirm);
+        dialog.setMessage(msgResId);
         dialog.setOnConfirmCallback(callback);
         dialog.show();
     }

@@ -16,7 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.LayoutInflater;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -131,7 +131,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
         ContainerDetailFragment.loadScreenSizeSpinner(getContentView(), shortcut.getExtra("screenSize", shortcut.container.getScreenSize()));
         ContainerDetailFragment.loadScreenOrientationSpinner(getContentView(), shortcut.getExtra("screenOrientation", shortcut.container.getScreenOrientation()));
-        final CheckBox cbSwapResolution = findViewById(R.id.CBSwapResolution);
+        final CompoundButton cbSwapResolution = findViewById(R.id.CBSwapResolution);
         String swapResExtra = shortcut.getExtra("swapResolution");
         cbSwapResolution.setChecked(!swapResExtra.isEmpty() ? swapResExtra.equals("true") : shortcut.container.isSwapResolution());
 
@@ -152,16 +152,16 @@ public class ShortcutSettingsDialog extends ContentDialog {
         vAudioDriverConfig.setTag(shortcut.getExtra("audioDriverConfig", shortcut.container.getAudioDriverConfig()));
         vAudioDriverConfig.setOnClickListener((v) -> (new AudioDriverConfigDialog(v)).show());
 
-        final CheckBox cbForceFullscreen = findViewById(R.id.CBForceFullscreen);
+        final CompoundButton cbForceFullscreen = findViewById(R.id.CBForceFullscreen);
         cbForceFullscreen.setChecked(shortcut.getExtra("forceFullscreen", "0").equals("1"));
 
-        final CheckBox cbToggleFullscreen = findViewById(R.id.CBToggleFullscreen);
+        final CompoundButton cbToggleFullscreen = findViewById(R.id.CBToggleFullscreen);
         cbToggleFullscreen.setChecked(shortcut.getExtra("toggleFullscreen", "0").equals("1"));
 
-        final CheckBox cbAutoFallback = findViewById(R.id.CBAutoFallback);
+        final CompoundButton cbAutoFallback = findViewById(R.id.CBAutoFallback);
         cbAutoFallback.setChecked(!shortcut.getExtra("autoFallback", "1").equals("0"));
 
-        final CheckBox cbAutoProfile = findViewById(R.id.CBAutoProfile);
+        final CompoundButton cbAutoProfile = findViewById(R.id.CBAutoProfile);
         cbAutoProfile.setChecked(!shortcut.getExtra("autoCapture", "1").equals("0"));
 
         final Spinner sBox64Version = findViewById(R.id.SBox64Version);
@@ -209,7 +209,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
         final Spinner sKiriKiri = findViewById(R.id.SKiriKiri);
         String kiriKiriMode = shortcut.getExtra("kirikiri", "");
         sKiriKiri.setSelection(kiriKiriMode.equals("1") ? 1 : (kiriKiriMode.equals("0") ? 2 : 0), false);
-        final CheckBox cbSeresCf = findViewById(R.id.CBSeresCf);
+        final CompoundButton cbSeresCf = findViewById(R.id.CBSeresCf);
         cbSeresCf.setChecked(!shortcut.getExtra("seresCf", "1").equals("0"));
 
         final Spinner sDInputMapperType = findViewById(R.id.SDInputMapperType);

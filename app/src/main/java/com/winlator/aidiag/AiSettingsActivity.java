@@ -42,8 +42,12 @@ public class AiSettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_ai_settings);
+        setSupportActionBar(findViewById(R.id.Toolbar));
         setTitle(R.string.ai_settings_title);
-        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            getSupportActionBar().setHomeAsUpIndicator(AppUtils.getTintedDrawable(this, R.drawable.icon_action_bar_back, R.attr.colorAccent));
+        }
 
         etBaseUrl = findViewById(R.id.ETBaseUrl);
         etModel = findViewById(R.id.ETModel);

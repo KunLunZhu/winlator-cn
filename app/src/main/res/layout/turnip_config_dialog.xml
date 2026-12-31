@@ -65,9 +65,10 @@
             android:layout_width="match_parent"
             android:entries="@array/present_mode_entries" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBDirectRendering"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/enable_direct_rendering"
             android:layout_marginTop="8dp" />

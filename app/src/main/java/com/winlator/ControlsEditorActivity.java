@@ -21,7 +21,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -421,14 +421,14 @@ public class ControlsEditorActivity extends AppCompatActivity implements View.On
         });
         sbOpacity.setValue(element.getOpacity() * 100);
 
-        CheckBox cbToggleSwitch = view.findViewById(R.id.CBToggleSwitch);
+        CompoundButton cbToggleSwitch = view.findViewById(R.id.CBToggleSwitch);
         cbToggleSwitch.setChecked(element.isToggleSwitch());
         cbToggleSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             element.setToggleSwitch(isChecked);
             profile.save();
         });
 
-        CheckBox cbMouseMoveMode = view.findViewById(R.id.CBMouseMoveMode);
+        CompoundButton cbMouseMoveMode = view.findViewById(R.id.CBMouseMoveMode);
         cbMouseMoveMode.setChecked(element.isMouseMoveMode());
         cbMouseMoveMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
             element.setMouseMoveMode(isChecked);

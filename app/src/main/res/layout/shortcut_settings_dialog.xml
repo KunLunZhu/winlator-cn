@@ -12,6 +12,8 @@
         android:paddingLeft="8dp"
         android:paddingRight="8dp">
 
+        <LinearLayout style="@style/FieldSetPlain">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -174,7 +176,8 @@
                     android:id="@+id/SScreenOrientation"
                     android:entries="@array/screen_orientation_entries" />
 
-                <CheckBox
+                <androidx.appcompat.widget.SwitchCompat
+                    style="@style/IOSSwitch"
                     android:id="@+id/CBSwapResolution"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -183,9 +186,10 @@
             </LinearLayout>
         </LinearLayout>
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBToggleFullscreen"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/toggle_fullscreen"
             android:layout_marginTop="4dp" />
@@ -252,6 +256,8 @@
                 android:src="@drawable/icon_audio_settings" />
         </LinearLayout>
 
+        </LinearLayout>
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/TabLayout"
             android:layout_width="match_parent"
@@ -259,6 +265,9 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="4dp"
             android:background="@drawable/tab_layout_background"
+            app:tabIndicatorColor="?attr/colorAccent"
+            app:tabSelectedTextColor="?attr/colorAccent"
+            app:tabIndicatorFullWidth="false"
             app:tabTextColor="?attr/tabTextColor"
             app:tabGravity="center"
             app:tabMode="auto">
@@ -419,9 +428,10 @@
                         android:layout_width="match_parent"
                         android:entries="@array/kirikiri_mode_entries" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBSeresCf"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/kirikiri_seres_cf"
                         android:layout_marginTop="4dp" />
@@ -596,23 +606,26 @@
                             android:src="@drawable/icon_menu" />
                     </LinearLayout>
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBForceFullscreen"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/force_fullscreen"
                         android:layout_marginTop="4dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBAutoFallback"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/startup_auto_fallback"
                         android:layout_marginTop="4dp" />
 
-                    <CheckBox
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBAutoProfile"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/startup_auto_profile" />
                 </LinearLayout>

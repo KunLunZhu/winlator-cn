@@ -14,39 +14,45 @@
         android:textSize="16sp"
         android:layout_marginBottom="12dp" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBTwoFingersDrag"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/two_fingers_drag" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBTwoFingersScroll"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/two_fingers_scroll" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBTwoFingersRightClick"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/two_fingers_right_click" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBLongPressRightClick"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/long_press_right_click" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBPinchZoomEnabled"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/pinch_zoom_enabled" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBShortDragEnabled"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/short_drag_enabled" />
 

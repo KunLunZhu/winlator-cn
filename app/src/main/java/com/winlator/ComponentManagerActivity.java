@@ -149,9 +149,9 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 lastCategory = item.category;
                 TextView header = new TextView(this);
                 header.setText(ComponentCatalog.categoryTitle(this, item.category));
-                header.setTextColor(themeColor(androidx.appcompat.R.attr.colorAccent));
-                header.setTextSize(14);
-                header.setTypeface(null, android.graphics.Typeface.BOLD);
+                header.setTextColor(themeColor(R.attr.colorTertiaryText));
+                header.setTextSize(13);
+                header.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
                 header.setPadding(0, dp(18), 0, dp(8));
                 llComponents.addView(header);
             }

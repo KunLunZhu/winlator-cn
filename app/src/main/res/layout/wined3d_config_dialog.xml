@@ -96,16 +96,18 @@
             android:layout_width="match_parent"
             android:entries="@array/video_memory_size_entries" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBCSMT"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/enable_csmt"
             android:layout_marginTop="8dp" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBStrictShaderMath"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/enable_strict_shader_math" />
     </LinearLayout>

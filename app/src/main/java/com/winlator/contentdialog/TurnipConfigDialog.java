@@ -2,7 +2,7 @@ package com.winlator.contentdialog;
 
 import android.content.Context;
 import android.view.View;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 
 import com.winlator.R;
@@ -25,7 +25,7 @@ public class TurnipConfigDialog extends ContentDialog {
 
         final Spinner sVersion = findViewById(R.id.SVersion);
         final Spinner sMaxDeviceMemory = findViewById(R.id.SMaxDeviceMemory);
-        final CheckBox cbDirectRendering = findViewById(R.id.CBDirectRendering);
+        final CompoundButton cbDirectRendering = findViewById(R.id.CBDirectRendering);
         final Spinner sPresentMode = findViewById(R.id.SPresentMode);
 
         KeyValueSet config = new KeyValueSet(anchor.getTag());

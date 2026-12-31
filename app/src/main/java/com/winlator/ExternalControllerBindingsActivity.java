@@ -67,15 +67,12 @@ public class ExternalControllerBindingsActivity extends AppCompatActivity {
 
         ActionBar actionBar = getSupportActionBar();
         actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeAsUpIndicator(R.drawable.icon_action_bar_back);
+        actionBar.setHomeAsUpIndicator(AppUtils.getTintedDrawable(this, R.drawable.icon_action_bar_back, R.attr.colorAccent));
 
         emptyTextView = findViewById(R.id.TVEmptyText);
         recyclerView = findViewById(R.id.RecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        DividerItemDecoration itemDecoration = new DividerItemDecoration(this, DividerItemDecoration.VERTICAL);
-        itemDecoration.setDrawable(ContextCompat.getDrawable(this, R.drawable.list_item_divider));
-        recyclerView.addItemDecoration(itemDecoration);
         recyclerView.setAdapter(adapter = new ControllerBindingsAdapter());
         updateEmptyTextView();
     }

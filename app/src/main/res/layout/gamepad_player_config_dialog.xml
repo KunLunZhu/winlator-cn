@@ -46,9 +46,10 @@
                 android:text="@string/mode" />
         </FrameLayout>
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBEnableVibration"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/enable_vibration"
             android:layout_marginTop="8dp" />

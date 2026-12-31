@@ -6,13 +6,14 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/Toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        app:navigationIconTint="?attr/colorAccent"
+        app:titleCentered="true"
         app:navigationIcon="@drawable/icon_action_bar_back"
-        app:title="@string/component_manager_title"
-        app:titleTextColor="#ffffff" />
+        app:title="@string/component_manager_title" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -33,8 +34,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="?attr/colorSecondarySurface"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

@@ -3,7 +3,7 @@ package com.winlator.contentdialog;
 import android.content.Context;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 
 import com.winlator.R;
@@ -39,7 +39,7 @@ public class WineD3DConfigDialog extends ContentDialog {
         AppUtils.setSpinnerSelectionFromIdentifier(sDDrawWrapper, config.get("ddrawWrapper", DXWrappers.WINED3D));
         AppUtils.setSpinnerSelectionFromIdentifier(sRenderer, config.get("renderer", "gl"));
 
-        final CheckBox cbCSMT = findViewById(R.id.CBCSMT);
+        final CompoundButton cbCSMT = findViewById(R.id.CBCSMT);
         cbCSMT.setChecked(config.getInt("csmt", 3) != 0);
 
         GPUCardAdapter adapter = new GPUCardAdapter(context, android.R.layout.simple_spinner_dropdown_item);
@@ -52,7 +52,7 @@ public class WineD3DConfigDialog extends ContentDialog {
         sOffscreenRenderingMode.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, offscreenRenderingModeList));
         AppUtils.setSpinnerSelectionFromValue(sOffscreenRenderingMode, config.get("OffscreenRenderingMode", "backbuffer"));
 
-        final CheckBox cbStrictShaderMath = findViewById(R.id.CBStrictShaderMath);
+        final CompoundButton cbStrictShaderMath = findViewById(R.id.CBStrictShaderMath);
         cbStrictShaderMath.setChecked(config.getInt("strict_shader_math", 1) != 0);
 
         final Spinner sVideoMemorySize = findViewById(R.id.SVideoMemorySize);

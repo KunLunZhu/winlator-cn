@@ -7,7 +7,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -35,8 +35,8 @@ public class ScreenEffectDialog extends ContentDialog {
     private final SeekBar sbBrightness;
     private final SeekBar sbContrast;
     private final SeekBar sbGamma;
-    private final CheckBox cbEnableFXAA;
-    private final CheckBox cbEnableCRTShader;
+    private final CompoundButton cbEnableFXAA;
+    private final CompoundButton cbEnableCRTShader;
 
     public ScreenEffectDialog(XServerDisplayActivity activity) {
         super(activity, R.layout.screen_effect_dialog);

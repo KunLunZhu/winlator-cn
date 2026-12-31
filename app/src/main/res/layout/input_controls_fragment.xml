@@ -91,9 +91,10 @@
                 android:src="@drawable/icon_settings" />
         </LinearLayout>
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBMoveCursorToTouchpoint"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/move_cursor_to_touchpoint"
             android:layout_marginTop="8dp" />
@@ -112,9 +113,10 @@
             app:minValue="10"
             app:maxValue="100" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBDisableMouseInput"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/disable_mouse_input"
             android:layout_marginTop="8dp" />

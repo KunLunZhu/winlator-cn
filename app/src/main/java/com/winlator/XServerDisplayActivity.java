@@ -17,7 +17,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.Spinner;
 
@@ -841,13 +841,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         };
         loadProfileSpinner.run();
 
-        final CheckBox cbRelativeMouseMovement = dialog.findViewById(R.id.CBRelativeMouseMovement);
+        final CompoundButton cbRelativeMouseMovement = dialog.findViewById(R.id.CBRelativeMouseMovement);
         cbRelativeMouseMovement.setChecked(xServer.isRelativeMouseMovement());
 
-        final CheckBox cbShowTouchscreenControls = dialog.findViewById(R.id.CBShowTouchscreenControls);
+        final CompoundButton cbShowTouchscreenControls = dialog.findViewById(R.id.CBShowTouchscreenControls);
         cbShowTouchscreenControls.setChecked(inputControlsView.isShowTouchscreenControls());
 
-        final CheckBox cbHapticFeedback = dialog.findViewById(R.id.CBHapticFeedback);
+        final CompoundButton cbHapticFeedback = dialog.findViewById(R.id.CBHapticFeedback);
         cbHapticFeedback.setChecked(inputControlsView.isTouchHapticFeedbackEnabled());
 
         dialog.findViewById(R.id.BTSettings).setOnClickListener((v) -> {

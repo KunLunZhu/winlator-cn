@@ -273,7 +273,7 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
                 refreshContent();
 
                 ActionBar actionBar = activity.getSupportActionBar();
-                actionBar.setHomeAsUpIndicator(R.drawable.icon_action_bar_back);
+                actionBar.setHomeAsUpIndicator(AppUtils.getTintedDrawable(activity, R.drawable.icon_action_bar_back, R.attr.colorAccent));
                 actionBar.setTitle(shortcut.name);
             }
             else {

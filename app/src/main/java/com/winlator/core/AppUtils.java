@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Environment;
@@ -32,6 +33,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.tabs.TabLayout;
@@ -412,6 +415,15 @@ public abstract class AppUtils {
         TypedValue typedValue = new TypedValue();
         context.getTheme().resolveAttribute(attrId, typedValue, true);
         return typedValue.data;
+    }
+
+    public static Drawable getTintedDrawable(Context context, int resId, int attrId) {
+        Drawable drawable = ContextCompat.getDrawable(context, resId);
+        if (drawable != null) {
+            drawable = drawable.mutate();
+            DrawableCompat.setTint(drawable, getThemeColor(context, attrId));
+        }
+        return drawable;
     }
 
     public static void setActivityTheme(Activity activity) {

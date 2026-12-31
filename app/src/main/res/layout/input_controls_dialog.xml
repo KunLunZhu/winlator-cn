@@ -23,26 +23,29 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:layout_marginLeft="8dp"
-            app:tint="?attr/colorPrimary"
+            app:tint="?attr/colorAccent"
             android:src="@drawable/icon_settings" />
     </LinearLayout>
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBShowTouchscreenControls"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="true"
         android:text="@string/show_touchscreen_controls" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBRelativeMouseMovement"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/relative_mouse_movement" />
 
-    <CheckBox
+    <androidx.appcompat.widget.SwitchCompat
+        style="@style/IOSSwitch"
         android:id="@+id/CBHapticFeedback"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:checked="false"
         android:text="@string/haptic_feedback" />

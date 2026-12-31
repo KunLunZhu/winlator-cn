@@ -2,7 +2,7 @@ package com.winlator.contentdialog;
 
 import android.content.Context;
 import android.view.View;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
 
 import com.winlator.R;
@@ -23,7 +23,7 @@ public class VirGLConfigDialog extends ContentDialog {
         setTitle("VirGL "+context.getString(R.string.configuration));
 
         final Spinner sGLVersion = findViewById(R.id.SVersion);
-        final CheckBox cbDisableVertexArrayBGRA = findViewById(R.id.CBDisableVertexArrayBGRA);
+        final CompoundButton cbDisableVertexArrayBGRA = findViewById(R.id.CBDisableVertexArrayBGRA);
 
         KeyValueSet config = new KeyValueSet(anchor.getTag());
         AppUtils.setSpinnerSelectionFromIdentifier(sGLVersion, config.get("glVersion", DEFAULT_GL_VERSION));

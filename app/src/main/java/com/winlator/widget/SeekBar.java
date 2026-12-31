@@ -34,13 +34,13 @@ public class SeekBar extends AppCompatImageView {
     private float normalizedValue = 0;
     private OnValueChangeListener onValueChangeListener;
     private float textSize = UnitUtils.dpToPx(16);
-    private final int textColor = 0xff737373;
-    private final float barHeight = UnitUtils.dpToPx(6);
-    private final float thumbSize = UnitUtils.dpToPx(20);
+    private final int textColor;
+    private final float barHeight = UnitUtils.dpToPx(4);
+    private final float thumbSize = UnitUtils.dpToPx(24);
     private final float thumbRadius;
     private final RectF rect = new RectF();
     private String suffix;
-    private final int colorPrimary = 0xffd7d7d7;
+    private final int colorPrimary;
     private final int colorSecondary;
     private LinearGradient glossyEffectGradient;
 
@@ -59,6 +59,8 @@ public class SeekBar extends AppCompatImageView {
     public SeekBar(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         colorSecondary = AppUtils.getThemeColor(context, R.attr.colorAccent);
+        colorPrimary = AppUtils.getThemeColor(context, R.attr.colorFill);
+        textColor = AppUtils.getThemeColor(context, R.attr.colorSecondaryText);
 
         if (attrs != null) {
             TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.SeekBar, 0, 0);
@@ -213,16 +215,10 @@ public class SeekBar extends AppCompatImageView {
         canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint);
         paint.setShader(null);
 
+        paint.setColor(0x22000000);
+        canvas.drawCircle(screenCoord, centerY + UnitUtils.dpToPx(1), thumbRadius, paint);
+        paint.setColor(0xffffffff);
         canvas.drawCircle(screenCoord, centerY, thumbRadius, paint);
-        paint.setColor(getThumbHoleColor());
-        canvas.drawCircle(screenCoord, centerY, thumbRadius * 0.5f, paint);
-    }
-
-    private int getThumbHoleColor() {
-        int r = Mathf.clamp(Color.red(colorSecondary) - 30, 0, 255);
-        int g = Mathf.clamp(Color.green(colorSecondary) - 30, 0, 255);
-        int b = Mathf.clamp(Color.blue(colorSecondary) - 30, 0, 255);
-        return Color.rgb(r, g, b);
     }
 
     @Override

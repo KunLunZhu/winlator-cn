@@ -180,7 +180,7 @@ public class ContentsFragment extends Fragment {
         installBtn.setTextColor(Color.WHITE);
         installBtn.setTypeface(Typeface.DEFAULT_BOLD);
         installBtn.setAllCaps(false);
-        int primaryColor = getColorFromAttr(android.R.attr.colorPrimary, Color.parseColor("#2196F3"), Color.parseColor("#2196F3"));
+        int primaryColor = getColorFromAttr(com.winlator.R.attr.colorAccent, Color.parseColor("#007AFF"), Color.parseColor("#0A84FF"));
         installBtn.setBackground(createRoundedBackground(primaryColor, CORNER_RADIUS_DP));
         installBtn.setPadding(0, dpToPx(14), 0, dpToPx(14));
         installBtn.setOnClickListener(v -> {

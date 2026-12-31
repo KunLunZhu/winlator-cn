@@ -109,16 +109,18 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <CheckBox
+            <androidx.appcompat.widget.SwitchCompat
+                style="@style/IOSSwitch"
                 android:id="@+id/CBEnableFXAA"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/enable_fxaa"
                 android:layout_marginTop="8dp" />
 
-            <CheckBox
+            <androidx.appcompat.widget.SwitchCompat
+                style="@style/IOSSwitch"
                 android:id="@+id/CBEnableCRTShader"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/enable_crt_shader" />
         </LinearLayout>

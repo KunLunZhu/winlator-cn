@@ -40,7 +40,8 @@
             app:minValue="1"
             app:maxValue="19" />
 
-        <CheckBox
+        <androidx.appcompat.widget.SwitchCompat
+            style="@style/IOSSwitch"
             android:id="@+id/CBLiteBackup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
@@ -44,6 +45,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
     public static final String EXTRA_SHORTCUT_PATH = "shortcut_path";
     public static final String EXTRA_MISSING_DLLS = "missing_dlls";
     private static final int REQUEST_PACKAGE = 4201;
+    private static final String TAG = "ComponentManager";
 
     private Container container;
     private Shortcut shortcut;
@@ -253,6 +255,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
         ContentDialog.prompt(this, R.string.component_install_path_title, "", path -> {
             if (path == null || path.trim().isEmpty()) return;
             File file = new File(path.trim());
+            Log.i(TAG, "offline package path="+file.getAbsolutePath()+" exists="+file.isFile());
             if (!file.isFile()) {
                 AppUtils.showToast(this, getString(R.string.component_install_failed,
                         getString(R.string.component_install_no_file)));
@@ -280,6 +283,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
         final Handler handler = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             String error = installOfflinePackage(packageFile);
+            if (error != null) Log.w(TAG, "offline package rejected: "+error);
+            else Log.i(TAG, "offline package installed from "+packageFile.getAbsolutePath());
             handler.post(() -> {
                 if (isFinishing()) return;
                 if (error == null) {

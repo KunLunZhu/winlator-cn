@@ -835,6 +835,17 @@
     <string name="component_state_applied">applied in the container</string>
     <string name="component_state_pending">takes effect on next launch</string>
     <string name="component_verify">Verify package</string>
+    <string name="component_verify_short">Verify</string>
+    <string name="component_manager_target">Target: %1$s</string>
+    <string name="component_recommended_short">Recommended</string>
+    <string name="component_title_vcrun2010">Visual C++ 2010</string>
+    <string name="component_title_direct3d">Direct3D (DirectX 9-11)</string>
+    <string name="component_title_directshow">DirectShow</string>
+    <string name="component_title_xaudio">XAudio2</string>
+    <string name="component_title_directsound">DirectSound</string>
+    <string name="component_title_directmusic">DirectMusic</string>
+    <string name="component_title_directplay">DirectPlay</string>
+    <string name="component_title_wmdecoder">Media Foundation / WMV</string>
     <string name="component_verify_ok">Component package checksum is valid.</string>
     <string name="component_verify_failed">Component package checksum failed.</string>
     <string name="component_no_archive">No package bundled. Install a matching offline package with a manifest.json containing a sha256 for every file.</string>

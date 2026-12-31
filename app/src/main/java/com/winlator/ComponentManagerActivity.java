@@ -8,17 +8,19 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.Gravity;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.AppCompatButton;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
 
 import com.winlator.compat.ComponentCatalog;
 import com.winlator.compat.ComponentInstaller;
@@ -38,6 +40,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 /** UI for enabling component packages per game/container and installing verified offline packages. */
 public class ComponentManagerActivity extends AppCompatActivity {
@@ -53,6 +56,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
     private String dbApplied;
     private LinearLayout llComponents;
     private TextView tvMissing;
+    private final HashSet<String> recommended = new HashSet<>();
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -64,8 +68,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
         AppUtils.setActivityTheme(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_component_manager);
-        setTitle(R.string.component_manager_title);
-        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        Toolbar toolbar = findViewById(R.id.Toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         int containerId = getIntent().getIntExtra(EXTRA_CONTAINER_ID, 0);
         container = new ContainerManager(this).getContainerById(containerId);
@@ -92,6 +96,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
         tvSummary.setText(getString(shortcut != null
                 ? R.string.component_manager_summary
                 : R.string.component_manager_container_summary));
+        String target = container.getName()+(shortcut != null ? " · "+shortcut.name : "");
+        ((TextView)findViewById(R.id.TVTarget)).setText(getString(R.string.component_manager_target, target));
 
         tvMissing = findViewById(R.id.TVMissing);
         llComponents = findViewById(R.id.LLComponents);
@@ -99,6 +105,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
         if (missing != null && missing.length > 0) {
             StringBuilder text = new StringBuilder();
             for (String dll : missing) {
+                String component = WinComponents.componentForDll(dll);
+                if (!component.isEmpty()) recommended.add(component);
                 if (text.length() > 0) text.append(", ");
                 text.append(dll);
                 String recommendation = ComponentCatalog.recommendationForDll(this, dll);
@@ -141,9 +149,10 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 lastCategory = item.category;
                 TextView header = new TextView(this);
                 header.setText(ComponentCatalog.categoryTitle(this, item.category));
-                header.setTextColor(Color.parseColor("#9fd0ff"));
+                header.setTextColor(themeColor(androidx.appcompat.R.attr.colorAccent));
                 header.setTextSize(14);
-                header.setPadding(0, dp(16), 0, dp(4));
+                header.setTypeface(null, android.graphics.Typeface.BOLD);
+                header.setPadding(0, dp(18), 0, dp(8));
                 llComponents.addView(header);
             }
             llComponents.addView(buildRow(item));
@@ -151,53 +160,38 @@ public class ComponentManagerActivity extends AppCompatActivity {
     }
 
     private View buildRow(ComponentCatalog.Item item) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(dp(10), dp(8), dp(10), dp(10));
-        row.setBackgroundColor(Color.parseColor("#1c2228"));
-
-        LinearLayout titleRow = new LinearLayout(this);
-        titleRow.setOrientation(LinearLayout.HORIZONTAL);
-        titleRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView title = new TextView(this);
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View row = inflater.inflate(R.layout.component_manager_item, llComponents, false);
+        TextView title = row.findViewById(R.id.TVComponentTitle);
         title.setText(item.getTitle(this));
-        title.setTextSize(16);
-        title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        titleRow.addView(title);
 
-        Switch toggle = new Switch(this);
-        toggle.setText(shortcut != null ? R.string.component_enable : R.string.component_enable_container);
+        SwitchCompat toggle = row.findViewById(R.id.SComponentEnabled);
         boolean enabled = ComponentInstaller.isEnabled(wincomponents, item.id);
         toggle.setChecked(enabled);
-        titleRow.addView(toggle);
-        row.addView(titleRow);
+        toggle.setContentDescription(item.getTitle(this));
 
-        TextView description = new TextView(this);
+        TextView description = row.findViewById(R.id.TVComponentDesc);
         String desc = item.getDescription(this);
-        JSONObject meta = WinComponents.getMeta(this, item.id);
         WinComponents.Source source = WinComponents.getSource(this, item.id);
         if (source == null) {
             desc = desc.isEmpty() ? getString(R.string.component_no_archive)
                     : desc+"\n"+getString(R.string.component_no_archive);
         }
         description.setText(desc);
-        description.setTextSize(12);
-        description.setAlpha(0.8f);
-        description.setPadding(0, dp(4), 0, dp(2));
-        row.addView(description);
 
-        TextView status = new TextView(this);
-        status.setTextSize(12);
-        row.addView(status);
+        final boolean isRecommended = recommended.contains(item.id);
+
+        TextView status = row.findViewById(R.id.TVComponentStatus);
         Runnable refreshStatus = () -> {
             boolean checked = toggle.isChecked();
             boolean applied = new KeyValueSet(dbApplied).get(item.id, "0").equals("1");
             String state = getString(checked ? R.string.component_state_enabled : R.string.component_state_disabled);
             if (checked != applied) state += " · "+getString(R.string.component_state_pending);
             else if (checked) state += " · "+getString(R.string.component_state_applied);
+            if (isRecommended) state = getString(R.string.component_recommended_short)+" · "+state;
             status.setText(state);
-            description.setVisibility(View.VISIBLE);
+            status.setBackgroundResource(checked ? R.drawable.component_status_pill_on : R.drawable.component_status_pill_off);
+            status.setTextColor(checked ? Color.WHITE : themeColor(R.attr.colorPrimaryText));
         };
         refreshStatus.run();
 
@@ -214,34 +208,24 @@ public class ComponentManagerActivity extends AppCompatActivity {
             refreshStatus.run();
         });
 
+        AppCompatButton verify = row.findViewById(R.id.BTComponentVerify);
         if (source != null) {
-            Button verify = new Button(this);
-            verify.setText(R.string.component_verify);
-            verify.setTextSize(12);
-            verify.setAllCaps(false);
             verify.setOnClickListener(v -> AppUtils.showToast(this,
                     ComponentInstaller.verify(this, item.id) ? R.string.component_verify_ok : R.string.component_verify_failed));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = dp(4);
-            verify.setLayoutParams(params);
-            row.addView(verify);
         }
         else {
-            Button verify = new Button(this);
-            verify.setText(R.string.component_verify);
-            verify.setTextSize(12);
-            verify.setAllCaps(false);
-            verify.setEnabled(false);
-            verify.setOnClickListener(v -> AppUtils.showToast(this, R.string.component_no_archive));
-            row.addView(verify);
+            verify.setVisibility(View.GONE);
         }
-
-        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowParams.bottomMargin = dp(6);
-        row.setLayoutParams(rowParams);
         return row;
+    }
+
+    private int themeColor(int attr) {
+        TypedValue value = new TypedValue();
+        if (getTheme().resolveAttribute(attr, value, true)) {
+            if (value.resourceId != 0) return ContextCompat.getColor(this, value.resourceId);
+            return value.data;
+        }
+        return Color.GRAY;
     }
 
     private void pickPackage() {

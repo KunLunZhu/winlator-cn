@@ -835,6 +835,17 @@
     <string name="component_state_applied">已应用到容器</string>
     <string name="component_state_pending">下次启动生效</string>
     <string name="component_verify">校验组件包</string>
+    <string name="component_verify_short">校验</string>
+    <string name="component_manager_target">目标：%1$s</string>
+    <string name="component_recommended_short">推荐</string>
+    <string name="component_title_vcrun2010">Visual C++ 2010</string>
+    <string name="component_title_direct3d">Direct3D（DirectX 9-11）</string>
+    <string name="component_title_directshow">DirectShow</string>
+    <string name="component_title_xaudio">XAudio2</string>
+    <string name="component_title_directsound">DirectSound</string>
+    <string name="component_title_directmusic">DirectMusic</string>
+    <string name="component_title_directplay">DirectPlay</string>
+    <string name="component_title_wmdecoder">Media Foundation / WMV</string>
     <string name="component_verify_ok">组件包校验通过。</string>
     <string name="component_verify_failed">组件包校验失败。</string>
     <string name="component_no_archive">未内置资源包。可用带 manifest.json（每个文件都声明 sha256）的离线包安装。</string>

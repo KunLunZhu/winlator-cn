@@ -51,20 +51,20 @@ public abstract class ComponentCatalog {
 
         add(items, known, "vcrun2005", "runtime", R.string.vcrun2005, R.string.component_desc_vcrun2005);
         add(items, known, "vcrun2008", "runtime", R.string.vcrun2008, R.string.component_desc_vcrun);
-        add(items, known, "vcrun2010", "runtime", R.string.vcrun2010, R.string.component_desc_vcrun);
+        add(items, known, "vcrun2010", "runtime", R.string.component_title_vcrun2010, R.string.component_desc_vcrun);
         add(items, known, "vcrun2012", "runtime", R.string.vcrun2012, R.string.component_desc_vcrun);
         add(items, known, "vcrun2013", "runtime", R.string.vcrun2013, R.string.component_desc_vcrun);
         add(items, known, "vcrun2022", "runtime", R.string.vcrun2022, R.string.component_desc_vcrun2022);
         add(items, known, "dotnet", "runtime", R.string.dotnet, R.string.component_desc_dotnet);
 
-        add(items, known, "direct3d", "directx", R.string.direct3d, R.string.component_desc_direct3d);
-        add(items, known, "directshow", "directx", R.string.directshow, R.string.component_desc_directshow);
-        add(items, known, "xaudio", "directx", R.string.xaudio, R.string.component_desc_xaudio);
-        add(items, known, "directsound", "directx", R.string.directsound, R.string.component_desc_directsound);
-        add(items, known, "directmusic", "directx", R.string.directmusic, R.string.component_desc_directmusic);
-        add(items, known, "directplay", "directx", R.string.directplay, R.string.component_desc_directplay);
+        add(items, known, "direct3d", "directx", R.string.component_title_direct3d, R.string.component_desc_direct3d);
+        add(items, known, "directshow", "directx", R.string.component_title_directshow, R.string.component_desc_directshow);
+        add(items, known, "xaudio", "directx", R.string.component_title_xaudio, R.string.component_desc_xaudio);
+        add(items, known, "directsound", "directx", R.string.component_title_directsound, R.string.component_desc_directsound);
+        add(items, known, "directmusic", "directx", R.string.component_title_directmusic, R.string.component_desc_directmusic);
+        add(items, known, "directplay", "directx", R.string.component_title_directplay, R.string.component_desc_directplay);
 
-        add(items, known, "wmdecoder", "media", R.string.wmdecoder, R.string.component_desc_wmdecoder);
+        add(items, known, "wmdecoder", "media", R.string.component_title_wmdecoder, R.string.component_desc_wmdecoder);
         add(items, known, "gstcodecs", "media", R.string.gstcodecs, R.string.component_desc_gstcodecs);
 
         add(items, known, "fonts", "fonts", R.string.fonts, R.string.component_desc_fonts);

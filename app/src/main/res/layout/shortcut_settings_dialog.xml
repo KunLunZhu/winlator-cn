@@ -358,6 +358,83 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:text="@string/windows_version" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SWinVersion"
+                        android:layout_width="match_parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/wine_version" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SWineVersion"
+                        android:layout_width="match_parent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/working_directory" />
+
+                    <EditText
+                        style="@style/EditText"
+                        android:id="@+id/ETWorkingDir"
+                        android:layout_width="match_parent"
+                        android:hint="@string/working_directory_hint" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/locale" />
+
+                    <EditText
+                        style="@style/EditText"
+                        android:id="@+id/ETLocale"
+                        android:layout_width="match_parent"
+                        android:hint="@string/locale_hint" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/timezone" />
+
+                    <EditText
+                        style="@style/EditText"
+                        android:id="@+id/ETTimezone"
+                        android:layout_width="match_parent"
+                        android:hint="@string/timezone_hint" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/kirikiri_compat" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SKiriKiri"
+                        android:layout_width="match_parent"
+                        android:entries="@array/kirikiri_mode_entries" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:background="?attr/colorSecondarySurface"
+                    android:text="@string/startup_compatibility" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout style="@style/FieldSet">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:text="@string/box64_version" />
 
                     <LinearLayout

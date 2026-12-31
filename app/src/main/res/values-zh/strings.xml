@@ -783,4 +783,68 @@
     <string name="startup_fallback_label_dxwrapper">DX Wrapper → %1$s</string>
     <string name="startup_fallback_label_box64">Box64 预设模式 → %1$s</string>
     <string name="startup_fallback_label_graphics">图形驱动 → %1$s + %2$s</string>
+    <string name="startup_compatibility">游戏兼容</string>
+    <string name="follow_container">跟随容器</string>
+    <string name="working_directory">工作目录</string>
+    <string name="working_directory_hint">可选，如 C:\\Games\\Game</string>
+    <string name="locale">语言环境 Locale</string>
+    <string name="locale_hint">可选，如 ja_JP.UTF-8</string>
+    <string name="timezone">时区</string>
+    <string name="timezone_hint">可选，如 Asia/Shanghai</string>
+    <string name="kirikiri_compat">KiriKiri 兼容</string>
+    <string name="kirikiri_mode_auto">自动（检测引擎）</string>
+    <string name="kirikiri_mode_on">开启（ASCII 路径 + GDI）</string>
+    <string name="kirikiri_mode_off">关闭</string>
+    <string name="vcrun2008" translatable="false">Visual C++ 2008</string>
+    <string name="vcrun2012" translatable="false">Visual C++ 2012</string>
+    <string name="vcrun2013" translatable="false">Visual C++ 2013</string>
+    <string name="vcrun2022" translatable="false">Visual C++ 2015-2022</string>
+    <string name="dotnet" translatable="false">.NET / Mono 运行库</string>
+    <string name="fonts" translatable="false">中文字体</string>
+    <string name="nls" translatable="false">代码页 (GB18030)</string>
+    <string name="gstcodecs" translatable="false">GStreamer 解码器</string>
+    <string name="component_manager_title">组件管理器</string>
+    <string name="component_manager_summary">为这个游戏启用 Windows 组件，下次启动生效。</string>
+    <string name="component_manager_container_summary">为这个容器启用 Windows 组件，下次启动生效。</string>
+    <string name="component_category_runtime">运行库</string>
+    <string name="component_category_directx">DirectX / 音频</string>
+    <string name="component_category_media">媒体 / 解码器</string>
+    <string name="component_category_fonts">字体 / 代码页</string>
+    <string name="component_category_offline">已安装的组件包</string>
+    <string name="component_desc_vcrun">Microsoft Visual C++ 运行库。游戏提示缺少 msvcr/msvcp/atl DLL 时启用。</string>
+    <string name="component_desc_vcrun2005">Visual C++ 2005（msvcr80/msvcp80）运行库。</string>
+    <string name="component_desc_vcrun2022">Visual C++ 2015-2022 运行库（vcruntime140、msvcp140、concrt140、vcomp140）。</string>
+    <string name="component_desc_dotnet">内置 Mono 运行库与 Microsoft.NET 目录，用于 .NET 游戏（C:\\windows\\mono 与 C:\\windows\\Microsoft.NET）。</string>
+    <string name="component_desc_direct3d">DirectX 9/10/11 辅助 DLL：d3dx9_*、d3dx10_*、d3dx11_*、d3dcompiler_*。</string>
+    <string name="component_desc_directshow">DirectShow 滤镜（quartz、qasf、qcap、qdvd、amstream）。</string>
+    <string name="component_desc_xaudio">XAudio2 / X3DAudio / XACT 引擎 DLL。</string>
+    <string name="component_desc_directsound">DirectSound DLL。</string>
+    <string name="component_desc_directmusic">DirectMusic 系列 DLL。</string>
+    <string name="component_desc_directplay">DirectPlay 系列 DLL。</string>
+    <string name="component_desc_wmdecoder">Windows Media 解码器（wmvcore、wmadmod、wmvdecod）及 Media Foundation 解码路径。</string>
+    <string name="component_desc_gstcodecs">GStreamer 插件：AC-3、Vorbis、Opus、FLAC、ADPCM 播放支持。</string>
+    <string name="component_desc_fonts">中文字体（Noto Sans CJK），注册为微软雅黑、黑体、楷体、仿宋别名。</string>
+    <string name="component_desc_nls">Wine 缺少的 GB18030（代码页 54936）等 NLS 表。</string>
+    <string name="component_enable">为这个游戏启用</string>
+    <string name="component_enable_container">为这个容器启用</string>
+    <string name="component_state_enabled">已启用</string>
+    <string name="component_state_disabled">未启用</string>
+    <string name="component_state_applied">已应用到容器</string>
+    <string name="component_state_pending">下次启动生效</string>
+    <string name="component_verify">校验组件包</string>
+    <string name="component_verify_ok">组件包校验通过。</string>
+    <string name="component_verify_failed">组件包校验失败。</string>
+    <string name="component_no_archive">未内置资源包。可用带 manifest.json（每个文件都声明 sha256）的离线包安装。</string>
+    <string name="component_install_offline">安装离线组件包</string>
+    <string name="component_offline_hint">离线包格式：.tzst，内含 manifest.json（id、title、version、destination 与 files[].sha256），安装前逐个校验文件。</string>
+    <string name="component_install_ok">组件包已安装，请在上方为游戏启用。</string>
+    <string name="component_install_failed">组件包被拒绝：%1$s</string>
+    <string name="component_install_no_manifest">缺少有效的 manifest.json。</string>
+    <string name="component_install_bad_id">manifest 中的 id 无效。</string>
+    <string name="component_install_missing_hash">manifest 的每个文件都必须声明 sha256。</string>
+    <string name="component_install_hash_mismatch">文件校验失败：%1$s</string>
+    <string name="component_install_extract_failed">无法解压组件包。</string>
+    <string name="component_recommended">针对缺失 DLL 推荐：%1$s</string>
+    <string name="component_missing_hint">日志提示缺少 DLL：%1$s</string>
+    <string name="open_component_manager">组件管理器</string>
 </resources>

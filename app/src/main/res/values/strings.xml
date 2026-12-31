@@ -783,4 +783,68 @@
     <string name="startup_fallback_label_dxwrapper">DX Wrapper → %1$s</string>
     <string name="startup_fallback_label_box64">Box64 preset → %1$s</string>
     <string name="startup_fallback_label_graphics">Graphics driver → %1$s + %2$s</string>
+    <string name="startup_compatibility">Game compatibility</string>
+    <string name="follow_container">Follow container</string>
+    <string name="working_directory">Working directory</string>
+    <string name="working_directory_hint">Optional, e.g. C:\\Games\\Game</string>
+    <string name="locale">Locale</string>
+    <string name="locale_hint">Optional, e.g. ja_JP.UTF-8</string>
+    <string name="timezone">Time zone</string>
+    <string name="timezone_hint">Optional, e.g. Asia/Shanghai</string>
+    <string name="kirikiri_compat">KiriKiri compatibility</string>
+    <string name="kirikiri_mode_auto">Auto (detect engine)</string>
+    <string name="kirikiri_mode_on">On (ASCII drive + GDI)</string>
+    <string name="kirikiri_mode_off">Off</string>
+    <string name="vcrun2008" translatable="false">Visual C++ 2008</string>
+    <string name="vcrun2012" translatable="false">Visual C++ 2012</string>
+    <string name="vcrun2013" translatable="false">Visual C++ 2013</string>
+    <string name="vcrun2022" translatable="false">Visual C++ 2015-2022</string>
+    <string name="dotnet" translatable="false">.NET / Mono runtime</string>
+    <string name="fonts" translatable="false">CJK fonts</string>
+    <string name="nls" translatable="false">Code pages (GB18030)</string>
+    <string name="gstcodecs" translatable="false">GStreamer codecs</string>
+    <string name="component_manager_title">Component manager</string>
+    <string name="component_manager_summary">Enable Windows components for this game. Changes take effect on the next launch.</string>
+    <string name="component_manager_container_summary">Enable Windows components for this container. Changes take effect on the next launch.</string>
+    <string name="component_category_runtime">Runtimes</string>
+    <string name="component_category_directx">DirectX / audio</string>
+    <string name="component_category_media">Media / codecs</string>
+    <string name="component_category_fonts">Fonts / code pages</string>
+    <string name="component_category_offline">Installed packages</string>
+    <string name="component_desc_vcrun">Microsoft Visual C++ runtime DLLs. Enable when a game reports a missing msvcr/msvcp/atl DLL.</string>
+    <string name="component_desc_vcrun2005">Visual C++ 2005 (msvcr80/msvcp80) runtime DLLs.</string>
+    <string name="component_desc_vcrun2022">Visual C++ 2015-2022 runtime (vcruntime140, msvcp140, concrt140, vcomp140).</string>
+    <string name="component_desc_dotnet">Bundled Mono runtime and Microsoft.NET tree for .NET games (C:\\windows\\mono and C:\\windows\\Microsoft.NET).</string>
+    <string name="component_desc_direct3d">DirectX 9/10/11 helper DLLs: d3dx9_*, d3dx10_*, d3dx11_*, d3dcompiler_*.</string>
+    <string name="component_desc_directshow">DirectShow filters (quartz, qasf, qcap, qdvd, amstream).</string>
+    <string name="component_desc_xaudio">XAudio2 / X3DAudio / XACT engine DLLs.</string>
+    <string name="component_desc_directsound">DirectSound DLL.</string>
+    <string name="component_desc_directmusic">DirectMusic family DLLs.</string>
+    <string name="component_desc_directplay">DirectPlay family DLLs.</string>
+    <string name="component_desc_wmdecoder">Windows Media codec DLLs (wmvcore, wmadmod, wmvdecod) and Media Foundation codec paths.</string>
+    <string name="component_desc_gstcodecs">GStreamer plugins for AC-3, Vorbis, Opus, FLAC and ADPCM playback.</string>
+    <string name="component_desc_fonts">CJK fonts (Noto Sans CJK) registered under the Microsoft YaHei, SimHei, KaiTi and FangSong aliases.</string>
+    <string name="component_desc_nls">GB18030 (code page 54936) and other NLS tables missing from Wine.</string>
+    <string name="component_enable">Enable for this game</string>
+    <string name="component_enable_container">Enable for this container</string>
+    <string name="component_state_enabled">Enabled</string>
+    <string name="component_state_disabled">Disabled</string>
+    <string name="component_state_applied">applied in the container</string>
+    <string name="component_state_pending">takes effect on next launch</string>
+    <string name="component_verify">Verify package</string>
+    <string name="component_verify_ok">Component package checksum is valid.</string>
+    <string name="component_verify_failed">Component package checksum failed.</string>
+    <string name="component_no_archive">No package bundled. Install a matching offline package with a manifest.json containing a sha256 for every file.</string>
+    <string name="component_install_offline">Install offline package</string>
+    <string name="component_offline_hint">Package format: .tzst containing manifest.json with id, title, version, destination and files[].sha256. Every file is verified before installation.</string>
+    <string name="component_install_ok">Component package installed. Enable it for the game above.</string>
+    <string name="component_install_failed">Component package was rejected: %1$s</string>
+    <string name="component_install_no_manifest">manifest.json is missing or invalid.</string>
+    <string name="component_install_bad_id">manifest id is invalid.</string>
+    <string name="component_install_missing_hash">manifest files must each declare a sha256.</string>
+    <string name="component_install_hash_mismatch">file checksum mismatch: %1$s</string>
+    <string name="component_install_extract_failed">Could not extract the component package.</string>
+    <string name="component_recommended">Recommended for missing DLL: %1$s</string>
+    <string name="component_missing_hint">Logs mention missing DLL: %1$s</string>
+    <string name="open_component_manager">Component manager</string>
 </resources>

@@ -33,7 +33,10 @@ import com.winlator.container.GraphicsDriverPicker;
 import com.winlator.core.FileUtils;
 import com.winlator.core.ImageUtils;
 import com.winlator.core.StringUtils;
+import com.winlator.core.WineInfo;
+import com.winlator.core.WineInstaller;
 import com.winlator.core.WineUtils;
+import com.winlator.win32.WinVersions;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.InputControlsManager;
 import com.winlator.widget.EnvVarsView;
@@ -162,12 +165,50 @@ public class ShortcutSettingsDialog extends ContentDialog {
         final Spinner sControlsProfile = findViewById(R.id.SControlsProfile);
         loadControlsProfileSpinner(sControlsProfile, shortcut.getExtra("controlsProfile", shortcut.container.getExtra("controlsProfile", "0")));
 
+        final Spinner sWinVersion = findViewById(R.id.SWinVersion);
+        WinVersions.WinVersion[] winVersions = WinVersions.getWinVersions();
+        ArrayList<String> winVersionItems = new ArrayList<>();
+        winVersionItems.add(context.getString(R.string.follow_container));
+        int selectedWinVersion = 0;
+        String winVersionExtra = shortcut.getExtra("winVersion", "");
+        for (int i = 0; i < winVersions.length; i++) {
+            winVersionItems.add(winVersions[i].description);
+            if (winVersions[i].version.equals(winVersionExtra)) selectedWinVersion = i + 1;
+        }
+        sWinVersion.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, winVersionItems));
+        sWinVersion.setSelection(selectedWinVersion, false);
+
+        final Spinner sWineVersion = findViewById(R.id.SWineVersion);
+        ArrayList<WineInfo> wineInfos = WineInstaller.getInstalledWineInfos(context);
+        ArrayList<String> wineVersionItems = new ArrayList<>();
+        wineVersionItems.add(context.getString(R.string.follow_container));
+        int selectedWineVersion = 0;
+        String wineVersionExtra = shortcut.getExtra("wineVersion", "");
+        for (int i = 0; i < wineInfos.size(); i++) {
+            wineVersionItems.add(wineInfos.get(i).toString());
+            if (wineInfos.get(i).identifier().equals(wineVersionExtra)) selectedWineVersion = i + 1;
+        }
+        sWineVersion.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, wineVersionItems));
+        sWineVersion.setSelection(selectedWineVersion, false);
+
+        final EditText etWorkingDir = findViewById(R.id.ETWorkingDir);
+        etWorkingDir.setText(shortcut.getExtra("workDir", ""));
+        final EditText etLocale = findViewById(R.id.ETLocale);
+        etLocale.setText(shortcut.getExtra("lcAll", ""));
+        final EditText etTimezone = findViewById(R.id.ETTimezone);
+        etTimezone.setText(shortcut.getExtra("tz", ""));
+        final Spinner sKiriKiri = findViewById(R.id.SKiriKiri);
+        String kiriKiriMode = shortcut.getExtra("kirikiri", "");
+        sKiriKiri.setSelection(kiriKiriMode.equals("1") ? 1 : (kiriKiriMode.equals("0") ? 2 : 0), false);
+
         final Spinner sDInputMapperType = findViewById(R.id.SDInputMapperType);
         String dinputMapperTypeExtra = shortcut.getExtra("dinputMapperType");
         if (dinputMapperTypeExtra.isEmpty()) dinputMapperTypeExtra = shortcut.container.getExtra("dinputMapperType", String.valueOf(GamepadHandler.DINPUT_MAPPER_TYPE_STANDARD));
         sDInputMapperType.setSelection(Byte.parseByte(dinputMapperTypeExtra));
 
-        ContainerDetailFragment.createWinComponentsTab(getContentView(), shortcut.getExtra("wincomponents", shortcut.container.getWinComponents()));
+        ContainerDetailFragment.createWinComponentsTab(getContentView(),
+                com.winlator.container.Container.normalizeWinComponents(
+                        shortcut.getExtra("wincomponents", shortcut.container.getWinComponents())));
         final EnvVarsView envVarsView = createEnvVarsTab();
 
         AppUtils.setupTabLayout(getContentView(), R.id.TabLayout, R.id.LLTabWinComponents, R.id.LLTabEnvVars, R.id.LLTabAdvanced);
@@ -243,6 +284,17 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
             String box64Preset = Box64PresetManager.getSpinnerSelectedId(sBox64Preset);
             shortcut.putExtra("box64Preset", !box64Preset.equals(shortcut.container.getBox64Preset()) ? box64Preset : null);
+
+            int winVersionPos = sWinVersion.getSelectedItemPosition();
+            shortcut.putExtra("winVersion", winVersionPos > 0 ? winVersions[winVersionPos-1].version : null);
+            int wineVersionPos = sWineVersion.getSelectedItemPosition();
+            shortcut.putExtra("wineVersion", wineVersionPos > 0 && wineVersionPos <= wineInfos.size()
+                    ? wineInfos.get(wineVersionPos-1).identifier() : null);
+            shortcut.putExtra("workDir", nonEmpty(etWorkingDir.getText().toString().trim()));
+            shortcut.putExtra("lcAll", nonEmpty(etLocale.getText().toString().trim()));
+            shortcut.putExtra("tz", nonEmpty(etTimezone.getText().toString().trim()));
+            int kiriKiriPos = sKiriKiri.getSelectedItemPosition();
+            shortcut.putExtra("kirikiri", kiriKiriPos == 1 ? "1" : (kiriKiriPos == 2 ? "0" : null));
 
             ArrayList<ControlsProfile> profiles = inputControlsManager.getProfiles(true);
             int controlsProfile = sControlsProfile.getSelectedItemPosition() > 0 ? profiles.get(sControlsProfile.getSelectedItemPosition()-1).id : 0;
@@ -423,5 +475,9 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
         spinner.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, values));
         spinner.setSelection(selectedPosition, false);
+    }
+
+    private static String nonEmpty(String value) {
+        return value == null || value.isEmpty() ? null : value;
     }
 }

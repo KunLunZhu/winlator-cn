@@ -7,8 +7,14 @@ assets and lib/ entries of the installed baseline APK byte-for-byte and replaces
 all other entries with the freshly built core.
 
 Usage:
-  python3 tools/merge_apk.py BASE_APK CORE_APK OUTPUT_APK
+  python3 tools/merge_apk.py BASE_APK CORE_APK OUTPUT_APK [EXTRA_ASSETS_DIR]
+
+EXTRA_ASSETS_DIR is optional. Its contents use paths relative to the APK
+root (for example assets/wincomponents/foo.tzst) and replace or add entries
+after the original assets/libs are copied. This lets new component packages
+be shipped without replacing the baseline rootfs/libs.
 """
+import os
 import sys
 import zipfile
 
@@ -35,16 +41,26 @@ def write_entry(out, src, info):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         raise SystemExit(__doc__)
     base_path, core_path, out_path = sys.argv[1:4]
+    extra_dir = sys.argv[4] if len(sys.argv) == 5 else None
+
+    overlay = {}
+    if extra_dir:
+        for root, dirs, files in os.walk(extra_dir):
+            for name in files:
+                full = os.path.join(root, name)
+                arc = os.path.relpath(full, extra_dir).replace(os.sep, "/")
+                overlay[arc] = full
 
     with zipfile.ZipFile(base_path) as base, zipfile.ZipFile(core_path) as core:
         core_entries = [info for info in core.infolist()
                         if not info.filename.startswith(("assets/", "lib/"))
                         and not is_signature_entry(info.filename)]
         kept_entries = [info for info in base.infolist()
-                        if info.filename.startswith(("assets/", "lib/"))]
+                        if info.filename.startswith(("assets/", "lib/"))
+                        and info.filename not in overlay]
         names = [info.filename for info in core_entries] + [info.filename for info in kept_entries]
         if len(names) != len(set(names)):
             raise SystemExit("duplicate entries in merged output")
@@ -54,6 +70,13 @@ def main():
                 write_entry(out, core, info)
             for info in kept_entries:
                 write_entry(out, base, info)
+            for arc, full in sorted(overlay.items()):
+                target = zipfile.ZipInfo(arc)
+                target.compress_type = (zipfile.ZIP_STORED if arc.endswith((".tzst", ".png", ".jpg"))
+                                        else zipfile.ZIP_DEFLATED)
+                target.external_attr = 0o644 << 16
+                with open(full, "rb") as f:
+                    out.writestr(target, f.read())
 
     with zipfile.ZipFile(out_path) as merged:
         if merged.testzip() is not None:

@@ -57,6 +57,18 @@ public class AiChange {
 
     public static WinVersionInfo readWinVersion(Container container) {
         WinVersionInfo info = new WinVersionInfo();
+        String stored = container.getExtra("winVersion", "");
+        if (!stored.isEmpty()) {
+            for (WinVersions.WinVersion version : WinVersions.getWinVersions()) {
+                if (version.version.equals(stored)) {
+                    info.index = indexOf(version.version);
+                    info.id = version.version;
+                    info.description = version.description;
+                    info.rawProductName = "Microsoft "+version.description;
+                    return info;
+                }
+            }
+        }
         File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
         if (!systemRegFile.isFile()) return info;
         try (WineRegistryEditor editor = new WineRegistryEditor(systemRegFile)) {

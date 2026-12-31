@@ -24,8 +24,8 @@ public class Container {
     public static final boolean DEFAULT_SWAP_RESOLUTION = false;
     public static final String DEFAULT_AUDIO_DRIVER = AudioDrivers.ALSA;
     public static final String DEFAULT_DXWRAPPER = DXWrappers.DXVK;
-    public static final String DEFAULT_WINCOMPONENTS = "direct3d=1,directsound=1,directmusic=1,directshow=0,directplay=0,xaudio=1,vcrun2005=0,vcrun2010=1,wmdecoder=1";
-    public static final String FALLBACK_WINCOMPONENTS = "direct3d=0,directsound=0,directmusic=0,directshow=0,directplay=0,xaudio=0,vcrun2005=0,vcrun2010=0,wmdecoder=0";
+    public static final String DEFAULT_WINCOMPONENTS = "direct3d=1,directsound=1,directmusic=1,directshow=0,directplay=0,xaudio=1,vcrun2005=0,vcrun2010=1,wmdecoder=1,vcrun2008=0,vcrun2012=0,vcrun2013=0,vcrun2022=1,dotnet=0,fonts=1,nls=1,gstcodecs=1";
+    public static final String FALLBACK_WINCOMPONENTS = "direct3d=0,directsound=0,directmusic=0,directshow=0,directplay=0,xaudio=0,vcrun2005=0,vcrun2010=0,wmdecoder=0,vcrun2008=0,vcrun2012=0,vcrun2013=0,vcrun2022=0,dotnet=0,fonts=0,nls=0,gstcodecs=0";
     // 含 AppUtils.getInternalStorage()(按实际包名生成)，故由常量改为方法，避免类加载时冻结取值
     public static String getDefaultDrives() {
         return "D:"+AppUtils.DIRECTORY_DOWNLOADS +"E:"+AppUtils.getInternalStorage();
@@ -461,9 +461,11 @@ public class Container {
             KeyValueSet wincomponents1 = new KeyValueSet(DEFAULT_WINCOMPONENTS);
             KeyValueSet wincomponents2 = new KeyValueSet(data.getString("wincomponents"));
             String result = "";
+            java.util.HashSet<String> known = new java.util.HashSet<>();
 
             for (String[] wincomponent1 : wincomponents1) {
                 String value = wincomponent1[1];
+                known.add(wincomponent1[0]);
 
                 for (String[] wincomponent2 : wincomponents2) {
                     if (wincomponent1[0].equals(wincomponent2[0])) {
@@ -473,6 +475,13 @@ public class Container {
                 }
 
                 result += (!result.isEmpty() ? "," : "")+wincomponent1[0]+"="+value;
+            }
+
+            // Keep components installed from offline/bundled packages that are not
+            // part of the built-in default list.
+            for (String[] wincomponent2 : wincomponents2) {
+                if (known.contains(wincomponent2[0])) continue;
+                result += (!result.isEmpty() ? "," : "")+wincomponent2[0]+"="+wincomponent2[1];
             }
 
             data.put("wincomponents", result);
@@ -485,5 +494,29 @@ public class Container {
         int numProcessors = Runtime.getRuntime().availableProcessors();
         for (int i = 0; i < numProcessors; i++) cpuList += (!cpuList.isEmpty() ? "," : "")+i;
         return cpuList;
+    }
+
+    /**
+     * Adds any missing default keys while preserving extra (offline/bundled)
+     * components. Order stays stable so old shortcut profiles can be compared
+     * with the last applied container value reliably.
+     */
+    public static String normalizeWinComponents(String wincomponents) {
+        KeyValueSet current = new KeyValueSet(wincomponents);
+        KeyValueSet defaults = new KeyValueSet(DEFAULT_WINCOMPONENTS);
+        StringBuilder result = new StringBuilder();
+        java.util.HashSet<String> known = new java.util.HashSet<>();
+        for (String[] def : defaults) {
+            known.add(def[0]);
+            String value = current.get(def[0], def[1]);
+            if (result.length() > 0) result.append(',');
+            result.append(def[0]).append('=').append(value);
+        }
+        for (String[] item : current) {
+            if (known.contains(item[0])) continue;
+            if (result.length() > 0) result.append(',');
+            result.append(item[0]).append('=').append(item[1]);
+        }
+        return result.toString();
     }
 }

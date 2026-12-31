@@ -67,12 +67,7 @@ public abstract class AiLocalRules {
         }
 
         if (logs != null && !logs.isEmpty()) {
-            LinkedHashSet<String> dlls = new LinkedHashSet<>();
-            Matcher matcher = DLL_AFTER_WORDS.matcher(logs);
-            while (matcher.find()) dlls.add(matcher.group(1));
-            matcher = DLL_BEFORE_WORDS.matcher(logs);
-            while (matcher.find()) dlls.add(matcher.group(1));
-            for (String dll : dlls) {
+            for (String dll : findMissingDllList(logs)) {
                 String lower = dll.toLowerCase(Locale.ROOT);
                 if (lower.startsWith("msvcp") || lower.startsWith("msvcr") || lower.startsWith("vcruntime") || lower.startsWith("api-ms-win")) {
                     rules.add(zh ? "日志提示缺少 Visual C++ 运行库组件 "+dll+"，可尝试启用对应 Wine 组件或安装 VC 运行库"
@@ -120,6 +115,27 @@ public abstract class AiLocalRules {
             result.put(rule);
         }
         return result;
+    }
+
+    public static JSONArray findMissingDlls(String logs) {
+        JSONArray array = new JSONArray();
+        if (logs == null || logs.isEmpty()) return array;
+        int count = 0;
+        for (String dll : findMissingDllList(logs)) {
+            if (count++ >= 16) break;
+            array.put(dll);
+        }
+        return array;
+    }
+
+    private static LinkedHashSet<String> findMissingDllList(String logs) {
+        LinkedHashSet<String> dlls = new LinkedHashSet<>();
+        if (logs == null) return dlls;
+        Matcher matcher = DLL_AFTER_WORDS.matcher(logs);
+        while (matcher.find()) dlls.add(matcher.group(1));
+        matcher = DLL_BEFORE_WORDS.matcher(logs);
+        while (matcher.find()) dlls.add(matcher.group(1));
+        return dlls;
     }
 
     public static boolean isMostlyBlack(Bitmap bitmap) {

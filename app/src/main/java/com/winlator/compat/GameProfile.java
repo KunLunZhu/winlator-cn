@@ -3,6 +3,7 @@ package com.winlator.compat;
 import com.winlator.container.Container;
 import com.winlator.container.LaunchArgs;
 import com.winlator.container.Shortcut;
+import com.winlator.core.WineUtils;
 import com.winlator.winhandler.GamepadHandler;
 
 /**
@@ -50,6 +51,13 @@ public abstract class GameProfile {
         shortcut.putExtra("forceFullscreen", launchArgs.getExtra("forceFullscreen", "0"));
         shortcut.putExtra("toggleFullscreen", launchArgs.getExtra("toggleFullscreen", "0"));
         shortcut.putExtra("execArgs", nonEmpty(launchArgs.getExtra("execArgs", "")));
+        shortcut.putExtra("winVersion", nonEmpty(launchArgs.getExtra("winVersion", WineUtils.getWinVersionId(container))));
+        shortcut.putExtra("wineVersion", nonEmpty(launchArgs.getExtra("wineVersion", container.getWineVersion())));
+        shortcut.putExtra("workDir", nonEmpty(launchArgs.getExtra("workDir", "")));
+        shortcut.putExtra("lcAll", nonEmpty(launchArgs.getExtra("lcAll", "")));
+        shortcut.putExtra("tz", nonEmpty(launchArgs.getExtra("tz", "")));
+        shortcut.putExtra("drives", nonEmpty(launchArgs.getExtra("drives", container.getDrives())));
+        shortcut.putExtra("kirikiri", nonEmpty(launchArgs.getExtra("kirikiri", "")));
         shortcut.putExtra("profileCaptured", "1");
         shortcut.saveData();
         return true;
@@ -63,25 +71,27 @@ public abstract class GameProfile {
         if (shortcut == null || container == null || baseArgs == null || effectiveArgs == null) return false;
         boolean changed = false;
 
-        String baseDx = baseArgs.getExtra("dxwrapper", container.getDXWrapper());
-        String effectiveDx = effectiveArgs.getExtra("dxwrapper", container.getDXWrapper());
-        if (!baseDx.equals(effectiveDx)) {
-            shortcut.putExtra("dxwrapper", effectiveDx);
-            changed = true;
-        }
-
-        String basePreset = baseArgs.getExtra("box64Preset", container.getBox64Preset());
-        String effectivePreset = effectiveArgs.getExtra("box64Preset", container.getBox64Preset());
-        if (!basePreset.equals(effectivePreset)) {
-            shortcut.putExtra("box64Preset", effectivePreset);
-            changed = true;
-        }
-
-        String baseGraphics = baseArgs.getExtra("graphicsDriver", container.getGraphicsDriver());
-        String effectiveGraphics = effectiveArgs.getExtra("graphicsDriver", container.getGraphicsDriver());
-        if (!baseGraphics.equals(effectiveGraphics)) {
-            shortcut.putExtra("graphicsDriver", effectiveGraphics);
-            changed = true;
+        String[][] fallbacks = {
+                {"dxwrapper", container.getDXWrapper()},
+                {"box64Preset", container.getBox64Preset()},
+                {"graphicsDriver", container.getGraphicsDriver()},
+                {"winVersion", WineUtils.getWinVersionId(container)},
+                {"wineVersion", container.getWineVersion()},
+                {"workDir", ""},
+                {"lcAll", ""},
+                {"tz", ""},
+                {"drives", container.getDrives()},
+                {"execArgs", ""},
+        };
+        for (String[] entry : fallbacks) {
+            String key = entry[0];
+            String fallback = entry[1];
+            String baseValue = baseArgs.getExtra(key, fallback);
+            String effectiveValue = effectiveArgs.getExtra(key, fallback);
+            if (!baseValue.equals(effectiveValue)) {
+                shortcut.putExtra(key, nonEmpty(effectiveValue));
+                changed = true;
+            }
         }
 
         if (changed) shortcut.saveData();

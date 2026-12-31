@@ -1,6 +1,7 @@
 package com.winlator.aidiag;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -10,8 +11,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.winlator.R;
+import com.winlator.ComponentManagerActivity;
+import com.winlator.XServerDisplayActivity;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.core.AppUtils;
+
+import org.json.JSONArray;
 
 import java.io.File;
 
@@ -51,6 +56,42 @@ public abstract class AiDialogs {
         Button export = dialog.findViewById(R.id.BTAiResultExport);
         if (evidence == null) export.setVisibility(View.GONE);
         else export.setOnClickListener(v -> exportAndShare(activity, evidence));
+
+        Button components = dialog.findViewById(R.id.BTAiResultComponents);
+        if (components != null) {
+            boolean hasMissing = evidence != null && evidence.missingDlls != null &&
+                    evidence.missingDlls.length() > 0;
+            int containerId = -1;
+            String shortcutPath = null;
+            if (activity instanceof XServerDisplayActivity) {
+                XServerDisplayActivity xa = (XServerDisplayActivity)activity;
+                if (xa.getContainer() != null) containerId = xa.getContainer().id;
+                shortcutPath = xa.getIntent().getStringExtra("shortcut_path");
+            }
+            else if (evidence != null && evidence.container != null) {
+                containerId = evidence.container.optInt("id", -1);
+            }
+            if (hasMissing && containerId > 0) {
+                final int finalContainerId = containerId;
+                final String finalShortcutPath = shortcutPath;
+                components.setVisibility(View.VISIBLE);
+                components.setOnClickListener(v -> {
+                    Intent intent = new Intent(activity, ComponentManagerActivity.class);
+                    intent.putExtra(ComponentManagerActivity.EXTRA_CONTAINER_ID, finalContainerId);
+                    if (finalShortcutPath != null) {
+                        intent.putExtra(ComponentManagerActivity.EXTRA_SHORTCUT_PATH, finalShortcutPath);
+                    }
+                    JSONArray dlls = evidence.missingDlls;
+                    String[] values = new String[dlls.length()];
+                    for (int i = 0; i < dlls.length(); i++) values[i] = dlls.optString(i, "");
+                    intent.putExtra(ComponentManagerActivity.EXTRA_MISSING_DLLS, values);
+                    activity.startActivity(intent);
+                });
+            }
+            else {
+                components.setVisibility(View.GONE);
+            }
+        }
 
         dialog.setCancelable(cancelable);
         if (onConfirm != null) dialog.setOnConfirmCallback(onConfirm);

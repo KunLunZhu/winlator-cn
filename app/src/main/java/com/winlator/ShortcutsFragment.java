@@ -193,6 +193,7 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
             menu.findItem(R.id.menu_item_add_favorite).setVisible(false);
             menu.findItem(R.id.menu_item_info).setVisible(false);
             menu.findItem(R.id.menu_item_send_to_desktop).setVisible(!shortcut.file.isDirectory());
+            if (shortcut.file.isDirectory()) menu.findItem(R.id.menu_item_components).setVisible(false);
 
             listItemMenu.setOnMenuItemClickListener((menuItem) -> {
                 int itemId = menuItem.getItemId();
@@ -201,6 +202,13 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
                         clearClipboard();
                         (new ShortcutSettingsDialog(ShortcutsFragment.this, shortcut)).show();
                         break;
+                    case R.id.menu_item_components: {
+                        Intent intent = new Intent(context, ComponentManagerActivity.class);
+                        intent.putExtra(ComponentManagerActivity.EXTRA_CONTAINER_ID, shortcut.container.id);
+                        intent.putExtra(ComponentManagerActivity.EXTRA_SHORTCUT_PATH, shortcut.file.getAbsolutePath());
+                        startActivity(intent);
+                        break;
+                    }
                     case R.id.menu_item_copy:
                     case R.id.menu_item_cut:
                         instantiateClipboard(shortcut, itemId == R.id.menu_item_cut);

@@ -85,8 +85,9 @@ public abstract class AiEvidenceCollector {
                 AiLogcat.Result logs = AiLogcat.collect(activity);
                 evidence.logcat = logs.logcat;
                 evidence.crashes = logs.crashes;
-                evidence.localRules = AiLocalRules.analyze(activity, windows,
-                        (logs.logcat+"\n"+logs.crashes));
+                String allLogs = logs.logcat+"\n"+logs.crashes;
+                evidence.localRules = AiLocalRules.analyze(activity, windows, allLogs);
+                evidence.missingDlls = AiLocalRules.findMissingDlls(allLogs);
 
                 if (screen != null) {
                     evidence.screenshot = screen;
@@ -233,6 +234,7 @@ public abstract class AiEvidenceCollector {
 
     private static JSONObject buildContainerJson(Container container) throws JSONException {
         JSONObject json = new JSONObject();
+        json.put("id", container.id);
         json.put("name", container.getName());
         AiChange.WinVersionInfo versionInfo = AiChange.readWinVersion(container);
         JSONObject version = new JSONObject();

@@ -75,6 +75,17 @@ public abstract class WinVersions {
         sWinVersion.setTag(oldPosition);
 
         if (container != null) {
+            String stored = container.getExtra("winVersion", "");
+            if (!stored.isEmpty()) {
+                for (int i = 0; i < winVersions.length; i++) {
+                    if (winVersions[i].version.equals(stored)) {
+                        sWinVersion.setSelection(i);
+                        sWinVersion.setTag((byte)i);
+                        return;
+                    }
+                }
+            }
+
             final File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
             if (!systemRegFile.isFile()) return;
 

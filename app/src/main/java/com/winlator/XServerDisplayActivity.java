@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -39,6 +40,8 @@ import com.winlator.container.DXWrappers;
 import com.winlator.container.GraphicsDrivers;
 import com.winlator.container.LaunchArgs;
 import com.winlator.container.Shortcut;
+import com.winlator.compat.KiriKiriCompat;
+import com.winlator.compat.WinComponents;
 import com.winlator.contentdialog.ActiveWindowsDialog;
 import com.winlator.contentdialog.AudioDriverConfigDialog;
 import com.winlator.contentdialog.ContentDialog;
@@ -123,6 +126,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     private Runnable editInputControlsCallback;
     private Shortcut shortcut;
     private LaunchArgs launchArgs;
+    private String compatExecPath;
     private static Intent pendingLaunchIntent;
     private String[] graphicsDriver = {GraphicsDrivers.DEFAULT_VULKAN_DRIVER, GraphicsDrivers.DEFAULT_OPENGL_DRIVER};
     private String audioDriver = Container.DEFAULT_AUDIO_DRIVER;
@@ -209,19 +213,24 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             win32AppWorkarounds = new Win32AppWorkarounds(this);
 
-            String wineVersion = container.getWineVersion();
-            wineInfo = WineInfo.fromIdentifier(this, wineVersion);
-
-            if (wineInfo != WineInfo.MAIN_WINE_INFO) rootFS.setWinePath(wineInfo.path);
-
             String shortcutPath = getIntent().getStringExtra("shortcut_path");
             if (shortcutPath != null && !shortcutPath.isEmpty()) shortcut = new Shortcut(container, new File(shortcutPath));
 
             launchArgs = new LaunchArgs(parseLaunchOverrides(), shortcut, getIntent().hasExtra("exec_path"));
+            String wineVersion = launchArgs.getExtra("wineVersion", container.getWineVersion());
+            wineInfo = WineInfo.fromIdentifier(this, wineVersion);
+            if (wineInfo != WineInfo.MAIN_WINE_INFO &&
+                    (wineInfo.path == null || !(new File(wineInfo.path)).isDirectory())) {
+                wineInfo = WineInfo.fromIdentifier(this, container.getWineVersion());
+            }
+
+            if (wineInfo != WineInfo.MAIN_WINE_INFO) rootFS.setWinePath(wineInfo.path);
+
+            compatExecPath = KiriKiriCompat.prepare(this, container, shortcut, launchArgs);
             StartupRecovery.onCreate(this, container, shortcut, launchArgs, getIntent(), this::exit);
 
             // drives 覆盖只影响本次会话（save=true 时由 ExternalLaunchActivity 落盘）
-            String launchDrives = launchArgs.getOverride("drives", "");
+            String launchDrives = launchArgs.getExtra("drives", "");
             if (!launchDrives.isEmpty()) container.setTransientDrives(launchDrives);
 
             String graphicsDriver = container.getGraphicsDriver();
@@ -239,6 +248,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             audioDriver = launchArgs.getExtra("audioDriver", audioDriver);
             dxwrapper = launchArgs.getExtra("dxwrapper", dxwrapper);
             wincomponents = launchArgs.getExtra("wincomponents", wincomponents);
+            wincomponents = Container.normalizeWinComponents(wincomponents);
             dxwrapperConfig = launchArgs.getExtra("dxwrapperConfig", dxwrapperConfig);
             graphicsDriverConfig = launchArgs.getExtra("graphicsDriverConfig", graphicsDriverConfig);
             audioDriverConfig = new KeyValueSet(launchArgs.getExtra("audioDriverConfig", audioDriverConfig.toString()));
@@ -582,6 +592,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         String rfsVersion = String.valueOf(rootFS.getVersion());
         boolean containerDataChanged = false;
 
+        if (applyPerGameWinVersion()) containerDataChanged = true;
+
         boolean wineprefixWasUpdated = WineUtils.isWineprefixWasUpdated(container);
         if (!container.getExtra("appVersion").equals(appVersion) || !container.getExtra("rfsVersion").equals(rfsVersion) || wineprefixWasUpdated) {
             applyGeneralPatches(container);
@@ -627,6 +639,28 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (containerDataChanged) container.saveData();
     }
 
+    /**
+     * Keeps the container's own Windows version in extra data and applies the
+     * effective per-game version to the shared registry before the guest starts.
+     */
+    private boolean applyPerGameWinVersion() {
+        boolean changed = false;
+        String baseline = container.getExtra("winVersion", "");
+        if (baseline.isEmpty()) {
+            baseline = WineUtils.readRegistryWinVersionId(container);
+            container.putExtra("winVersion", baseline);
+            changed = true;
+        }
+        String effective = launchArgs != null ? launchArgs.getExtra("winVersion", baseline) : baseline;
+        if (effective.isEmpty()) effective = baseline;
+        String current = WineUtils.readRegistryWinVersionId(container);
+        if (!effective.equals(current)) {
+            WineUtils.writeWinVersion(container, WineUtils.getWinVersionIndex(effective));
+            android.util.Log.i("WinVersion", "apply game version="+effective+" container="+baseline);
+        }
+        return changed;
+    }
+
     private void setupXEnvironment() {
         String rootPath = rootFS.getRootDir().getPath();
         envVars.put("MESA_DEBUG", "silent");
@@ -653,9 +687,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             if (launchArgs != null) {
                 envVars.putAll(launchArgs.getExtra("envVars"));
                 // 语言环境/时区单独覆盖，不影响其它环境变量
-                String lcAll = launchArgs.getOverride("lcAll", "");
+                String lcAll = launchArgs.getExtra("lcAll", "");
                 if (!lcAll.isEmpty()) envVars.put("LC_ALL", lcAll);
-                String tz = launchArgs.getOverride("tz", "");
+                String tz = launchArgs.getExtra("tz", "");
                 if (!tz.isEmpty()) envVars.put("TZ", tz);
             }
             if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1");
@@ -1070,37 +1104,62 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     private void extractWinComponentFiles() {
         File rootDir = rootFS.getRootDir();
-        File windowsDir = new File(rootDir, RootFS.WINEPREFIX+"/drive_c/windows");
+        File driveCDir = new File(rootDir, RootFS.WINEPREFIX+"/drive_c");
+        File windowsDir = new File(driveCDir, "windows");
         File systemRegFile = new File(rootDir, RootFS.WINEPREFIX+"/system.reg");
 
         try {
-            JSONObject wincomponentsJSONObject = new JSONObject(FileUtils.readString(this, "wincomponents/wincomponents.json"));
-            Iterator<String[]> oldWinComponentsIter = new KeyValueSet(container.getExtra("wincomponents", Container.FALLBACK_WINCOMPONENTS)).iterator();
+            JSONObject wincomponentsJSONObject = WinComponents.readJson(this);
+            KeyValueSet oldWinComponents = new KeyValueSet(container.getExtra("wincomponents", Container.FALLBACK_WINCOMPONENTS));
             ArrayList<String> builtinDlls = new ArrayList<>();
 
             for (String[] wincomponent : new KeyValueSet(wincomponents)) {
-                if (wincomponent[1].equals(oldWinComponentsIter.next()[1])) continue;
                 String identifier = wincomponent[0];
                 boolean useNative = wincomponent[1].equals("1");
+                if (wincomponent[1].equals(oldWinComponents.get(identifier, ""))) continue;
+
+                JSONObject meta = wincomponentsJSONObject.optJSONObject(identifier);
+                String destination = WinComponents.getDestination(meta);
+                File componentDir = destination.equals("drive_c") ? driveCDir
+                        : destination.equals("rootfs") ? rootDir : windowsDir;
+                WinComponents.Source source = WinComponents.getSource(this, identifier);
+                if (source == null) {
+                    Log.w("WinComponents", "missing archive for component "+identifier);
+                    continue;
+                }
+                String expectedHash = meta != null ? meta.optString("sha256", "") : "";
+                if (!expectedHash.isEmpty()) {
+                    String actualHash = WinComponents.sha256(source, this);
+                    if (!expectedHash.equalsIgnoreCase(actualHash)) {
+                        Log.w("WinComponents", "checksum mismatch for "+identifier+": "+actualHash);
+                        continue;
+                    }
+                }
 
                 if (useNative) {
-                    TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, this, "wincomponents/"+identifier+".tzst", windowsDir);
+                    extractComponentArchive(source, componentDir, null);
+                    if (identifier.equals("fonts")) WineUtils.registerBundledFonts(systemRegFile, true);
                 }
                 else {
-                    JSONObject wincomponentJSONObject = wincomponentsJSONObject.getJSONObject(identifier);
-                    if (wincomponentJSONObject.getBoolean("restoreBuiltinDlls")) {
-                        JSONArray dlnames = wincomponentJSONObject.getJSONArray("dlnames");
+                    if (destination.equals(WinComponents.DEFAULT_DESTINATION) && meta != null &&
+                            meta.optBoolean("restoreBuiltinDlls", false)) {
+                        JSONArray dlnames = meta.optJSONArray("dlnames");
+                        if (dlnames == null) dlnames = new JSONArray();
                         for (int i = 0; i < dlnames.length(); i++) {
                             String dlname = dlnames.getString(i);
                             builtinDlls.add(!dlname.endsWith(".exe") ? dlname+".dll" : dlname);
                         }
                     }
-                    else {
-                        TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, this, "wincomponents/"+identifier+".tzst", windowsDir, (destination, size) -> {
-                            String name = destination.getName();
-                            if (name.endsWith(".dll") || name.endsWith(".manifest") || name.endsWith("_deadbeef")) FileUtils.delete(destination);
+                    else if (destination.equals(WinComponents.DEFAULT_DESTINATION)) {
+                        extractComponentArchive(source, windowsDir, (file, size) -> {
+                            String name = file.getName();
+                            if (name.endsWith(".dll") || name.endsWith(".manifest") || name.endsWith("_deadbeef")) FileUtils.delete(file);
                             return null;
                         });
+                    }
+                    else {
+                        removeComponentFiles(meta, componentDir);
+                        if (identifier.equals("fonts")) WineUtils.registerBundledFonts(systemRegFile, false);
                     }
                 }
 
@@ -1111,6 +1170,38 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             WineUtils.overrideWinComponentDlls(this, container, wincomponents);
         }
         catch (JSONException e) {}
+    }
+
+    private void extractComponentArchive(WinComponents.Source source, File destination,
+                                         TarCompressorUtils.OnExtractFileListener listener) {
+        if (destination == null) return;
+        if (!destination.isDirectory() && !destination.mkdirs()) return;
+        if (source.asset) {
+            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, this, source.assetPath, destination, listener);
+        }
+        else {
+            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, source.file, destination, listener);
+        }
+    }
+
+    private static void removeComponentFiles(JSONObject meta, File componentDir) {
+        if (meta == null) return;
+        JSONArray files = meta.optJSONArray("files");
+        if (files != null) {
+            for (int i = 0; i < files.length(); i++) {
+                String path = files.optString(i, "");
+                if (path.isEmpty() || path.contains("..")) continue;
+                FileUtils.delete(new File(componentDir, path));
+            }
+        }
+        JSONArray directories = meta.optJSONArray("directories");
+        if (directories != null) {
+            for (int i = 0; i < directories.length(); i++) {
+                String path = directories.optString(i, "");
+                if (path.isEmpty() || path.contains("..")) continue;
+                FileUtils.delete(new File(componentDir, path));
+            }
+        }
     }
 
     private void restoreBuiltinDllFiles(final String... dlls) {
@@ -1151,12 +1242,16 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         String execPath = null;
         String execArgs = launchArgs != null ? launchArgs.getExtra("execArgs") : "";
         execArgs = !execArgs.isEmpty() ? " "+execArgs : "";
+        String workDir = launchArgs != null ? launchArgs.getExtra("workDir", "") : "";
+        if (!workDir.isEmpty() && workDir.startsWith("/")) {
+            workDir = WineUtils.unixToDOSPath(workDir, container);
+        }
 
         if (shortcut != null) {
             if (shortcut.isLinkPath()) {
                 cmdArgs = "\""+shortcut.path+"\""+execArgs;
             }
-            else execPath = shortcut.path;
+            else execPath = compatExecPath != null && !compatExecPath.isEmpty() ? compatExecPath : shortcut.path;
         }
         else {
             Intent intent = getIntent();
@@ -1178,7 +1273,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         if (execPath != null) {
-            String execDir = FileUtils.getDirname(execPath);
+            String execDir = !workDir.isEmpty() ? workDir : FileUtils.getDirname(execPath);
             String filename = FileUtils.getName(execPath);
             int dotIndex, spaceIndex;
             if ((dotIndex = filename.lastIndexOf(".")) != -1 && (spaceIndex = filename.indexOf(" ", dotIndex)) != -1) {
@@ -1188,6 +1283,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             cmdArgs = "/dir "+StringUtils.escapeDOSPath(execDir)+" \""+filename+"\""+execArgs;
         }
 
+        if (!workDir.isEmpty() && !cmdArgs.startsWith("/dir")) {
+            cmdArgs = "/dir "+StringUtils.escapeDOSPath(workDir)+" "+cmdArgs;
+        }
         if (cmdArgs.isEmpty()) cmdArgs = "/dir C:\\windows \"wfm.exe\"";
 
         if (overrideEnvVars != null && overrideEnvVars.has("EXTRA_EXEC_ARGS")) {

@@ -160,4 +160,9 @@
         <item>CP2 （跟手RA2）</item>
         <item>V3(暗黑)</item>
     </string-array>
+    <string-array name="kirikiri_mode_entries">
+        <item>@string/kirikiri_mode_auto</item>
+        <item>@string/kirikiri_mode_on</item>
+        <item>@string/kirikiri_mode_off</item>
+    </string-array>
 </resources>

@@ -32,6 +32,7 @@ public class AiEvidence {
     public JSONObject container;
     public JSONArray windows = new JSONArray();
     public JSONArray localRules = new JSONArray();
+    public JSONArray missingDlls = new JSONArray();
     public int focusedWindowId = -1;
     public int cropWindowId = -1;
     public int screenWidth;
@@ -102,6 +103,7 @@ public class AiEvidence {
         json.put("cropWindowId", cropWindowId);
         json.put("screenshot", new JSONObject().put("width", screenWidth).put("height", screenHeight));
         json.put("localRules", localRules);
+        if (missingDlls.length() > 0) json.put("missingDlls", missingDlls);
         if (startup != null) json.put("startup", startup);
         json.put("logcat", logcat);
         json.put("crashLogs", crashes);

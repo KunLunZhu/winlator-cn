@@ -135,18 +135,20 @@ public abstract class WineUtils {
     public static void overrideWinComponentDlls(Context context, Container container, String wincomponents) {
         final String dllOverridesKey = "Software\\Wine\\DllOverrides";
         File userRegFile = new File(container.getRootDir(), ".wine/user.reg");
-        Iterator<String[]> oldWinComponentsIter = new KeyValueSet(container.getExtra("wincomponents", Container.FALLBACK_WINCOMPONENTS)).iterator();
+        KeyValueSet oldWinComponents = new KeyValueSet(container.getExtra("wincomponents", Container.FALLBACK_WINCOMPONENTS));
 
         try (WineRegistryEditor registryEditor = new WineRegistryEditor(userRegFile)) {
-            JSONObject wincomponentsJSONObject = new JSONObject(FileUtils.readString(context, "wincomponents/wincomponents.json"));
+            JSONObject wincomponentsJSONObject = com.winlator.compat.WinComponents.readJson(context);
 
             for (String[] wincomponent : new KeyValueSet(wincomponents)) {
-                if (wincomponent[1].equals(oldWinComponentsIter.next()[1])) continue;
                 String identifier = wincomponent[0];
                 boolean useNative = wincomponent[1].equals("1");
+                if (wincomponent[1].equals(oldWinComponents.get(identifier, ""))) continue;
 
-                JSONObject wincomponentJSONObject = wincomponentsJSONObject.getJSONObject(identifier);
-                JSONArray dlnames = wincomponentJSONObject.getJSONArray("dlnames");
+                JSONObject wincomponentJSONObject = wincomponentsJSONObject.optJSONObject(identifier);
+                if (wincomponentJSONObject == null) continue;
+                JSONArray dlnames = wincomponentJSONObject.optJSONArray("dlnames");
+                if (dlnames == null) continue;
                 for (int i = 0; i < dlnames.length(); i++) {
                     String dlname = dlnames.getString(i);
                     if (useNative) {
@@ -157,6 +159,33 @@ public abstract class WineUtils {
             }
         }
         catch (JSONException e) {}
+    }
+
+    /** Registers or removes the CJK fonts shipped in the fonts component. */
+    public static void registerBundledFonts(File systemRegFile, boolean add) {
+        if (systemRegFile == null) return;
+        final String[][] fonts = {
+                {"Microsoft YaHei & Microsoft YaHei UI (TrueType)", "msyh.ttc"},
+                {"Microsoft YaHei Bold & Microsoft YaHei UI Bold (TrueType)", "msyhbd.ttc"},
+                {"SimHei (TrueType)", "simhei.ttf"},
+                {"KaiTi (TrueType)", "simkai.ttf"},
+                {"FangSong (TrueType)", "simfang.ttf"}
+        };
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(systemRegFile)) {
+            final String[] keys = {
+                    "Software\\Microsoft\\Windows\\CurrentVersion\\Fonts",
+                    "Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts"
+            };
+            if (add) {
+                for (String key : keys) registryEditor.setStringValues(key, fonts);
+            }
+            else {
+                for (String key : keys) {
+                    for (String[] font : fonts) registryEditor.removeValue(key, font[0]);
+                }
+            }
+        }
+        catch (Exception ignored) {}
     }
 
     public static void setWinComponentRegistryKeys(File systemRegFile, String identifier, boolean useNative) {
@@ -316,6 +345,17 @@ public abstract class WineUtils {
     }
 
     public static void setWinVersion(Container container, int winVersionIdx) {
+        writeWinVersion(container, winVersionIdx);
+        WinVersions.WinVersion winVersion = WinVersions.getWinVersions()[winVersionIdx];
+        container.putExtra("winVersion", winVersion.version);
+    }
+
+    /**
+     * Writes only the registry values for a Windows version. The container's own
+     * baseline version is kept in its extra data so that a per-game version
+     * override never changes the container default.
+     */
+    public static void writeWinVersion(Container container, int winVersionIdx) {
         WinVersions.WinVersion winVersion = WinVersions.getWinVersions()[winVersionIdx];
         String currentBuild = String.valueOf(winVersion.buildNumber);
         String currentVersion = winVersion.currentVersion != null ? winVersion.currentVersion : winVersion.majorVersion+"."+winVersion.minorVersion;
@@ -341,6 +381,44 @@ public abstract class WineUtils {
             registryEditor.setStringValue(key64, "CurrentBuildNumber", currentBuild);
             registryEditor.setStringValue(key64, "ProductName", "Microsoft "+winVersion.description);
         }
+    }
+
+    public static String getWinVersionId(Container container) {
+        if (container == null) return WinVersions.DEFAULT_VERSION;
+        String stored = container.getExtra("winVersion", "");
+        if (!stored.isEmpty()) return stored;
+        return readRegistryWinVersionId(container);
+    }
+
+    public static String readRegistryWinVersionId(Container container) {
+        if (container == null) return WinVersions.DEFAULT_VERSION;
+        File systemRegFile = new File(container.getRootDir(), ".wine/system.reg");
+        if (!systemRegFile.isFile()) return WinVersions.DEFAULT_VERSION;
+        try (WineRegistryEditor registryEditor = new WineRegistryEditor(systemRegFile)) {
+            String productName = registryEditor.getStringValue(
+                    "Software\\Microsoft\\Windows NT\\CurrentVersion", "ProductName", "");
+            productName = productName.replaceAll("(Microsoft )|( Pro)", "");
+            for (WinVersions.WinVersion version : WinVersions.getWinVersions()) {
+                if (version.description.equalsIgnoreCase(productName)) return version.version;
+            }
+        }
+        catch (Exception ignored) {}
+        return WinVersions.DEFAULT_VERSION;
+    }
+
+    public static int getWinVersionIndex(Container container) {
+        return getWinVersionIndex(getWinVersionId(container));
+    }
+
+    public static int getWinVersionIndex(String id) {
+        WinVersions.WinVersion[] versions = WinVersions.getWinVersions();
+        for (int i = 0; i < versions.length; i++) {
+            if (versions[i].version.equals(id)) return i;
+        }
+        for (int i = 0; i < versions.length; i++) {
+            if (versions[i].version.equals(WinVersions.DEFAULT_VERSION)) return i;
+        }
+        return 0;
     }
 
     private static void setupSystemFonts(WineRegistryEditor registryEditor) {

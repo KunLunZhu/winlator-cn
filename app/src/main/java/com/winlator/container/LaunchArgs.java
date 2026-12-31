@@ -5,6 +5,9 @@ import android.content.Context;
 import com.winlator.box64.Box64PresetManager;
 import com.winlator.core.GeneralComponents;
 import com.winlator.core.LaunchPathResolver;
+import com.winlator.core.WineInfo;
+import com.winlator.core.WineInstaller;
+import com.winlator.win32.WinVersions;
 import com.winlator.xserver.ScreenInfo;
 
 import org.json.JSONException;
@@ -32,12 +35,14 @@ public class LaunchArgs {
         "dxwrapper", "dxwrapperConfig",
         "audioDriver", "audioDriverConfig",
         "wincomponents", "envVars", "execArgs", "lcAll", "tz",
+        "winVersion", "wineVersion", "workDir",
         "box64Version", "box64Preset", "drives",
         "controlsProfile", "dinputMapperType",
         "forceFullscreen", "toggleFullscreen"
     ));
 
     private final JSONObject overrides;
+    private final JSONObject sessionOverrides = new JSONObject();
     private final Shortcut shortcut;
     private final boolean hasExecPath;
 
@@ -52,6 +57,7 @@ public class LaunchArgs {
     }
 
     public String getExtra(String name, String fallback) {
+        if (sessionOverrides.has(name)) return sessionOverrides.optString(name, fallback);
         if (overrides != null && overrides.has(name)) return overrides.optString(name, fallback);
         if (shortcut != null) return shortcut.getExtra(name, fallback);
         return fallback;
@@ -59,6 +65,23 @@ public class LaunchArgs {
 
     public String getOverride(String name, String fallback) {
         return overrides != null && overrides.has(name) ? overrides.optString(name, fallback) : fallback;
+    }
+
+    /**
+     * Adds a per-session override that is not persisted into launch_overrides or the
+     * shortcut itself. Used by engine compatibility helpers (for example KiriKiri's
+     * generated ASCII drive and -dbstyle=gdi).
+     */
+    public void putSessionOverride(String name, String value) {
+        try {
+            if (value == null) sessionOverrides.remove(name);
+            else sessionOverrides.put(name, value);
+        }
+        catch (JSONException ignored) {}
+    }
+
+    public boolean hasSessionOverride(String name) {
+        return sessionOverrides.has(name);
     }
 
     public boolean hasExecutable() {
@@ -154,6 +177,33 @@ public class LaunchArgs {
                 return value.matches("^[A-Za-z][A-Za-z0-9_.@-]{0,63}$") ? value : null;
             case "tz":
                 return value.length() <= 64 && value.matches("^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){0,3}$") ? value : null;
+            case "winVersion": {
+                if (value.equals("win10") || value.isEmpty()) return value;
+                for (WinVersions.WinVersion version : WinVersions.getWinVersions()) {
+                    if (version.version.equalsIgnoreCase(value) || version.description.equalsIgnoreCase(value)) {
+                        return version.version;
+                    }
+                }
+                return null;
+            }
+            case "wineVersion": {
+                if (value.isEmpty() || value.equals(WineInfo.MAIN_WINE_INFO.identifier())) return value;
+                try {
+                    for (WineInfo info : WineInstaller.getInstalledWineInfos(context)) {
+                        if (info.identifier().equals(value)) return value;
+                    }
+                }
+                catch (Exception ignored) {}
+                return null;
+            }
+            case "workDir": {
+                if (value.isEmpty()) return value;
+                if (value.length() > 512 || value.indexOf('\n') >= 0 || value.indexOf('\r') >= 0 ||
+                        value.indexOf('"') >= 0 || value.indexOf('\u0000') >= 0) {
+                    return null;
+                }
+                return value.startsWith("/") || value.matches("^[A-Za-z]:.*") ? value : null;
+            }
             case "wincomponents":
                 if (value.isEmpty()) return value;
                 for (String token : value.split(",")) {

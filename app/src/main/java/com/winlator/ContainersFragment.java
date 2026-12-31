@@ -1098,6 +1098,12 @@ public class ContainersFragment extends Fragment {
                     case R.id.menu_item_info:
                         (new StorageInfoDialog(activity, container)).show();
                         break;
+                    case R.id.menu_item_components: {
+                        Intent intent = new Intent(activity, ComponentManagerActivity.class);
+                        intent.putExtra(ComponentManagerActivity.EXTRA_CONTAINER_ID, container.id);
+                        activity.startActivity(intent);
+                        break;
+                    }
                 }
                 return true;
             });

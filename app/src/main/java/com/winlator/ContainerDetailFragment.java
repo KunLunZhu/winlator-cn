@@ -363,7 +363,10 @@ public class ContainerDetailFragment extends Fragment {
         int oldPosition = (byte)sWinVersion.getTag();
         if (oldPosition != -1) {
             int newPosition = sWinVersion.getSelectedItemPosition();
-            if (oldPosition != newPosition) WineUtils.setWinVersion(container, newPosition);
+            if (oldPosition != newPosition) {
+                WineUtils.setWinVersion(container, newPosition);
+                container.saveData();
+            }
         }
     }
 
@@ -521,7 +524,9 @@ public class ContainerDetailFragment extends Fragment {
             final String name = wincomponent[0];
             ViewGroup parent = name.startsWith("direct") || name.startsWith("x") ? directxSectionView : generalSectionView;
             View itemView = inflater.inflate(R.layout.wincomponent_list_item, parent, false);
-            ((TextView)itemView.findViewById(R.id.TextView)).setText(StringUtils.getString(context, name));
+            String label = StringUtils.getString(context, name);
+            if (label == null) label = com.winlator.compat.WinComponents.getMeta(context, name).optString("title", name);
+            ((TextView)itemView.findViewById(R.id.TextView)).setText(label);
             Spinner spinner = itemView.findViewById(R.id.Spinner);
             spinner.setSelection(Integer.parseInt(wincomponent[1]), false);
             spinner.setTag(name);

@@ -66,7 +66,7 @@ public class AiSettingsActivity extends AppCompatActivity {
             ContentDialog.confirm(this, R.string.ai_settings_clear_key_confirm, () -> {
                 AiKeys.clear(this);
                 etApiKey.setText("");
-                updateKeyState();
+                refreshKeyState();
                 AppUtils.showToast(this, R.string.ai_settings_key_cleared);
             });
         });

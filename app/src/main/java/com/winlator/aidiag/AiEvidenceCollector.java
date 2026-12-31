@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
 
+import com.winlator.R;
 import com.winlator.XServerDisplayActivity;
 import com.winlator.container.Container;
 import com.winlator.core.Callback;
@@ -98,6 +99,9 @@ public abstract class AiEvidenceCollector {
                             evidence.imageDataUrlCrop = encodeJpeg(crop, 1024, 86);
                         }
                     }
+                }
+                if (screen != null && windows.length() > 0 && AiLocalRules.isMostlyBlack(screen)) {
+                    evidence.localRules.put(activity.getString(R.string.ai_hint_black_screen));
                 }
             }
             catch (Throwable t) {

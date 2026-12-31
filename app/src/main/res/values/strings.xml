@@ -756,4 +756,31 @@
     <string name="ai_settings_need_fields">Base URL, model and API key are required.</string>
     <string name="ai_settings_required_base_url">https://api.example.com/v1</string>
     <string name="ai_settings_required_model">vision model name</string>
+
+    <!-- Startup compatibility recovery and per-game profiles -->
+    <string name="startup_auto_fallback">Try compatibility fallbacks after a failed launch</string>
+    <string name="startup_auto_profile">Save this game\'s settings after its first successful launch</string>
+    <string name="startup_diagnosis_title">Startup failure diagnosis</string>
+    <string name="startup_collecting">Collecting startup diagnostics…</string>
+    <string name="startup_retrying">Startup failed (exit code %1$s). Trying compatibility fallback %2$d/%3$d: %4$s</string>
+    <string name="startup_profile_saved">Saved this game\'s independent settings after the first successful launch</string>
+    <string name="startup_fallback_saved">Saved the successful compatibility settings to this game</string>
+    <string name="startup_fallback_profile_saved">Saved this game\'s independent settings, including the successful compatibility settings</string>
+    <string name="startup_exit">Exit</string>
+    <string name="startup_attempt_original">original settings</string>
+    <string name="startup_attempts_header">Automatic fallback attempts</string>
+    <string name="startup_attempt_line">Attempt %1$d: %2$s (exit code %3$s, %4$ds after launch)</string>
+    <string name="startup_failure_summary">The game exited during startup.</string>
+    <string name="startup_exit_code">Exit code</string>
+    <string name="startup_hint_non_ascii_path">The game path contains non-ASCII characters. If the game reports a name/path error (for example “名前は正しくありません”), use a pure ASCII path or an ASCII virtual drive.</string>
+    <string name="startup_generic_hint">No more specific clue was found in the logs. You can try switching the DX Wrapper, Box64 preset or graphics driver, then restart the game.</string>
+    <string name="startup_diag_saved_as">Diagnostics saved: %1$s</string>
+    <string name="startup_diag_save_failed">Could not save the diagnostics automatically.</string>
+    <string name="startup_no_diagnostics">The detailed evidence could not be collected.</string>
+    <string name="ai_hint_process_mitigation">The log contains 0xC0000602 / RaiseFailFastException (often after GetProcessMitigationPolicy). This usually indicates a protection/anti-debug check or a Wine API behavior difference, not a damaged game file. Changing simple container settings often cannot fix it; try another Wine/Box64 build or a compatibility patch.</string>
+    <string name="ai_hint_kirikiri">The log or window title mentions KiriKiri or a name error. Use a pure ASCII path; for the black-screen/GDI issue, try adding -dbstyle=gdi to the launch arguments.</string>
+    <string name="ai_hint_black_screen">The display is almost entirely black while windows still exist. Try switching the DX Wrapper or graphics driver; KiriKiri games can also try the launch argument -dbstyle=gdi.</string>
+    <string name="startup_fallback_label_dxwrapper">DX Wrapper → %1$s</string>
+    <string name="startup_fallback_label_box64">Box64 preset → %1$s</string>
+    <string name="startup_fallback_label_graphics">Graphics driver → %1$s + %2$s</string>
 </resources>

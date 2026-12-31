@@ -1,6 +1,9 @@
 package com.winlator.aidiag;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+
+import com.winlator.R;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -37,6 +40,10 @@ public abstract class AiLocalRules {
                 "denuvo", "securom", "safedisc", "punkbuster", "nprotect", "gameguard", "xigncode", "anticheat", "anti-cheat"};
         for (String title : titles) {
             String lower = title.toLowerCase(Locale.ROOT);
+            if (lower.contains("kirikiri") || lower.contains("吉里吉里") ||
+                    title.contains("名前は正しくありません")) {
+                rules.add(context.getString(R.string.ai_hint_kirikiri));
+            }
             for (String word : anticheat) {
                 if (lower.contains(word)) {
                     rules.add(zh ? "窗口“"+clip(title)+"”疑似反作弊/DRM，通常无法靠容器配置解决"
@@ -78,6 +85,14 @@ public abstract class AiLocalRules {
             }
 
             String lowerLogs = logs.toLowerCase(Locale.ROOT);
+            if (lowerLogs.contains("0xc0000602") || lowerLogs.contains("raisefailfastexception") ||
+                    lowerLogs.contains("getprocessmitigationpolicy")) {
+                rules.add(context.getString(R.string.ai_hint_process_mitigation));
+            }
+            if (lowerLogs.contains("kirikiri") || lowerLogs.contains("吉里吉里") ||
+                    logs.contains("名前は正しくありません")) {
+                rules.add(context.getString(R.string.ai_hint_kirikiri));
+            }
             if (lowerLogs.contains("out of memory") || lowerLogs.contains("cannot allocate memory") ||
                     lowerLogs.contains("outofmemoryerror")) {
                 rules.add(zh ? "日志出现内存不足，可尝试降低分辨率或关闭其他应用"
@@ -105,6 +120,25 @@ public abstract class AiLocalRules {
             result.put(rule);
         }
         return result;
+    }
+
+    public static boolean isMostlyBlack(Bitmap bitmap) {
+        if (bitmap == null || bitmap.getWidth() < 2 || bitmap.getHeight() < 2) return false;
+        int stepX = Math.max(1, bitmap.getWidth() / 32);
+        int stepY = Math.max(1, bitmap.getHeight() / 32);
+        long total = 0;
+        int count = 0;
+        for (int y = 0; y < bitmap.getHeight(); y += stepY) {
+            for (int x = 0; x < bitmap.getWidth(); x += stepX) {
+                int color = bitmap.getPixel(x, y);
+                int red = (color >> 16) & 0xff;
+                int green = (color >> 8) & 0xff;
+                int blue = color & 0xff;
+                total += (red * 299 + green * 587 + blue * 114) / 1000;
+                count++;
+            }
+        }
+        return count > 0 && total / count < 10;
     }
 
     private static String clip(String text) {

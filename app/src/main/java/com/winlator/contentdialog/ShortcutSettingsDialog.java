@@ -146,6 +146,12 @@ public class ShortcutSettingsDialog extends ContentDialog {
         final CheckBox cbToggleFullscreen = findViewById(R.id.CBToggleFullscreen);
         cbToggleFullscreen.setChecked(shortcut.getExtra("toggleFullscreen", "0").equals("1"));
 
+        final CheckBox cbAutoFallback = findViewById(R.id.CBAutoFallback);
+        cbAutoFallback.setChecked(!shortcut.getExtra("autoFallback", "1").equals("0"));
+
+        final CheckBox cbAutoProfile = findViewById(R.id.CBAutoProfile);
+        cbAutoProfile.setChecked(!shortcut.getExtra("autoCapture", "1").equals("0"));
+
         final Spinner sBox64Version = findViewById(R.id.SBox64Version);
         String box64Version = shortcut.getExtra("box64Version", shortcut.container.getBox64Version());
         GeneralComponents.initViews(GeneralComponents.Type.BOX64, findViewById(R.id.Box64Toolbox), sBox64Version, box64Version, DefaultVersion.BOX64);
@@ -223,6 +229,8 @@ public class ShortcutSettingsDialog extends ContentDialog {
             shortcut.putExtra("audioDriverConfig", !audioDriverConfig.equals(shortcut.container.getAudioDriverConfig()) ? audioDriverConfig : null);
             shortcut.putExtra("forceFullscreen", cbForceFullscreen.isChecked() ? "1" : null);
             shortcut.putExtra("toggleFullscreen", cbToggleFullscreen.isChecked() ? "1" : null);
+            shortcut.putExtra("autoFallback", cbAutoFallback.isChecked() ? null : "0");
+            shortcut.putExtra("autoCapture", cbAutoProfile.isChecked() ? null : "0");
 
             String wincomponents = ContainerDetailFragment.getWinComponents(getContentView());
             shortcut.putExtra("wincomponents", !wincomponents.equals(shortcut.container.getWinComponents()) ? wincomponents : null);

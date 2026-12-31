@@ -31,6 +31,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.winlator.alsaserver.ALSAClient;
 import com.winlator.aidiag.AiDiagnosisCoordinator;
 import com.winlator.aidiag.AiDiagnosisDialog;
+import com.winlator.compat.StartupRecovery;
 import com.winlator.container.AudioDrivers;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerManager;
@@ -217,6 +218,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             if (shortcutPath != null && !shortcutPath.isEmpty()) shortcut = new Shortcut(container, new File(shortcutPath));
 
             launchArgs = new LaunchArgs(parseLaunchOverrides(), shortcut, getIntent().hasExtra("exec_path"));
+            StartupRecovery.onCreate(this, container, shortcut, launchArgs, getIntent(), this::exit);
 
             // drives 覆盖只影响本次会话（save=true 时由 ExternalLaunchActivity 落盘）
             String launchDrives = launchArgs.getOverride("drives", "");
@@ -283,6 +285,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             @Override
             public void onMapWindow(Window window) {
                 AiDiagnosisCoordinator.onWindowMapped(XServerDisplayActivity.this, window);
+                StartupRecovery.onWindowMapped(XServerDisplayActivity.this, window);
                 if (!flags[0] && window.isRenderable() && !window.getClassName().isEmpty()) {
                     xServerView.getRenderer().setCursorVisible(true);
                     preloaderDialog.closeOnUiThread();
@@ -342,6 +345,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         if (launchId != null && launchId.equals(getIntent().getStringExtra(LaunchArgs.EXTRA_LAUNCH_ID))) return;
 
         // 外置启动不弹任何确认框，直接替换当前会话
+        StartupRecovery.onUserExit(this);
         // 先摘掉终止回调：停环境会 kill guest 进程，否则会触发 exit() 再次重启应用
         if (environment != null) {
             GuestProgramLauncherComponent launcher = environment.getComponent(GuestProgramLauncherComponent.class);
@@ -408,6 +412,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     @Override
     protected void onDestroy() {
         AiDiagnosisCoordinator.onActivityDestroyed(this);
+        StartupRecovery.onDestroy(this);
         winHandler.stop();
         if (environment != null) environment.stopEnvironmentComponents();
         // 兜底：Activity 未经 exit() 而销毁时也要停掉 logcat，避免进程泄漏。
@@ -533,6 +538,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     }
 
     private void exit() {
+        StartupRecovery.onUserExit(this);
+        if (environment != null) {
+            GuestProgramLauncherComponent launcher = environment.getComponent(GuestProgramLauncherComponent.class);
+            if (launcher != null) launcher.setTerminationCallback(null);
+        }
         winHandler.stop();
         if (environment != null) environment.stopEnvironmentComponents();
         // 容器会话结束：停止抓取，文件保留供查看
@@ -551,6 +561,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     /** Restarts the same game session after an AI-applied configuration change. */
     public void restartSessionForAi() {
+        restartSessionWithIntent(new Intent(getIntent()));
+    }
+
+    /** Restarts the current session with an explicit replacement Intent. */
+    public void restartSessionWithIntent(Intent intent) {
         if (environment != null) {
             GuestProgramLauncherComponent launcher = environment.getComponent(GuestProgramLauncherComponent.class);
             if (launcher != null) launcher.setTerminationCallback(null);
@@ -558,20 +573,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         for (ProcessHelper.PStat process : ProcessHelper.getChildProcesses()) {
             if (process.guestProcess) ProcessHelper.killProcess(process.pid);
         }
-        pendingLaunchIntent = new Intent(getIntent());
+        pendingLaunchIntent = intent;
         recreate();
-    }
-
-    public XServer getXServer() {
-        return xServer;
-    }
-
-    public Container getContainer() {
-        return container;
-    }
-
-    public XServerView getXServerView() {
-        return xServerView;
     }
 
     private void setupWineSystemFiles() {
@@ -696,7 +699,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         guestProgramLauncherComponent.setEnvVars(envVars);
-        guestProgramLauncherComponent.setTerminationCallback((status) -> exit());
+        guestProgramLauncherComponent.setTerminationCallback((status) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (StartupRecovery.onGuestTerminated(XServerDisplayActivity.this, status)) return;
+            exit();
+        }));
         environment.addComponent(guestProgramLauncherComponent);
 
         if (isGenerateWineprefix()) {

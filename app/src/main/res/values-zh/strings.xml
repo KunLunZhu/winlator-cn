@@ -756,4 +756,31 @@
     <string name="ai_settings_need_fields">Base URL、模型名和 API Key 都必须填写。</string>
     <string name="ai_settings_required_base_url">https://api.example.com/v1</string>
     <string name="ai_settings_required_model">支持图像输入的模型名</string>
+
+    <!-- 启动兼容回退与每游戏配置 -->
+    <string name="startup_auto_fallback">启动失败时自动尝试兼容组合</string>
+    <string name="startup_auto_profile">首次成功启动后固定本游戏配置</string>
+    <string name="startup_diagnosis_title">启动失败诊断</string>
+    <string name="startup_collecting">正在采集启动诊断信息…</string>
+    <string name="startup_retrying">启动失败（退出码 %1$s）。正在尝试兼容组合 %2$d/%3$d：%4$s</string>
+    <string name="startup_profile_saved">首次成功启动后，已自动保存此游戏的独立配置</string>
+    <string name="startup_fallback_saved">已把成功的兼容配置写回此游戏</string>
+    <string name="startup_fallback_profile_saved">已保存此游戏的独立配置（含成功的兼容组合）</string>
+    <string name="startup_exit">退出</string>
+    <string name="startup_attempt_original">原始配置</string>
+    <string name="startup_attempts_header">自动回退记录</string>
+    <string name="startup_attempt_line">第 %1$d 次：%2$s（退出码 %3$s，启动后 %4$d 秒）</string>
+    <string name="startup_failure_summary">游戏在启动阶段退出。</string>
+    <string name="startup_exit_code">退出码</string>
+    <string name="startup_hint_non_ascii_path">游戏路径含中文/日文等非 ASCII 字符；若出现“名前は正しくありません”等名称错误，建议改用纯 ASCII 路径或创建 ASCII 路径别名。</string>
+    <string name="startup_generic_hint">日志中没有更具体的线索。可尝试切换 DX Wrapper、Box64 预设模式或图形驱动后重新启动。</string>
+    <string name="startup_diag_saved_as">诊断已保存：%1$s</string>
+    <string name="startup_diag_save_failed">未能自动保存诊断信息。</string>
+    <string name="startup_no_diagnostics">未能采集到详细证据。</string>
+    <string name="ai_hint_process_mitigation">日志出现 0xC0000602 / RaiseFailFastException（常见于 GetProcessMitigationPolicy 之后）。这通常是保护壳、反调试或 Wine API 语义差异，而不是游戏文件损坏；普通容器配置往往修不了，建议尝试其他 Wine/Box64 版本或兼容补丁。</string>
+    <string name="ai_hint_kirikiri">日志或窗口标题涉及 KiriKiri 或名称错误。建议使用纯 ASCII 路径；若是黑屏/GDI 问题，可在启动参数中加入 -dbstyle=gdi。</string>
+    <string name="ai_hint_black_screen">检测到画面几乎全黑但仍有窗口。可尝试切换 DX Wrapper 或图形驱动；KiriKiri 引擎还可尝试启动参数 -dbstyle=gdi。</string>
+    <string name="startup_fallback_label_dxwrapper">DX Wrapper → %1$s</string>
+    <string name="startup_fallback_label_box64">Box64 预设模式 → %1$s</string>
+    <string name="startup_fallback_label_graphics">图形驱动 → %1$s + %2$s</string>
 </resources>

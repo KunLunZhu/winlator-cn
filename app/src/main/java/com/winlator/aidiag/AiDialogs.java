@@ -4,7 +4,9 @@ import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.winlator.R;
@@ -19,6 +21,20 @@ public abstract class AiDialogs {
                                        AiEvidence evidence, boolean cancelable) {
         final ContentDialog dialog = new ContentDialog(activity, R.layout.ai_result_dialog);
         dialog.setTitle(title);
+        View root = dialog.getContentView();
+        ViewGroup.LayoutParams rootParams = root.getLayoutParams();
+        ScrollView scroll = dialog.findViewById(R.id.AiResultScroll);
+        if (scroll != null && resultText != null && needsScrollableHeight(resultText)) {
+            ViewGroup.LayoutParams scrollParams = scroll.getLayoutParams();
+            if (scrollParams != null) {
+                scrollParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                scroll.setLayoutParams(scrollParams);
+            }
+            if (rootParams != null) {
+                rootParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
+                root.setLayoutParams(rootParams);
+            }
+        }
         TextView tvResult = dialog.findViewById(R.id.TVResult);
         tvResult.setText(resultText == null ? "" : resultText);
         TextView tvNote = dialog.findViewById(R.id.TVNote);
@@ -41,6 +57,14 @@ public abstract class AiDialogs {
         if (onCancel != null) dialog.setOnCancelCallback(onCancel);
         dialog.show();
         return dialog;
+    }
+
+    private static boolean needsScrollableHeight(String text) {
+        int lines = 1;
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) == '\n') lines++;
+        }
+        return text.length() > 350 || lines > 6;
     }
 
     public static ContentDialog finalDialog(Activity activity, String title, String message, String note, AiEvidence evidence) {

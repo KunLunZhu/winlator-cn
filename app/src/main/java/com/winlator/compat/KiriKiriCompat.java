@@ -12,8 +12,12 @@ import com.winlator.core.WineUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Automatic compatibility handling for KiriKiri (TVP) games.
@@ -51,6 +55,10 @@ public abstract class KiriKiriCompat {
             execArgs = execArgs.isEmpty() ? "-dbstyle=gdi" : execArgs+" -dbstyle=gdi";
             launchArgs.putSessionOverride("execArgs", execArgs);
             Log.i(TAG, "inject -dbstyle=gdi for "+(exeFile != null ? exeFile.getPath() : shortcut.path));
+        }
+
+        if (exeFile != null && !launchArgs.getExtra("seresCf", "1").equals("0")) {
+            writeSeresCf(exeFile.getParentFile());
         }
 
         if (exeFile == null || !exeFile.isFile()) return null;
@@ -174,5 +182,84 @@ public abstract class KiriKiriCompat {
             if (text.charAt(i) > 0x7f) return true;
         }
         return false;
+    }
+
+    private static final Pattern DBBSTYLE_PATTERN = Pattern.compile("(?im)^(\\s*)dbstyle\\s*=[^\\r\\n]*");
+
+    private static boolean writeSeresCf(File gameDir) {
+        if (gameDir == null) return false;
+        File seres = findSeresCf(gameDir, 0);
+        if (seres == null || !seres.isFile()) return false;
+        try {
+            byte[] raw = readAll(seres);
+            String text = new String(raw, StandardCharsets.ISO_8859_1);
+            String value = "dbstyle=\"\\x67\\x64\\x69\"";
+            Matcher matcher = DBBSTYLE_PATTERN.matcher(text);
+            String updated;
+            if (matcher.find()) {
+                StringBuilder builder = new StringBuilder();
+                int last = 0;
+                do {
+                    builder.append(text, last, matcher.start());
+                    builder.append(matcher.group(1)).append(value);
+                    last = matcher.end();
+                } while (matcher.find());
+                builder.append(text, last, text.length());
+                updated = builder.toString();
+            }
+            else {
+                updated = text;
+                if (!updated.isEmpty() && !updated.endsWith("\n")) updated += "\n";
+                updated += value+"\n";
+            }
+            if (updated.equals(text)) return false;
+
+            File backup = new File(seres.getParentFile(), seres.getName()+".winlator.bak");
+            if (!backup.isFile()) {
+                try (FileOutputStream output = new FileOutputStream(backup)) {
+                    output.write(raw);
+                }
+            }
+            try (FileOutputStream output = new FileOutputStream(seres)) {
+                output.write(updated.getBytes(StandardCharsets.ISO_8859_1));
+            }
+            Log.i(TAG, "Seres.cf dbstyle=gdi written: "+seres.getPath());
+            return true;
+        }
+        catch (IOException e) {
+            Log.w(TAG, "failed to update Seres.cf: "+e.getMessage());
+            return false;
+        }
+    }
+
+    private static File findSeresCf(File dir, int depth) {
+        if (dir == null || depth > 2) return null;
+        File[] files = dir.listFiles();
+        if (files == null) return null;
+        for (File file : files) {
+            if (file.isFile() && file.getName().equalsIgnoreCase("Seres.cf")) return file;
+        }
+        for (File file : files) {
+            if (file.isDirectory() && depth < 2) {
+                File found = findSeresCf(file, depth+1);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static byte[] readAll(File file) throws IOException {
+        byte[] data = new byte[(int)file.length()];
+        int length = 0;
+        try (FileInputStream input = new FileInputStream(file)) {
+            int read;
+            while (length < data.length && (read = input.read(data, length, data.length - length)) > 0) {
+                length += read;
+            }
+        }
+        if (length == data.length) return data;
+        byte[] result = new byte[length];
+        System.arraycopy(data, 0, result, 0, length);
+        return result;
     }
 }

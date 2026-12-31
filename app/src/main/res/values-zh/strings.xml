@@ -795,6 +795,9 @@
     <string name="kirikiri_mode_auto">自动（检测引擎）</string>
     <string name="kirikiri_mode_on">开启（ASCII 路径 + GDI）</string>
     <string name="kirikiri_mode_off">关闭</string>
+    <string name="kirikiri_seres_cf">同时写入 Seres.cf 的 dbstyle=gdi（保留备份）</string>
+    <string name="shortcut_drives_hint">这些驱动器只覆盖此游戏；全部删除则跟随容器。</string>
+    <string name="shortcut_drives_empty">当前跟随容器驱动器</string>
     <string name="vcrun2008" translatable="false">Visual C++ 2008</string>
     <string name="vcrun2012" translatable="false">Visual C++ 2012</string>
     <string name="vcrun2013" translatable="false">Visual C++ 2013</string>
@@ -836,6 +839,10 @@
     <string name="component_verify_failed">组件包校验失败。</string>
     <string name="component_no_archive">未内置资源包。可用带 manifest.json（每个文件都声明 sha256）的离线包安装。</string>
     <string name="component_install_offline">安装离线组件包</string>
+    <string name="component_install_choose_file">选择组件包文件</string>
+    <string name="component_install_enter_path">输入组件包路径</string>
+    <string name="component_install_path_title">离线组件包路径</string>
+    <string name="component_install_no_file">找不到文件</string>
     <string name="component_offline_hint">离线包格式：.tzst，内含 manifest.json（id、title、version、destination 与 files[].sha256），安装前逐个校验文件。</string>
     <string name="component_install_ok">组件包已安装，请在上方为游戏启用。</string>
     <string name="component_install_failed">组件包被拒绝：%1$s</string>

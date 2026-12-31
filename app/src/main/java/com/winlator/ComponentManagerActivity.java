@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -21,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.winlator.compat.ComponentCatalog;
 import com.winlator.compat.ComponentInstaller;
 import com.winlator.compat.WinComponents;
+import com.winlator.contentdialog.ContentDialog;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerManager;
 import com.winlator.container.Shortcut;
@@ -104,7 +106,17 @@ public class ComponentManagerActivity extends AppCompatActivity {
             tvMissing.setVisibility(View.VISIBLE);
         }
 
-        findViewById(R.id.BTInstallOffline).setOnClickListener(v -> pickPackage());
+        findViewById(R.id.BTInstallOffline).setOnClickListener(v -> {
+            PopupMenu menu = new PopupMenu(this, v);
+            menu.getMenu().add(0, 1, 0, R.string.component_install_choose_file);
+            menu.getMenu().add(0, 2, 0, R.string.component_install_enter_path);
+            menu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 1) pickPackage();
+                else promptPackagePath();
+                return true;
+            });
+            menu.show();
+        });
         rebuild();
     }
 
@@ -237,6 +249,19 @@ public class ComponentManagerActivity extends AppCompatActivity {
         startActivityForResult(intent, REQUEST_PACKAGE);
     }
 
+    private void promptPackagePath() {
+        ContentDialog.prompt(this, R.string.component_install_path_title, "", path -> {
+            if (path == null || path.trim().isEmpty()) return;
+            File file = new File(path.trim());
+            if (!file.isFile()) {
+                AppUtils.showToast(this, getString(R.string.component_install_failed,
+                        getString(R.string.component_install_no_file)));
+                return;
+            }
+            installPackageAsync(file);
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -248,9 +273,13 @@ public class ComponentManagerActivity extends AppCompatActivity {
             AppUtils.showToast(this, R.string.component_install_extract_failed);
             return;
         }
+        installPackageAsync(temp);
+    }
+
+    private void installPackageAsync(final File packageFile) {
         final Handler handler = new Handler(Looper.getMainLooper());
         new Thread(() -> {
-            String error = installOfflinePackage(temp);
+            String error = installOfflinePackage(packageFile);
             handler.post(() -> {
                 if (isFinishing()) return;
                 if (error == null) {

@@ -418,12 +418,61 @@
                         android:id="@+id/SKiriKiri"
                         android:layout_width="match_parent"
                         android:entries="@array/kirikiri_mode_entries" />
+
+                    <CheckBox
+                        android:id="@+id/CBSeresCf"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/kirikiri_seres_cf"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
                 <TextView
                     style="@style/FieldSetLabel"
                     android:background="?attr/colorSecondarySurface"
                     android:text="@string/startup_compatibility" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout style="@style/FieldSet">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/shortcut_drives_hint"
+                        android:textSize="12sp"
+                        android:alpha="0.75" />
+
+                    <TextView
+                        android:id="@+id/TVShortcutDrivesEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/shortcut_drives_empty"
+                        android:gravity="center"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/LLShortcutDrives"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTAddShortcutDrive"
+                        android:layout_width="160dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/add" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:background="?attr/colorSecondarySurface"
+                    android:text="@string/drives" />
             </FrameLayout>
 
             <FrameLayout

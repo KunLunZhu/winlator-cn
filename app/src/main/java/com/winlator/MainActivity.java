@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private boolean editInputControls = false;
     private int selectedProfileId;
     private Callback<Uri> openFileCallback;
+    private Callback<Uri> openDirectoryCallback;
     private SharedPreferences preferences;
     private Fragment currentFragment;
 
@@ -115,6 +116,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 openFileCallback = null;
             }
         }
+        else if (requestCode == MainActivity.OPEN_DIRECTORY_REQUEST_CODE && resultCode == Activity.RESULT_OK) {
+            if (openDirectoryCallback != null && data != null) {
+                openDirectoryCallback.call(data.getData());
+            }
+            openDirectoryCallback = null;
+        }
     }
 
     @Override
@@ -149,6 +156,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     public void setOpenFileCallback(Callback<Uri> openFileCallback) {
         this.openFileCallback = openFileCallback;
+    }
+
+    public void setOpenDirectoryCallback(Callback<Uri> openDirectoryCallback) {
+        this.openDirectoryCallback = openDirectoryCallback;
     }
 
     private boolean requestAppPermissions() {

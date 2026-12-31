@@ -58,6 +58,7 @@ public abstract class GameProfile {
         shortcut.putExtra("tz", nonEmpty(launchArgs.getExtra("tz", "")));
         shortcut.putExtra("drives", nonEmpty(launchArgs.getExtra("drives", container.getDrives())));
         shortcut.putExtra("kirikiri", nonEmpty(launchArgs.getExtra("kirikiri", "")));
+        shortcut.putExtra("seresCf", nonEmpty(launchArgs.getExtra("seresCf", "")));
         shortcut.putExtra("profileCaptured", "1");
         shortcut.saveData();
         return true;

@@ -795,6 +795,9 @@
     <string name="kirikiri_mode_auto">Auto (detect engine)</string>
     <string name="kirikiri_mode_on">On (ASCII drive + GDI)</string>
     <string name="kirikiri_mode_off">Off</string>
+    <string name="kirikiri_seres_cf">Also write dbstyle=gdi to Seres.cf (backup kept)</string>
+    <string name="shortcut_drives_hint">Drives override the container mapping for this game. Leave empty to follow the container.</string>
+    <string name="shortcut_drives_empty">Following container drives</string>
     <string name="vcrun2008" translatable="false">Visual C++ 2008</string>
     <string name="vcrun2012" translatable="false">Visual C++ 2012</string>
     <string name="vcrun2013" translatable="false">Visual C++ 2013</string>
@@ -836,6 +839,10 @@
     <string name="component_verify_failed">Component package checksum failed.</string>
     <string name="component_no_archive">No package bundled. Install a matching offline package with a manifest.json containing a sha256 for every file.</string>
     <string name="component_install_offline">Install offline package</string>
+    <string name="component_install_choose_file">Choose package file</string>
+    <string name="component_install_enter_path">Enter package path</string>
+    <string name="component_install_path_title">Offline package path</string>
+    <string name="component_install_no_file">File not found</string>
     <string name="component_offline_hint">Package format: .tzst containing manifest.json with id, title, version, destination and files[].sha256. Every file is verified before installation.</string>
     <string name="component_install_ok">Component package installed. Enable it for the game above.</string>
     <string name="component_install_failed">Component package was rejected: %1$s</string>

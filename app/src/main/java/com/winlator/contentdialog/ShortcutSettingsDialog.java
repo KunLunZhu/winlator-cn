@@ -7,8 +7,14 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.DocumentsContract;
 import android.view.Menu;
+import android.view.SubMenu;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.LayoutInflater;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -22,6 +28,9 @@ import com.winlator.MainActivity;
 import com.winlator.R;
 import com.winlator.ShortcutsFragment;
 import com.winlator.box64.Box64PresetManager;
+import com.winlator.container.Container;
+import com.winlator.container.ContainerManager;
+import com.winlator.container.Drive;
 import com.winlator.container.GraphicsDrivers;
 import com.winlator.container.Shortcut;
 import com.winlator.core.AppUtils;
@@ -200,6 +209,8 @@ public class ShortcutSettingsDialog extends ContentDialog {
         final Spinner sKiriKiri = findViewById(R.id.SKiriKiri);
         String kiriKiriMode = shortcut.getExtra("kirikiri", "");
         sKiriKiri.setSelection(kiriKiriMode.equals("1") ? 1 : (kiriKiriMode.equals("0") ? 2 : 0), false);
+        final CheckBox cbSeresCf = findViewById(R.id.CBSeresCf);
+        cbSeresCf.setChecked(!shortcut.getExtra("seresCf", "1").equals("0"));
 
         final Spinner sDInputMapperType = findViewById(R.id.SDInputMapperType);
         String dinputMapperTypeExtra = shortcut.getExtra("dinputMapperType");
@@ -210,6 +221,11 @@ public class ShortcutSettingsDialog extends ContentDialog {
                 com.winlator.container.Container.normalizeWinComponents(
                         shortcut.getExtra("wincomponents", shortcut.container.getWinComponents())));
         final EnvVarsView envVarsView = createEnvVarsTab();
+
+        final LinearLayout shortcutDrivesParent = findViewById(R.id.LLShortcutDrives);
+        final View shortcutDrivesEmpty = findViewById(R.id.TVShortcutDrivesEmpty);
+        final ContainerManager shortcutContainerManager = new ContainerManager(context);
+        createShortcutDrivesEditor(shortcutDrivesParent, shortcutDrivesEmpty, shortcutContainerManager);
 
         AppUtils.setupTabLayout(getContentView(), R.id.TabLayout, R.id.LLTabWinComponents, R.id.LLTabEnvVars, R.id.LLTabAdvanced);
 
@@ -295,6 +311,10 @@ public class ShortcutSettingsDialog extends ContentDialog {
             shortcut.putExtra("tz", nonEmpty(etTimezone.getText().toString().trim()));
             int kiriKiriPos = sKiriKiri.getSelectedItemPosition();
             shortcut.putExtra("kirikiri", kiriKiriPos == 1 ? "1" : (kiriKiriPos == 2 ? "0" : null));
+            shortcut.putExtra("seresCf", cbSeresCf.isChecked() ? null : "0");
+            String shortcutDrives = getShortcutDrives(shortcutDrivesParent);
+            shortcut.putExtra("drives", !shortcutDrives.isEmpty() &&
+                    !shortcutDrives.equals(shortcut.container.getDrives()) ? shortcutDrives : null);
 
             ArrayList<ControlsProfile> profiles = inputControlsManager.getProfiles(true);
             int controlsProfile = sControlsProfile.getSelectedItemPosition() > 0 ? profiles.get(sControlsProfile.getSelectedItemPosition()-1).id : 0;
@@ -457,6 +477,103 @@ public class ShortcutSettingsDialog extends ContentDialog {
         envVarsView.setEnvVars(new EnvVars(shortcut.getExtra("envVars")));
         view.findViewById(R.id.BTAddEnvVar).setOnClickListener((v) -> (new AddEnvVarDialog(context, envVarsView)).show());
         return envVarsView;
+    }
+
+    private void createShortcutDrivesEditor(final LinearLayout parent, final View emptyTextView,
+                                            final ContainerManager containerManager) {
+        final Context context = fragment.getContext();
+        final LayoutInflater inflater = LayoutInflater.from(context);
+        final String[] driveLetters = new String[Container.MAX_DRIVE_LETTERS];
+        for (int i = 0; i < driveLetters.length; i++) driveLetters[i] = ((char)(i + 68))+":";
+
+        final String drives = shortcut.getExtra("drives", shortcut.container.getDrives());
+        for (Drive drive : Container.drivesIterator(drives)) {
+            addShortcutDriveRow(parent, emptyTextView, inflater, driveLetters, drive, containerManager);
+        }
+        if (drives.isEmpty()) emptyTextView.setVisibility(View.VISIBLE);
+
+        findViewById(R.id.BTAddShortcutDrive).setOnClickListener((v) -> {
+            if (parent.getChildCount() >= Container.MAX_DRIVE_LETTERS) return;
+            String nextLetter = String.valueOf(driveLetters[parent.getChildCount()].charAt(0));
+            addShortcutDriveRow(parent, emptyTextView, inflater, driveLetters,
+                    new Drive(nextLetter, ""), containerManager);
+        });
+    }
+
+    private void addShortcutDriveRow(final LinearLayout parent, final View emptyTextView,
+                                     LayoutInflater inflater, String[] driveLetters,
+                                     Drive drive, final ContainerManager containerManager) {
+        final Context context = fragment.getContext();
+        final View itemView = inflater.inflate(R.layout.drive_list_item, parent, false);
+        Spinner spinner = itemView.findViewById(R.id.Spinner);
+        spinner.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, driveLetters));
+        AppUtils.setSpinnerSelectionFromValue(spinner, drive.letter+":");
+        final EditText editText = itemView.findViewById(R.id.EditText);
+        editText.setText(drive.path);
+        itemView.findViewById(R.id.BTSearch).setOnClickListener((v) ->
+                showShortcutDriveSearchPopup(v, editText, containerManager));
+        itemView.findViewById(R.id.BTRemove).setOnClickListener((v) -> {
+            parent.removeView(itemView);
+            if (parent.getChildCount() == 0) emptyTextView.setVisibility(View.VISIBLE);
+        });
+        parent.addView(itemView);
+        emptyTextView.setVisibility(View.GONE);
+    }
+
+    private String getShortcutDrives(LinearLayout parent) {
+        String drives = "";
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            Spinner spinner = child.findViewById(R.id.Spinner);
+            EditText editText = child.findViewById(R.id.EditText);
+            String path = editText.getText().toString().replace(":", "").trim();
+            if (!path.isEmpty()) drives += spinner.getSelectedItem()+path;
+        }
+        return drives;
+    }
+
+    private void showShortcutDriveSearchPopup(View anchorView, final EditText editText,
+                                              final ContainerManager containerManager) {
+        final Context context = fragment.getContext();
+        PopupMenu popupMenu = new PopupMenu(context, anchorView);
+        popupMenu.inflate(R.menu.drive_search_popup_menu);
+        SubMenu subMenu = popupMenu.getMenu().findItem(R.id.menu_item_locations).getSubMenu();
+        ArrayList<Container> containers = containerManager.getContainers();
+        for (Container container : containers) {
+            subMenu.add(0, 0, container.id, container.getName()+" ("+context.getString(R.string.drive_c)+")");
+        }
+        popupMenu.setOnMenuItemClickListener((menuItem) -> {
+            switch (menuItem.getItemId()) {
+                case R.id.menu_item_open_directory: {
+                    MainActivity activity = (MainActivity)fragment.getActivity();
+                    if (activity == null) return true;
+                    activity.setOpenDirectoryCallback((uri) -> {
+                        String path = FileUtils.getFilePathFromUri(uri);
+                        if (path != null) editText.setText(path);
+                    });
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                            Uri.fromFile(Environment.getExternalStorageDirectory()));
+                    activity.startActivityForResult(intent, MainActivity.OPEN_DIRECTORY_REQUEST_CODE);
+                    break;
+                }
+                case R.id.menu_item_downloads:
+                    editText.setText(AppUtils.DIRECTORY_DOWNLOADS);
+                    break;
+                case R.id.menu_item_internal_storage:
+                    editText.setText(AppUtils.getInternalStorage());
+                    break;
+                default: {
+                    Container container = containerManager.getContainerById(menuItem.getOrder());
+                    if (container != null) {
+                        editText.setText(container.getRootDir()+"/.wine/drive_c");
+                    }
+                    break;
+                }
+            }
+            return true;
+        });
+        popupMenu.show();
     }
 
     private void loadControlsProfileSpinner(Spinner spinner, String selectedValue) {

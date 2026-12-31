@@ -7,6 +7,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.core.content.res.ResourcesCompat;
 import com.winlator.R;
 import com.winlator.container.Container;
 import com.winlator.container.FileInfo;
@@ -77,14 +78,14 @@ public class FileInfoDialog extends ContentDialog {
             TextView tvLabel = new TextView(context);
             tvLabel.setLayoutParams(params);
             tvLabel.setPadding(0, 0, paddingRight, 0);
-            tvLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            tvLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             tvLabel.setText(columns[0]+":");
-            tvLabel.setTypeface(tvLabel.getTypeface(), Typeface.BOLD);
+            tvLabel.setTypeface(ResourcesCompat.getFont(context, R.font.noto_sans_sc_semibold));
             row.addView(tvLabel);
 
             final TextView tvValue = new TextView(context);
             tvValue.setLayoutParams(params);
-            tvValue.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            tvValue.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             tvValue.setMaxLines(1);
             tvValue.setText(columns[1]);
 

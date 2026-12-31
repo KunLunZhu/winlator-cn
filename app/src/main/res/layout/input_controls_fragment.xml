@@ -11,6 +11,8 @@
         android:padding="16dp">
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/profile" />
@@ -53,6 +55,8 @@
         </LinearLayout>
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cursor_speed"/>
@@ -66,6 +70,8 @@
             app:maxValue="250" />
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/touchpad_mode"/>
@@ -100,6 +106,8 @@
             android:layout_marginTop="8dp" />
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/overlay_opacity"/>

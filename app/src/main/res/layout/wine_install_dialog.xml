@@ -10,6 +10,7 @@
         android:padding="8dp">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/version" />
@@ -21,6 +22,7 @@
             android:enabled="false" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/size" />

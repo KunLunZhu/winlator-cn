@@ -9,6 +9,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/version" />
@@ -44,6 +45,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/max_device_memory" />
@@ -55,6 +57,7 @@
             android:entries="@array/max_device_memory_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/present_mode" />

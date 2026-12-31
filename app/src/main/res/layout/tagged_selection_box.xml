@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:textSize="11sp"
             android:textColor="?attr/colorSecondaryText"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/noto_sans_sc_semibold"
             android:includeFontPadding="false" />
 
         <TextView

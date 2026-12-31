@@ -15,6 +15,8 @@
         <LinearLayout style="@style/FieldSetPlain">
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/name" />
@@ -39,6 +41,8 @@
         </LinearLayout>
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/icon" />
@@ -87,6 +91,8 @@
                 android:orientation="vertical">
 
                 <TextView
+
+                    style="@style/FormLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/screen_size" />
@@ -111,6 +117,8 @@
                     android:orientation="vertical">
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/width" />
@@ -126,7 +134,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textStyle="bold"
-                    android:textSize="18dp"
+                    android:textSize="18sp"
                     android:layout_gravity="bottom"
                     android:layout_marginLeft="2dp"
                     android:layout_marginRight="2dp"
@@ -139,6 +147,8 @@
                     android:orientation="vertical">
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/height" />
@@ -158,6 +168,8 @@
             android:orientation="vertical">
 
             <TextView
+
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/screen_orientation" />
@@ -195,6 +207,8 @@
             android:layout_marginTop="4dp" />
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/graphics_driver" />
@@ -212,6 +226,8 @@
             android:orientation="horizontal">
 
             <TextView
+
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dxwrapper" />
@@ -233,6 +249,8 @@
             android:gravity="center_vertical" />
 
         <TextView
+
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/audio_driver" />
@@ -266,6 +284,7 @@
             android:layout_marginBottom="4dp"
             android:background="@drawable/tab_layout_background"
             app:tabIndicatorColor="?attr/colorAccent"
+            app:tabTextAppearance="@style/IOSTabText"
             app:tabSelectedTextColor="?attr/colorAccent"
             app:tabIndicatorFullWidth="false"
             app:tabTextColor="?attr/tabTextColor"
@@ -365,6 +384,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/windows_version" />
@@ -375,6 +395,8 @@
                         android:layout_width="match_parent" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/wine_version" />
@@ -385,6 +407,8 @@
                         android:layout_width="match_parent" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/working_directory" />
@@ -396,6 +420,8 @@
                         android:hint="@string/working_directory_hint" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/locale" />
@@ -407,6 +433,8 @@
                         android:hint="@string/locale_hint" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/timezone" />
@@ -418,6 +446,8 @@
                         android:hint="@string/timezone_hint" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/kirikiri_compat" />
@@ -492,6 +522,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/box64_version" />
@@ -527,6 +558,8 @@
                     </LinearLayout>
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/box64_preset" />
@@ -550,6 +583,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/profile" />
@@ -560,6 +594,8 @@
                         android:layout_width="match_parent" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/directinput_mapper_type" />
@@ -584,6 +620,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/exec_arguments" />

@@ -9,6 +9,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/adrenotools_driver" />
@@ -44,6 +45,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/vulkan_version" />
@@ -55,6 +57,7 @@
             android:entries="@array/vk_version_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/max_device_memory" />
@@ -66,6 +69,7 @@
             android:entries="@array/max_device_memory_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/resource_memory_type" />
@@ -77,6 +81,7 @@
             android:entries="@array/resource_memory_type_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/exposed_extensions" />
@@ -87,6 +92,7 @@
             android:id="@+id/MSCBExposedExtensions" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/image_cache_size" />

@@ -34,7 +34,9 @@ public class AboutDialog extends ContentDialog {
                 "VKD3D (<a href=\"https://gitlab.winehq.org/wine/vkd3d\">gitlab.winehq.org/wine/vkd3d</a>)",
                 "CNC DDraw (<a href=\"https://github.com/FunkyFr3sh/cnc-ddraw\">github.com/FunkyFr3sh/cnc-ddraw</a>)",
                 "RootFS &amp; WFM by <a href=\"https://github.com/Waim908\">Waim908</a>",
-                "moze30 (<a href=\"https://github.com/moze30\">github.com/moze30</a>)"
+                "moze30 (<a href=\"https://github.com/moze30\">github.com/moze30</a>)",
+                "Noto Sans SC (<a href=\"https://fonts.google.com/noto/specimen/Noto+Sans+SC\">Google Fonts</a>, SIL OFL 1.1)",
+                "Lucide Icons (<a href=\"https://lucide.dev\">lucide.dev</a>, ISC)"
             );
 
             TextView tvCreditsAndThirdPartyApps = findViewById(R.id.TVCreditsAndThirdPartyApps);

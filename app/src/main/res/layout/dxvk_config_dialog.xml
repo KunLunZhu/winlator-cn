@@ -9,6 +9,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/version" />
@@ -44,6 +45,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ddraw_wrapper" />
@@ -55,6 +57,7 @@
             android:entries="@array/ddraw_wrapper_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/frame_rate" />
@@ -66,6 +69,7 @@
             android:entries="@array/dxvk_framerate_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/max_device_memory" />
@@ -77,6 +81,7 @@
             android:entries="@array/max_device_memory_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/custom_device" />

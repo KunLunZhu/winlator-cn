@@ -9,6 +9,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/version" />
@@ -44,6 +45,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ddraw_wrapper" />
@@ -55,6 +57,7 @@
             android:entries="@array/ddraw_wrapper_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/renderer" />
@@ -66,6 +69,7 @@
             android:entries="@array/wined3d_renderer_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/gpu_name" />
@@ -76,6 +80,7 @@
             android:layout_width="match_parent" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/offscreen_rendering_mode" />
@@ -86,6 +91,7 @@
             android:layout_width="match_parent" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/video_memory_size" />

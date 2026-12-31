@@ -24,6 +24,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/brightness" />
@@ -36,6 +37,7 @@
                         app:maxValue="50" />
 
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/contrast" />
@@ -48,6 +50,7 @@
                         app:maxValue="100" />
 
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/gamma" />
@@ -78,6 +81,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/profile" />

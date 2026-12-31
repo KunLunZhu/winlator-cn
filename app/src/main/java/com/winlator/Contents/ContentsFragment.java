@@ -30,12 +30,14 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;      // 使用 AppCompat 版本支持深色模式
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
+import com.winlator.R;
 import com.winlator.core.TarCompressorUtils;
 
 import java.io.File;
@@ -140,7 +142,7 @@ public class ContentsFragment extends Fragment {
         TextView title = new TextView(requireContext());
         title.setText("选择附加类型");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.noto_sans_sc_semibold));
         title.setPadding(0, 0, 0, dpToPx(12));
         root.addView(title);
 
@@ -178,7 +180,7 @@ public class ContentsFragment extends Fragment {
         installBtn.setText("选择安装文件");
         installBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         installBtn.setTextColor(Color.WHITE);
-        installBtn.setTypeface(Typeface.DEFAULT_BOLD);
+        installBtn.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.noto_sans_sc_semibold));
         installBtn.setAllCaps(false);
         int primaryColor = getColorFromAttr(com.winlator.R.attr.colorAccent, Color.parseColor("#007AFF"), Color.parseColor("#0A84FF"));
         installBtn.setBackground(createRoundedBackground(primaryColor, CORNER_RADIUS_DP));

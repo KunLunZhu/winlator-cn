@@ -8,6 +8,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.winlator.MainActivity;
 import com.winlator.R;
@@ -31,7 +33,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class ImagePickerView extends View implements View.OnClickListener {
-    private final Bitmap icon;
+    private final Drawable icon;
     private final List<String> defaultSources = Arrays.asList("wallpaper-1", "wallpaper-2", "wallpaper-3");
     private String selectedSource = WineThemeManager.DEFAULT_WALLPAPER_ID;
     // onDraw 中复用，避免每帧分配对象造成 GC 抖动
@@ -50,9 +52,9 @@ public class ImagePickerView extends View implements View.OnClickListener {
     public ImagePickerView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
 
-        icon = BitmapFactory.decodeResource(context.getResources(), R.drawable.icon_image_picker);
+        icon = ContextCompat.getDrawable(context, R.drawable.icon_image_picker);
 
-        setBackgroundResource(R.drawable.combo_box);
+        setBackgroundResource(R.drawable.ios_combo_box);
         setClickable(true);
         setFocusable(true);
         setOnClickListener(this);
@@ -78,9 +80,11 @@ public class ImagePickerView extends View implements View.OnClickListener {
         float startX = (width - rectSize) * 0.5f - UnitUtils.dpToPx(16);
         float startY = (height - rectSize) * 0.5f;
 
-        srcRect.set(0, 0, icon.getWidth(), icon.getHeight());
         dstRect.set(startX, startY, startX + rectSize, startY + rectSize);
-        canvas.drawBitmap(icon, srcRect, dstRect, paint);
+        if (icon != null) {
+            icon.setBounds((int)dstRect.left, (int)dstRect.top, (int)dstRect.right, (int)dstRect.bottom);
+            icon.draw(canvas);
+        }
     }
 
     @Override

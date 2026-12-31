@@ -21,6 +21,7 @@ import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.winlator.compat.ComponentCatalog;
 import com.winlator.compat.ComponentInstaller;
@@ -151,7 +152,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 header.setText(ComponentCatalog.categoryTitle(this, item.category));
                 header.setTextColor(themeColor(R.attr.colorTertiaryText));
                 header.setTextSize(13);
-                header.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+                header.setTypeface(ResourcesCompat.getFont(this, R.font.noto_sans_sc_semibold));
                 header.setPadding(0, dp(18), 0, dp(8));
                 llComponents.addView(header);
             }

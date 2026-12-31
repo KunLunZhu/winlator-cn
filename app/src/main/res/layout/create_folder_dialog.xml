@@ -5,6 +5,7 @@
     android:orientation="vertical">
 
     <TextView
+        style="@style/FormLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/container" />
@@ -15,6 +16,7 @@
         android:layout_width="300dp" />
 
     <TextView
+        style="@style/FormLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/name"

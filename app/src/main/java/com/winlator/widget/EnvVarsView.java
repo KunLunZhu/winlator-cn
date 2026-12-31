@@ -83,7 +83,7 @@ public class EnvVarsView extends FrameLayout {
 
         emptyTextView = new TextView(context);
         emptyTextView.setText(R.string.no_items_to_display);
-        emptyTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        emptyTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         emptyTextView.setGravity(Gravity.CENTER);
         int padding = (int)UnitUtils.dpToPx(16);
         emptyTextView.setPadding(padding, padding, padding, padding);

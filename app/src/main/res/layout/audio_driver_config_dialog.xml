@@ -11,6 +11,7 @@
         android:orientation="vertical">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/performance_mode" />
@@ -22,6 +23,7 @@
             android:entries="@array/audio_performance_mode_entries" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/volume" />
@@ -35,6 +37,7 @@
             app:maxValue="100" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/average_latency" />

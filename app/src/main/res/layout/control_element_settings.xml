@@ -11,6 +11,7 @@
         android:padding="8dp">
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/type" />
@@ -27,6 +28,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/shape" />
@@ -38,6 +40,7 @@
         </LinearLayout>
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/scale"/>
@@ -52,6 +55,7 @@
             app:suffix="%" />
 
         <TextView
+            style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/opacity" />
@@ -72,6 +76,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/range" />
@@ -82,6 +87,7 @@
                 android:layout_width="match_parent" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/orientation" />
@@ -106,6 +112,7 @@
             </RadioGroup>
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/columns" />
@@ -125,6 +132,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/note" />
@@ -142,6 +150,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/bindings" />
@@ -167,6 +176,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/mouse_button" />
@@ -184,6 +194,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/x_drift" />
@@ -198,6 +209,7 @@
                 app:suffix="px" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/y_drift" />
@@ -212,6 +224,7 @@
                 app:suffix="px" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dead_zone" />
@@ -247,6 +260,7 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/custom_text" />
@@ -260,6 +274,7 @@
                 android:inputType="textCapCharacters" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/icon" />
@@ -309,6 +324,7 @@
             </HorizontalScrollView>
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -324,6 +340,7 @@
                 app:suffix="%" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/icon_opacity" />
@@ -338,6 +355,7 @@
                 app:suffix="%" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -349,6 +367,7 @@
                 android:layout_height="wrap_content" />
 
             <TextView
+                style="@style/FormLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

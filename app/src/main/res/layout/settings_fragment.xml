@@ -20,6 +20,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/cursor_speed"/>
@@ -45,6 +46,8 @@
                             android:orientation="vertical">
 
                             <TextView
+
+                                style="@style/FormLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/cursor_size"/>
@@ -66,6 +69,8 @@
                             android:layout_marginLeft="8dp">
 
                             <TextView
+
+                                style="@style/FormLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/color" />
@@ -99,6 +104,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/gamepad_model" />
@@ -115,6 +121,8 @@
                         android:gravity="center_vertical">
 
                         <TextView
+
+                            style="@style/FormLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/player"
@@ -177,6 +185,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/midi_input_device" />
@@ -187,6 +196,8 @@
                         android:layout_width="match_parent" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/midi_soundfont" />
@@ -238,6 +249,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/language" />
@@ -249,6 +261,8 @@
                         android:entries="@array/language_entries" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/theme" />
@@ -299,6 +313,8 @@
                         android:layout_marginTop="8dp" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/clipboard_charset"
@@ -366,6 +382,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/box64_preset" />
@@ -431,6 +448,8 @@
                     <View style="@style/FieldSeparator" />
 
                     <TextView
+
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/box64_logs" />
@@ -474,6 +493,8 @@
                         <View style="@style/FieldSeparator" />
 
                         <TextView
+
+                            style="@style/FormLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/wine_version" />
@@ -535,6 +556,7 @@
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/ai_diag_title" />

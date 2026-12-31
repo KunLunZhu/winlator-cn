@@ -58,7 +58,7 @@
             android:layout_marginTop="2dp"
             android:text="@string/lite_backup_hint"
             android:textColor="?attr/colorSecondaryText"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
         <EditText
             android:id="@+id/ETAuthor"

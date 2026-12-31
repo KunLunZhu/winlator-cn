@@ -483,7 +483,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/shortcut_drives_hint"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:alpha="0.75" />
 
                     <TextView

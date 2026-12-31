@@ -79,7 +79,7 @@ public class AiSettingsActivity extends AppCompatActivity {
         refreshSnapshot();
         if (AiPrefs.isInsecureNonLocal(AiPrefs.getBaseUrl(this))) {
             tvStatus.setText(R.string.ai_settings_http_warning);
-            tvStatus.setTextColor(Color.rgb(230, 150, 20));
+            tvStatus.setTextColor(AppUtils.getThemeColor(this, R.attr.colorOrange));
         }
     }
 
@@ -164,7 +164,7 @@ public class AiSettingsActivity extends AppCompatActivity {
 
     private void showStatus(String text, boolean warning) {
         tvStatus.setText(text);
-        tvStatus.setTextColor(warning ? Color.rgb(230, 150, 20) : Color.rgb(60, 180, 75));
+        tvStatus.setTextColor(AppUtils.getThemeColor(this, warning ? R.attr.colorOrange : R.attr.colorGreen));
     }
 
     private void testConfig() {
@@ -185,7 +185,7 @@ public class AiSettingsActivity extends AppCompatActivity {
             return;
         }
         setWorking(true);
-        tvStatus.setTextColor(Color.rgb(200, 200, 200));
+        tvStatus.setTextColor(AppUtils.getThemeColor(this, R.attr.colorSecondaryText));
         tvStatus.setText(R.string.ai_settings_testing);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {
@@ -226,7 +226,7 @@ public class AiSettingsActivity extends AppCompatActivity {
 
     private void performRollback(final AiSnapshotStore.Snapshot snapshot) {
         setWorking(true);
-        tvStatus.setTextColor(Color.rgb(200, 200, 200));
+        tvStatus.setTextColor(AppUtils.getThemeColor(this, R.attr.colorSecondaryText));
         tvStatus.setText(R.string.ai_settings_rollback);
         final Handler main = new Handler(Looper.getMainLooper());
         new Thread(() -> {

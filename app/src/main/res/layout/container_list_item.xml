@@ -9,6 +9,7 @@
     android:layout_marginTop="4dp"
     android:layout_marginBottom="4dp"
     android:background="@drawable/ios_list_card"
+    android:elevation="1.5dp"
     android:paddingLeft="14dp"
     android:paddingRight="12dp"
     android:paddingTop="12dp"
@@ -20,10 +21,9 @@
         android:layout_width="42dp"
         android:layout_height="42dp"
         android:layout_marginRight="14dp"
-        android:background="@drawable/ios_icon_container"
-        android:padding="10dp"
-        android:scaleType="centerInside"
-        app:tint="?attr/colorAccent" />
+        android:background="@drawable/ios_logo_badge"
+        android:padding="6dp"
+        android:scaleType="centerInside" />
 
     <TextView
         android:id="@+id/TVTitle"
@@ -35,7 +35,7 @@
         android:maxLines="1"
         android:textColor="?attr/colorPrimaryText"
         android:fontFamily="@font/noto_sans_sc_semibold"
-        android:textSize="17sp" />
+        android:textSize="18sp" />
 
     <LinearLayout
         android:layout_width="wrap_content"

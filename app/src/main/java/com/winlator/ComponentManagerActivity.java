@@ -150,8 +150,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 lastCategory = item.category;
                 TextView header = new TextView(this);
                 header.setText(ComponentCatalog.categoryTitle(this, item.category));
-                header.setTextColor(themeColor(R.attr.colorTertiaryText));
-                header.setTextSize(13);
+                header.setTextColor(themeColor(R.attr.colorSecondaryText));
+                header.setTextSize(15);
                 header.setTypeface(ResourcesCompat.getFont(this, R.font.noto_sans_sc_semibold));
                 header.setPadding(0, dp(18), 0, dp(8));
                 llComponents.addView(header);

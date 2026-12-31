@@ -15,6 +15,7 @@ import android.view.MotionEvent;
 
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.winlator.R;
 import com.winlator.core.AppUtils;
@@ -33,7 +34,7 @@ public class SeekBar extends AppCompatImageView {
     private float step = 1;
     private float normalizedValue = 0;
     private OnValueChangeListener onValueChangeListener;
-    private float textSize = UnitUtils.dpToPx(16);
+    private float textSize = UnitUtils.dpToPx(17);
     private final int textColor;
     private final float barHeight = UnitUtils.dpToPx(4);
     private final float thumbSize = UnitUtils.dpToPx(24);
@@ -59,8 +60,9 @@ public class SeekBar extends AppCompatImageView {
     public SeekBar(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         colorSecondary = AppUtils.getThemeColor(context, R.attr.colorAccent);
-        colorPrimary = AppUtils.getThemeColor(context, R.attr.colorFill);
-        textColor = AppUtils.getThemeColor(context, R.attr.colorSecondaryText);
+        colorPrimary = AppUtils.getThemeColor(context, R.attr.colorCardBorder);
+        textColor = AppUtils.getThemeColor(context, R.attr.colorPrimaryText);
+        paint.setTypeface(ResourcesCompat.getFont(context, R.font.noto_sans_sc_semibold));
 
         if (attrs != null) {
             TypedArray ta = context.obtainStyledAttributes(attrs, R.styleable.SeekBar, 0, 0);

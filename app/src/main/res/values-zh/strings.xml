@@ -634,7 +634,7 @@
     <string name="fgs_notification_content_else">Winlator 正在后台运行</string>
     <string name="save_mem_on_run_from_steam">从 Steam 启动时节省内存</string>
     <string name="present_mode">呈现模式</string>
-    <string name="allow_external_launch">允许外部应用启动（Intent / 深链）</string>
+    <string name="allow_external_launch">允许外部应用启动（深链）</string>
     <string name="allow_external_launch_tooltip">向其他应用（自动化工具、游戏前端）暴露启动入口，可带临时参数覆盖启动容器内的 exe</string>
     <string name="external_launch_container_saved">已写入容器配置</string>
     <string name="external_launch_disabled">设置中已关闭外部启动</string>

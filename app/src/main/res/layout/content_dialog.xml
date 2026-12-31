@@ -34,7 +34,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorPrimaryText"
                 android:fontFamily="@font/noto_sans_sc_semibold"
-                android:textSize="17sp" />
+                android:textSize="18sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="?attr/colorSecondaryText"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:visibility="gone" />
 
             <LinearLayout

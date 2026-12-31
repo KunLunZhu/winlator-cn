@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:translateX="0.35"
+        android:translateY="0.45">
+        <path
+            android:pathData="M8,2 L16,2 A6,6 0 0 1 22,8 L22,16 A6,6 0 0 1 16,22 L8,22 A6,6 0 0 1 2,16 L2,8 A6,6 0 0 1 8,2 Z"
+            android:fillColor="#1F000000" />
+    </group>
+    <path
+        android:pathData="M8,2 L16,2 A6,6 0 0 1 22,8 L22,16 A6,6 0 0 1 16,22 L8,22 A6,6 0 0 1 2,16 L2,8 A6,6 0 0 1 8,2 Z"
+        android:strokeColor="?attr/colorCardBorder"
+        android:strokeWidth="0.9">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="12"
+                android:startY="2"
+                android:endX="12"
+                android:endY="22">
+                <item android:offset="0" android:color="?attr/colorIconButtonStart" />
+                <item android:offset="1" android:color="?attr/colorIconButtonEnd" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group
+        android:translateX="4.56"
+        android:translateY="4.56"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <path
+            android:pathData="M3.001,5.479L10.378,4.463V11.59H3L3.001,5.479Z M3.001,18.521L10.378,19.538V12.498H3L3.001,18.521Z M11.189,19.646L21.001,21V12.498H11.189V19.646Z M11.189,4.354V11.59H21.001V3L11.189,4.354Z"
+            android:fillColor="?attr/colorAccent"
+            />
+    </group>
+</vector>

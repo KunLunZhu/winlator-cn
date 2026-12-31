@@ -12,6 +12,7 @@
     android:paddingRight="12dp"
     android:paddingTop="10dp"
     android:paddingBottom="10dp"
+    android:elevation="1.5dp"
     android:background="@drawable/ios_list_card">
 
     <LinearLayout
@@ -40,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorPrimaryText"
                 android:fontFamily="@font/noto_sans_sc_semibold"
-                android:textSize="17sp"
+                android:textSize="18sp"
                 android:maxLines="1"
                 android:ellipsize="end" />
 
@@ -48,7 +49,8 @@
                 android:id="@+id/TVSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/colorSecondaryText" />
+                android:textColor="?attr/colorSecondaryText"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <ImageButton

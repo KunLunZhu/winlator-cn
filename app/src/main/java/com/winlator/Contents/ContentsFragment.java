@@ -141,7 +141,7 @@ public class ContentsFragment extends Fragment {
 
         TextView title = new TextView(requireContext());
         title.setText("选择附加类型");
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.noto_sans_sc_semibold));
         title.setPadding(0, 0, 0, dpToPx(12));
         root.addView(title);
@@ -178,7 +178,7 @@ public class ContentsFragment extends Fragment {
         // 安装按钮
         Button installBtn = new Button(requireContext());
         installBtn.setText("选择安装文件");
-        installBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        installBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         installBtn.setTextColor(Color.WHITE);
         installBtn.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.noto_sans_sc_semibold));
         installBtn.setAllCaps(false);

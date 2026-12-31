@@ -39,8 +39,8 @@
         <item name="colorControlActivated">#007AFF</item>
         <item name="colorControlHighlight">#1F007AFF</item>
         <item name="colorPrimaryText">#000000</item>
-        <item name="colorSecondaryText">#8E8E93</item>
-        <item name="colorTertiaryText">#AEAEB2</item>
+        <item name="colorSecondaryText">#4A4A4F</item>
+        <item name="colorTertiaryText">#66666B</item>
         <item name="colorPrimarySurface">#F2F2F7</item>
         <item name="colorSecondarySurface">#FFFFFF</item>
         <item name="colorPrimaryVariant">#007AFF</item>
@@ -53,6 +53,18 @@
         <item name="colorRed">#FF3B30</item>
         <item name="colorOrange">#FF9500</item>
         <item name="colorSwitchOff">#E9E9EB</item>
+        <item name="colorInputStart">#FFFFFF</item>
+        <item name="colorInputEnd">#ECECF2</item>
+        <item name="colorInputBorder">#D5D5DE</item>
+        <item name="colorCardStart">#FFFFFF</item>
+        <item name="colorCardEnd">#F7F7FA</item>
+        <item name="colorCardBorder">#E2E2E9</item>
+        <item name="colorButtonStart">#38A2FF</item>
+        <item name="colorButtonEnd">#007AFF</item>
+        <item name="colorNeutralStart">#FAFAFD</item>
+        <item name="colorNeutralEnd">#E7E7EE</item>
+        <item name="colorIconButtonStart">#FFFFFF</item>
+        <item name="colorIconButtonEnd">#E8E8EF</item>
         <item name="popupMenuBackground">@drawable/ios_popup_background</item>
         <item name="toolboxBackground">@drawable/ios_toolbox_background</item>
         <item name="panelBackground">@drawable/ios_panel_background</item>
@@ -69,8 +81,8 @@
         <item name="colorControlActivated">#0A84FF</item>
         <item name="colorControlHighlight">#330A84FF</item>
         <item name="colorPrimaryText">#FFFFFF</item>
-        <item name="colorSecondaryText">#98989F</item>
-        <item name="colorTertiaryText">#8E8E93</item>
+        <item name="colorSecondaryText">#C7C7CC</item>
+        <item name="colorTertiaryText">#9A9AA2</item>
         <item name="colorPrimarySurface">#000000</item>
         <item name="colorSecondarySurface">#1C1C1E</item>
         <item name="colorPrimaryVariant">#0A84FF</item>
@@ -83,6 +95,18 @@
         <item name="colorRed">#FF453A</item>
         <item name="colorOrange">#FF9F0A</item>
         <item name="colorSwitchOff">#39393D</item>
+        <item name="colorInputStart">#36363B</item>
+        <item name="colorInputEnd">#26262A</item>
+        <item name="colorInputBorder">#48484F</item>
+        <item name="colorCardStart">#26262A</item>
+        <item name="colorCardEnd">#1A1A1D</item>
+        <item name="colorCardBorder">#36363C</item>
+        <item name="colorButtonStart">#45AAFF</item>
+        <item name="colorButtonEnd">#0A84FF</item>
+        <item name="colorNeutralStart">#3A3A41</item>
+        <item name="colorNeutralEnd">#28282D</item>
+        <item name="colorIconButtonStart">#3A3A41</item>
+        <item name="colorIconButtonEnd">#25252A</item>
         <item name="popupMenuBackground">@drawable/ios_popup_background</item>
         <item name="toolboxBackground">@drawable/ios_toolbox_background</item>
         <item name="panelBackground">@drawable/ios_panel_background</item>
@@ -128,6 +152,7 @@
         <item name="android:background">@drawable/ios_combo_box</item>
         <item name="android:popupBackground">?attr/popupMenuBackground</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="MultiSelectionComboBox">
         <item name="android:layout_width">192dp</item>
@@ -144,6 +169,7 @@
         <item name="android:maxLines">1</item>
         <item name="android:background">@drawable/ios_combo_box</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="SpinnerDropDownItem" parent="@android:style/Widget.Holo.DropDownItem.Spinner">
         <item name="android:textColor">?attr/colorPrimaryText</item>
@@ -184,13 +210,14 @@
         <item name="android:fontFamily">@font/noto_sans_sc</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:background">@drawable/ios_input_background</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="TextView" parent="@android:style/Widget.TextView">
         <item name="android:textSize">16sp</item>
         <item name="android:textColor">?attr/colorPrimaryText</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:lineSpacingMultiplier">1.06</item>
+        <item name="android:lineSpacingMultiplier">1.08</item>
     </style>
     <style name="CheckBox" parent="@android:style/Widget.CompoundButton.CheckBox">
         <item name="android:textSize">16sp</item>
@@ -217,13 +244,14 @@
         <item name="android:fontFamily">@font/noto_sans_sc</item>
         <item name="android:includeFontPadding">false</item>
         <item name="android:textColor">?attr/colorPrimaryText</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingTop">4dp</item>
         <item name="android:paddingBottom">4dp</item>
     </style>
     <style name="TitleTextAppearance" parent="android:TextAppearance">
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">19sp</item>
         <item name="android:textColor">?attr/colorPrimaryText</item>
         <item name="android:fontFamily">@font/noto_sans_sc_semibold</item>
         <item name="android:includeFontPadding">false</item>
@@ -232,7 +260,7 @@
         <item name="android:background">@drawable/ios_navbar_background</item>
         <item name="titleTextColor">?attr/colorPrimaryText</item>
         <item name="titleTextAppearance">@style/TitleTextAppearance</item>
-        <item name="android:elevation">0dp</item>
+        <item name="android:elevation">1.5dp</item>
         <item name="android:minHeight">?attr/actionBarSize</item>
     </style>
     <style name="BaseButton">
@@ -248,6 +276,8 @@
         <item name="android:paddingRight">22dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">1.5dp</item>
+        <item name="android:includeFontPadding">false</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
     </style>
@@ -320,17 +350,17 @@
         <item name="android:layout_marginBottom">10dp</item>
     </style>
     <style name="IOSPopupMenuText" parent="android:TextAppearance">
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textColor">?attr/colorPrimaryText</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
     </style>
     <style name="IOSListText" parent="android:TextAppearance">
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textColor">?attr/colorPrimaryText</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
     </style>
     <style name="IOSTabText" parent="android:TextAppearance">
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textColor">?attr/colorSecondaryText</item>
         <item name="android:fontFamily">@font/noto_sans_sc_semibold</item>
     </style>
@@ -342,8 +372,12 @@
         <item name="android:paddingLeft">16dp</item>
         <item name="android:paddingRight">16dp</item>
         <item name="android:paddingBottom">16dp</item>
-        <item name="android:paddingTop">34dp</item>
+        <item name="android:paddingTop">38dp</item>
         <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginLeft">3dp</item>
+        <item name="android:layout_marginRight">3dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:elevation">2dp</item>
     </style>
     <style name="FieldSetLabel">
         <item name="android:layout_width">wrap_content</item>
@@ -354,17 +388,18 @@
         <item name="android:layout_marginLeft">20dp</item>
         <item name="android:layout_marginTop">12dp</item>
         <item name="android:textColor">?attr/colorSecondaryText</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:fontFamily">@font/noto_sans_sc_semibold</item>
         <item name="android:letterSpacing">0.01</item>
+        <item name="android:elevation">3dp</item>
     </style>
     <style name="FieldSetPlain" parent="FieldSet">
         <item name="android:paddingTop">16dp</item>
     </style>
     <style name="FormLabel">
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/colorSecondaryText</item>
-        <item name="android:fontFamily">@font/noto_sans_sc</item>
+        <item name="android:fontFamily">@font/noto_sans_sc_semibold</item>
         <item name="android:includeFontPadding">false</item>
     </style>
     <style name="TableHead">
@@ -407,6 +442,7 @@
         <item name="android:paddingBottom">2dp</item>
         <item name="android:paddingLeft">6dp</item>
         <item name="android:paddingRight">6dp</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="LeftSideButton">
         <item name="android:layout_width">38dp</item>
@@ -414,6 +450,7 @@
         <item name="tint">?attr/colorAccent</item>
         <item name="android:background">@drawable/ios_icon_button</item>
         <item name="android:padding">7dp</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="RightSideButton">
         <item name="android:layout_width">38dp</item>
@@ -421,13 +458,14 @@
         <item name="tint">?attr/colorAccent</item>
         <item name="android:background">@drawable/ios_icon_button</item>
         <item name="android:padding">7dp</item>
+        <item name="android:elevation">1dp</item>
     </style>
     <style name="ComponentSectionHeader">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:fontFamily">@font/noto_sans_sc_semibold</item>
-        <item name="android:textColor">?attr/colorTertiaryText</item>
+        <item name="android:textColor">?attr/colorSecondaryText</item>
         <item name="android:paddingTop">18dp</item>
         <item name="android:paddingBottom">8dp</item>
     </style>

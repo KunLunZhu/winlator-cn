@@ -25,7 +25,7 @@
             android:id="@+id/TVLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="11sp"
+            android:textSize="13sp"
             android:textColor="?attr/colorSecondaryText"
             android:fontFamily="@font/noto_sans_sc_semibold"
             android:includeFontPadding="false" />

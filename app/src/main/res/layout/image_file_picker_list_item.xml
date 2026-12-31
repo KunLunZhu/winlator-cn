@@ -29,7 +29,7 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="6dp"
         android:textColor="?attr/colorSecondaryText"
-        android:textSize="11sp"
+        android:textSize="13sp"
         android:singleLine="true" />
 
     <CheckBox

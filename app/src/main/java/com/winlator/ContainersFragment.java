@@ -1044,7 +1044,7 @@ public class ContainersFragment extends Fragment {
         @Override
         public void onBindViewHolder(final ViewHolder holder, int position) {
             final Container item = data.get(position);
-            holder.imageView.setImageResource(R.drawable.icon_container);
+            holder.imageView.setImageResource(R.drawable.icon_windows_logo);
             holder.title.setText(item.getName());
             holder.runButton.setOnClickListener((view) -> runContainer(item));
             holder.menuButton.setOnClickListener((view) -> showListItemMenu(view, item));

@@ -35,7 +35,6 @@
         android:id="@+id/NavigationView"
         android:fitsSystemWindows="true"
         app:headerLayout="@layout/main_menu_header"
-        app:itemIconTint="?attr/colorAccent"
         app:itemTextColor="?attr/colorPrimaryText"
         app:itemTextAppearance="@style/IOSDrawerText"
         app:itemBackground="@drawable/ios_nav_item_background"

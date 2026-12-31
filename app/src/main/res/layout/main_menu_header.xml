@@ -18,14 +18,15 @@
         <FrameLayout
             android:layout_width="46dp"
             android:layout_height="46dp"
-            android:background="@drawable/ios_logo_badge">
+            android:background="@drawable/ios_logo_badge"
+            android:elevation="1dp">
 
             <ImageView
-                android:layout_width="27dp"
-                android:layout_height="27dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_gravity="center"
-                android:src="@drawable/icon_container"
-                app:tint="#FFFFFF" />
+                android:scaleType="centerInside"
+                android:src="@drawable/icon_windows_logo" />
         </FrameLayout>
 
         <TextView

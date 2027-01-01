@@ -961,6 +961,10 @@
     <string name="installing_arm64ec_wine">Installing ARM64EC Wine…</string>
     <string name="arm64ec_wine_installed">ARM64EC Wine 10.14 installed. Create a new container to use it.</string>
     <string name="unable_to_install_arm64ec_wine">Could not install ARM64EC Wine.</string>
+    <string name="install_bundled_wine_version">Install bundled %1$s</string>
+    <string name="bundled_wine_installed_version">%1$s installed</string>
+    <string name="preparing_bundled_wine">Extracting bundled Wine…</string>
+    <string name="unable_to_install_bundled_wine">Could not install bundled Wine.</string>
     <string name="ai_hint_fex">The log mentions a FEX/WoW64 loading failure. Check the FEX version in Component Manager and make sure an ARM64EC Wine is selected.</string>
     <string name="advanced_box64_performance">Box64 &amp; performance</string>
     <string name="advanced_wine_logs">Wine &amp; logging</string>

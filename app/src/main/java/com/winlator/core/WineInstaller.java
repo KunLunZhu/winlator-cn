@@ -30,6 +30,8 @@ public abstract class WineInstaller {
     public static final String ARM64EC_IDENTIFIER = "wine-10.14-arm64ec";
     public static final String ARM64EC_FULL_VERSION = "10.14-arm64ec";
     private static final String ARM64EC_WINE_ASSET = "wine/arm64ec-wine-10.14.tzst";
+    private static final String BUNDLED_WINE_10_15_ASSET = "wine/wine-10.15.2-x86_64.whp";
+    private static final String BUNDLED_WINE_11_8_ASSET = "wine/wine-11.8-x86_64.tar.xz";
     private static final String ARM64EC_PATTERN_ASSET = "arm64ec-container_pattern.tzst";
     private static final String GLIBC_IMAGE_FS_PREFIX = "/data/data/com.winlator.glibc/files/imagefs";
     private static final String WINLATOR_IMAGE_FS_PREFIX = "/data/data/com.winlator/files/imagefs";
@@ -51,6 +53,12 @@ public abstract class WineInstaller {
         GuestProgramLauncherComponent guestProgramLauncherComponent = environment.getComponent(GuestProgramLauncherComponent.class);
         guestProgramLauncherComponent.setBox64Preset(Box64Preset.STABILITY);
         guestProgramLauncherComponent.setGuestExecutable("wine explorer /desktop=shell,"+ Container.DEFAULT_SCREEN_SIZE+" C:\\windows\\system32\\winecfg.exe");
+        EnvVars envVars = guestProgramLauncherComponent.getEnvVars();
+        if (envVars == null) {
+            envVars = new EnvVars();
+            guestProgramLauncherComponent.setEnvVars(envVars);
+        }
+        if (!envVars.has("WINEDLLOVERRIDES")) envVars.put("WINEDLLOVERRIDES", "mscoree,mshtml=");
 
         final PreloaderDialog preloaderDialog = new PreloaderDialog(activity);
         guestProgramLauncherComponent.setTerminationCallback((status) -> Executors.newSingleThreadExecutor().execute(() -> {
@@ -217,8 +225,7 @@ public abstract class WineInstaller {
                 if (file.getName().toLowerCase(java.util.Locale.ROOT).contains("arm64ec")) return "arm64ec";
             }
         }
-        if (new File(wineDir, "lib/wow64").isDirectory() ||
-                new File(wineDir, "lib/wine/aarch64-windows").isDirectory() ||
+        if (new File(wineDir, "lib/wine/aarch64-windows").isDirectory() ||
                 new File(wineDir, "lib/aarch64-windows").isDirectory()) {
             return "arm64ec";
         }
@@ -242,16 +249,131 @@ public abstract class WineInstaller {
     }
 
     public static boolean hasBundledArm64ecWine(Context context) {
+        return hasBundledAsset(context, ARM64EC_WINE_ASSET);
+    }
+
+    public static final class BundledWine {
+        public final String label;
+        public final String prefix;
+        public final String version;
+        public final String arch;
+        public final String asset;
+        public final boolean xz;
+        public final boolean arm64ec;
+
+        private BundledWine(String label, String prefix, String version, String arch, String asset, boolean xz, boolean arm64ec) {
+            this.label = label;
+            this.prefix = prefix;
+            this.version = version;
+            this.arch = arch;
+            this.asset = asset;
+            this.xz = xz;
+            this.arm64ec = arm64ec;
+        }
+
+        public String identifier() {
+            return prefix+"-"+version+(arch != null ? "-"+arch : "");
+        }
+
+        public WineInfo wineInfo(String path) {
+            return new WineInfo(prefix, version, null, path, arch);
+        }
+    }
+
+    public static ArrayList<BundledWine> getBundledWines(Context context) {
+        ArrayList<BundledWine> wines = new ArrayList<>();
+        if (hasBundledArm64ecWine(context)) {
+            wines.add(new BundledWine("ARM64EC Wine 10.14", "wine", "10.14", "arm64ec", ARM64EC_WINE_ASSET, false, true));
+        }
+        if (hasBundledAsset(context, BUNDLED_WINE_10_15_ASSET)) {
+            wines.add(new BundledWine("Wine 10.15.2 (x86_64)", "wine", "10.15.2", null, BUNDLED_WINE_10_15_ASSET, true, false));
+        }
+        if (hasBundledAsset(context, BUNDLED_WINE_11_8_ASSET)) {
+            wines.add(new BundledWine("Wine 11.8 (x86_64)", "wine", "11.8", null, BUNDLED_WINE_11_8_ASSET, true, false));
+        }
+        return wines;
+    }
+
+    private static boolean hasBundledAsset(Context context, String assetPath) {
+        int slash = assetPath.lastIndexOf('/');
+        String dir = slash >= 0 ? assetPath.substring(0, slash) : "";
+        String name = slash >= 0 ? assetPath.substring(slash+1) : assetPath;
         try {
-            String[] files = context.getAssets().list("wine");
+            String[] files = context.getAssets().list(dir);
             if (files != null) {
                 for (String file : files) {
-                    if (file.equals("arm64ec-wine-10.14.tzst")) return true;
+                    if (file.equals(name)) return true;
                 }
             }
         }
         catch (Exception ignored) {}
         return false;
+    }
+
+    public static void prepareBundledX86WineAsync(Context context, BundledWine wine, Callback<WineInfo> callback) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            WineInfo wineInfo = prepareBundledX86Wine(context, wine);
+            if (callback != null) callback.call(wineInfo);
+        });
+    }
+
+    private static WineInfo prepareBundledX86Wine(Context context, BundledWine wine) {
+        RootFS rootFS = RootFS.find(context);
+        File installedWineDir = rootFS.getInstalledWineDir();
+        if (!installedWineDir.isDirectory() && !installedWineDir.mkdirs()) return null;
+
+        File finalDir = new File(installedWineDir, wine.identifier());
+        if (new File(finalDir, "bin/wine").isFile()) {
+            return wine.wineInfo(finalDir.getPath());
+        }
+
+        File preinstall = new File(installedWineDir, "preinstall");
+        FileUtils.delete(preinstall);
+        File temp = new File(preinstall, "wine");
+        if (!temp.mkdirs()) return null;
+
+        boolean extracted = TarCompressorUtils.extract(
+                wine.xz ? TarCompressorUtils.Type.XZ : TarCompressorUtils.Type.ZSTD,
+                context, wine.asset, temp);
+        if (!extracted) {
+            FileUtils.delete(preinstall);
+            return null;
+        }
+
+        File wineRoot = findWineRoot(temp, 0);
+        if (wineRoot == null || !new File(wineRoot, "bin/wine").isFile()) {
+            FileUtils.delete(preinstall);
+            return null;
+        }
+
+        ensureImageFsLink(context, rootFS);
+        String rootPath = rootFS.getRootDir().getPath();
+        patchWinePrefixPaths(wineRoot, GLIBC_IMAGE_FS_PREFIX, rootPath);
+        patchWinePrefixPaths(wineRoot, WINLATOR_IMAGE_FS_PREFIX, rootPath);
+        chmodWineTree(wineRoot);
+        return wine.wineInfo(wineRoot.getPath());
+    }
+
+    private static File findWineRoot(File dir, int depth) {
+        if (dir == null || depth > 4) return null;
+        if (new File(dir, "bin/wine").isFile()) return dir;
+        File[] children = dir.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (!child.isDirectory()) continue;
+                File found = findWineRoot(child, depth+1);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static void ensureImageFsLink(Context context, RootFS rootFS) {
+        File rootDir = rootFS.getRootDir();
+        File imageFs = new File(context.getFilesDir(), "imagefs");
+        if (rootDir.isDirectory() && !imageFs.exists()) {
+            FileUtils.symlink(rootDir.getAbsolutePath(), imageFs.getAbsolutePath());
+        }
     }
 
     public static WineInfo getInstalledArm64ecWine(Context context) {

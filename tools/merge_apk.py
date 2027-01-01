@@ -72,7 +72,7 @@ def main():
                 write_entry(out, base, info)
             for arc, full in sorted(overlay.items()):
                 target = zipfile.ZipInfo(arc)
-                target.compress_type = (zipfile.ZIP_STORED if arc.endswith((".tzst", ".png", ".jpg"))
+                target.compress_type = (zipfile.ZIP_STORED if arc.endswith((".tzst", ".whp", ".tar.xz", ".xz", ".png", ".jpg"))
                                         else zipfile.ZIP_DEFLATED)
                 target.external_attr = 0o644 << 16
                 with open(full, "rb") as f:

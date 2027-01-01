@@ -512,15 +512,12 @@
                             android:layout_marginTop="8dp"
                             android:text="@string/download_wine" />
 
-                        <Button
-                            style="@style/ButtonNeutral"
-                            android:id="@+id/BTInstallArm64ecWine"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/LLBundledWines"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
                             android:layout_marginTop="6dp"
-                            android:visibility="gone"
-                            android:text="@string/install_arm64ec_wine" />
+                            android:orientation="vertical" />
                     </LinearLayout>
 
                     <View style="@style/FieldSeparator" />

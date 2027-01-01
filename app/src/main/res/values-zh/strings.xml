@@ -961,6 +961,10 @@
     <string name="installing_arm64ec_wine">正在安装 ARM64EC Wine…</string>
     <string name="arm64ec_wine_installed">已安装 ARM64EC Wine 10.14，可新建容器使用。</string>
     <string name="unable_to_install_arm64ec_wine">安装 ARM64EC Wine 失败。</string>
+    <string name="install_bundled_wine_version">安装内置 %1$s</string>
+    <string name="bundled_wine_installed_version">%1$s 已安装</string>
+    <string name="preparing_bundled_wine">正在解压内置 Wine…</string>
+    <string name="unable_to_install_bundled_wine">安装内置 Wine 失败。</string>
     <string name="ai_hint_fex">日志提到 FEX/WoW64 加载失败，请在组件管理器检查 FEX 版本并确认选择了 ARM64EC Wine。</string>
     <string name="advanced_box64_performance">Box64 与性能</string>
     <string name="advanced_wine_logs">Wine 与日志</string>

@@ -14,6 +14,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -495,13 +496,30 @@ public class SettingsFragment extends Fragment {
 
         view.findViewById(R.id.BTInstallWine).setOnClickListener((v) -> selectWineFileForInstall());
         view.findViewById(R.id.BTDownloadWine).setOnClickListener((v) -> downloadWineFromUrl());
-        View btArm64ecWine = view.findViewById(R.id.BTInstallArm64ecWine);
-        if (btArm64ecWine != null) {
-            if (WineInstaller.hasBundledArm64ecWine(context)) {
-                btArm64ecWine.setVisibility(View.VISIBLE);
-                btArm64ecWine.setOnClickListener((v) -> installBundledArm64ecWine(view, sWineVersion));
+        LinearLayout bundledWines = view.findViewById(R.id.LLBundledWines);
+        if (bundledWines != null) {
+            bundledWines.removeAllViews();
+            ArrayList<WineInstaller.BundledWine> bundled = WineInstaller.getBundledWines(context);
+            if (bundled.isEmpty()) {
+                bundledWines.setVisibility(View.GONE);
             }
-            else btArm64ecWine.setVisibility(View.GONE);
+            else {
+                bundledWines.setVisibility(View.VISIBLE);
+                LayoutInflater inflater = LayoutInflater.from(context);
+                File installedWineDir = RootFS.find(context).getInstalledWineDir();
+                for (final WineInstaller.BundledWine wine : bundled) {
+                    Button button = (Button)inflater.inflate(R.layout.bundled_wine_button, bundledWines, false);
+                    if (new File(installedWineDir, wine.identifier()).isDirectory()) {
+                        button.setText(context.getString(R.string.bundled_wine_installed_version, wine.label));
+                        button.setEnabled(false);
+                    }
+                    else {
+                        button.setText(context.getString(R.string.install_bundled_wine_version, wine.label));
+                        button.setOnClickListener((v) -> installBundledWine(view, sWineVersion, wine));
+                    }
+                    bundledWines.addView(button);
+                }
+            }
         }
         view.findViewById(R.id.BTRemoveWine).setOnClickListener((v) -> {
             WineInfo wineInfo = wineInfos.get(sWineVersion.getSelectedItemPosition());
@@ -513,22 +531,36 @@ public class SettingsFragment extends Fragment {
         });
     }
 
-    private void installBundledArm64ecWine(final View view, final Spinner sWineVersion) {
+    private void installBundledWine(final View view, final Spinner sWineVersion, final WineInstaller.BundledWine wine) {
         final Context context = getContext();
         final Activity activity = getActivity();
         if (context == null || activity == null) return;
-        preloaderDialog.show(R.string.installing_arm64ec_wine);
-        WineInstaller.installBundledArm64ecWineAsync(context, (wineInfo) -> {
-            activity.runOnUiThread(() -> {
-                preloaderDialog.close();
-                if (wineInfo == null) {
-                    AppUtils.showToast(context, R.string.unable_to_install_arm64ec_wine);
-                    return;
-                }
-                AppUtils.showToast(context, R.string.arm64ec_wine_installed);
-                if (!isRemoving() && isAdded()) loadWineVersionSpinner(view, sWineVersion);
+        preloaderDialog.show(R.string.preparing_bundled_wine);
+        if (wine.arm64ec) {
+            WineInstaller.installBundledArm64ecWineAsync(context, (wineInfo) -> {
+                activity.runOnUiThread(() -> {
+                    preloaderDialog.close();
+                    if (wineInfo == null) {
+                        AppUtils.showToast(context, R.string.unable_to_install_bundled_wine);
+                        return;
+                    }
+                    AppUtils.showToast(context, R.string.arm64ec_wine_installed);
+                    if (!isRemoving() && isAdded()) loadWineVersionSpinner(view, sWineVersion);
+                });
             });
-        });
+        }
+        else {
+            WineInstaller.prepareBundledX86WineAsync(context, wine, (wineInfo) -> {
+                activity.runOnUiThread(() -> {
+                    preloaderDialog.close();
+                    if (wineInfo == null) {
+                        AppUtils.showToast(context, R.string.unable_to_install_bundled_wine);
+                        return;
+                    }
+                    if (!isRemoving() && isAdded()) installWine(wineInfo);
+                });
+            });
+        }
     }
 
     private void selectWineFileForInstall() {

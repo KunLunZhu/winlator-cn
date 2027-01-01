@@ -14,9 +14,14 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/mouse" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -92,15 +97,16 @@
                         android:text="@string/capture_pointer_on_external_mouse"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:text="@string/mouse" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                    android:text="@string/game_controllers" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -114,74 +120,67 @@
                         android:id="@+id/SGamepadModel"
                         android:layout_width="match_parent" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:text="@string/player" />
 
-                        <TextView
-
-                            style="@style/FormLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/player"
-                            android:layout_marginRight="8dp" />
+                    <LinearLayout
+                        style="@style/Toolbox"
+                        android:layout_marginTop="4dp">
 
                         <LinearLayout
-                            style="@style/Toolbox">
-
-                            <LinearLayout
-                                android:id="@+id/LLGamepadPlayer"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    style="@style/ListMenuButton"
-                                    android:layout_width="40dp"
-                                    android:layout_height="40dp"
-                                    android:src="@drawable/gamepad_player_1" />
-
-                                <ImageView
-                                    style="@style/ListMenuButton"
-                                    android:layout_width="40dp"
-                                    android:layout_height="40dp"
-                                    android:src="@drawable/gamepad_player_2" />
-
-                                <ImageView
-                                    style="@style/ListMenuButton"
-                                    android:layout_width="40dp"
-                                    android:layout_height="40dp"
-                                    android:src="@drawable/gamepad_player_3" />
-
-                                <ImageView
-                                    style="@style/ListMenuButton"
-                                    android:layout_width="40dp"
-                                    android:layout_height="40dp"
-                                    android:src="@drawable/gamepad_player_4" />
-                            </LinearLayout>
-
-                            <View style="@style/VerticalLine" />
+                            android:id="@+id/LLGamepadPlayer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
 
                             <ImageView
-                                android:id="@+id/BTResetGamepadPlayerConfigs"
                                 style="@style/ListMenuButton"
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:src="@drawable/icon_reset" />
+                                android:src="@drawable/gamepad_player_1" />
+
+                            <ImageView
+                                style="@style/ListMenuButton"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@drawable/gamepad_player_2" />
+
+                            <ImageView
+                                style="@style/ListMenuButton"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@drawable/gamepad_player_3" />
+
+                            <ImageView
+                                style="@style/ListMenuButton"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:src="@drawable/gamepad_player_4" />
                         </LinearLayout>
+
+                        <View style="@style/VerticalLine" />
+
+                        <ImageView
+                            android:id="@+id/BTResetGamepadPlayerConfigs"
+                            style="@style/ListMenuButton"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:src="@drawable/icon_reset" />
                     </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:text="@string/game_controllers" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                    android:text="@string/sound" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -202,50 +201,46 @@
                         android:layout_height="wrap_content"
                         android:text="@string/midi_soundfont" />
 
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SSoundFont"
+                        android:layout_width="match_parent" />
+
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        style="@style/Toolbox"
+                        android:id="@+id/SoundFontToolbox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="6dp">
 
-                        <Spinner
-                            style="@style/ComboBox"
-                            android:id="@+id/SSoundFont"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
+                        <ImageButton
+                            android:id="@+id/BTSoundFontTest"
+                            style="@style/ListMenuButton"
+                            android:src="@drawable/icon_piano" />
 
-                        <LinearLayout
-                            style="@style/Toolbox"
-                            android:id="@+id/SoundFontToolbox">
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:src="@drawable/icon_install"
+                            android:tag="install" />
 
-                            <ImageButton
-                                android:id="@+id/BTSoundFontTest"
-                                style="@style/ListMenuButton"
-                                android:src="@drawable/icon_piano" />
-
-                            <ImageButton
-                                style="@style/ListMenuButton"
-                                android:src="@drawable/icon_install"
-                                android:tag="install" />
-
-                            <ImageButton
-                                style="@style/ListMenuButton"
-                                android:layout_marginRight="0dp"
-                                android:src="@drawable/icon_remove"
-                                android:tag="remove" />
-                        </LinearLayout>
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:layout_marginRight="0dp"
+                            android:src="@drawable/icon_remove"
+                            android:tag="remove" />
                     </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:text="@string/sound" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                    android:text="@string/system" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -370,15 +365,35 @@
                         android:text="@string/save_mem_on_run_from_steam"
                         android:layout_marginTop="8dp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:text="@string/system" />
-            </FrameLayout>
+                    android:text="@string/ai_diag_title" />
 
-            <FrameLayout
+                <LinearLayout style="@style/FieldSet">
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTAiDiagnosisSettings"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/ai_settings_title" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/advanced_box64_performance" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -387,41 +402,125 @@
                         android:layout_height="wrap_content"
                         android:text="@string/box64_preset" />
 
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SBox64Preset"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
                     <LinearLayout
+                        style="@style/Toolbox"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="6dp">
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:id="@+id/BTAddBox64Preset"
+                            android:src="@drawable/icon_add" />
+
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:id="@+id/BTEditBox64Preset"
+                            android:src="@drawable/icon_edit" />
+
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:id="@+id/BTDuplicateBox64Preset"
+                            android:src="@drawable/icon_duplicate" />
+
+                        <ImageButton
+                            style="@style/ListMenuButton"
+                            android:id="@+id/BTRemoveBox64Preset"
+                            android:layout_marginRight="0dp"
+                            android:src="@drawable/icon_remove" />
+                    </LinearLayout>
+
+                    <View style="@style/FieldSeparator" />
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/box64_logs" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SBox64Logs"
+                        android:layout_width="match_parent"
+                        android:entries="@array/box64_logs" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
+                        android:id="@+id/CBThermalGuard"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:text="@string/thermal_guard"
+                        android:layout_marginTop="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/advanced_wine_logs" />
+
+                <LinearLayout style="@style/FieldSet">
+                    <LinearLayout
+                        android:id="@+id/LLWineInstallation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/FormLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/wine_version" />
 
                         <Spinner
                             style="@style/ComboBox"
-                            android:id="@+id/SBox64Preset"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1" />
+                            android:id="@+id/SWineVersion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
 
-                        <LinearLayout style="@style/Toolbox">
+                        <LinearLayout
+                            style="@style/Toolbox"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="6dp">
                             <ImageButton
                                 style="@style/ListMenuButton"
-                                android:id="@+id/BTAddBox64Preset"
-                                android:src="@drawable/icon_add" />
-
-                            <ImageButton
-                                style="@style/ListMenuButton"
-                                android:id="@+id/BTEditBox64Preset"
-                                android:src="@drawable/icon_edit" />
+                                android:id="@+id/BTInstallWine"
+                                android:src="@drawable/icon_install" />
 
                             <ImageButton
                                 style="@style/ListMenuButton"
-                                android:id="@+id/BTDuplicateBox64Preset"
-                                android:src="@drawable/icon_duplicate" />
-
-                            <ImageButton
-                                style="@style/ListMenuButton"
-                                android:id="@+id/BTRemoveBox64Preset"
+                                android:id="@+id/BTRemoveWine"
                                 android:layout_marginRight="0dp"
                                 android:src="@drawable/icon_remove" />
                         </LinearLayout>
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTDownloadWine"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/download_wine" />
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTInstallArm64ecWine"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="6dp"
+                            android:visibility="gone"
+                            android:text="@string/install_arm64ec_wine" />
                     </LinearLayout>
 
                     <View style="@style/FieldSeparator" />
@@ -447,129 +546,46 @@
 
                     <View style="@style/FieldSeparator" />
 
-                    <TextView
-
-                        style="@style/FormLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/box64_logs" />
-
-                    <Spinner
-                        style="@style/ComboBox"
-                        android:id="@+id/SBox64Logs"
-                        android:layout_width="match_parent"
-                        android:entries="@array/box64_logs" />
-
-                    <androidx.appcompat.widget.SwitchCompat
-                        style="@style/IOSSwitch"
-                        android:id="@+id/CBThermalGuard"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/thermal_guard"
-                        android:layout_marginTop="8dp" />
-
                     <androidx.appcompat.widget.SwitchCompat
                         style="@style/IOSSwitch"
                         android:id="@+id/CBSaveLogsToFile"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:text="@string/save_logs_to_file"
-                        android:layout_marginTop="8dp" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/save_logs_to_file" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         style="@style/IOSSwitch"
                         android:id="@+id/CBLogcatToFile"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:text="@string/save_logcat_to_file"
-                        android:layout_marginTop="8dp" />
+                        android:layout_height="wrap_content"
+                        android:text="@string/save_logcat_to_file" />
 
                     <EditText
                         android:id="@+id/ETLogFile"
                         style="@style/EditText"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/LLWineInstallation"
-                        android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/advanced_maintenance" />
+
+                <LinearLayout style="@style/FieldSet">
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTReinstallSystemFiles"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <View style="@style/FieldSeparator" />
-
-                        <TextView
-
-                            style="@style/FormLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/wine_version" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
-
-                            <Spinner
-                                style="@style/ComboBox"
-                                android:id="@+id/SWineVersion"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1" />
-
-                            <LinearLayout style="@style/Toolbox">
-                                <ImageButton
-                                    style="@style/ListMenuButton"
-                                    android:id="@+id/BTInstallWine"
-                                    android:src="@drawable/icon_install" />
-
-                                <ImageButton
-                                    style="@style/ListMenuButton"
-                                    android:id="@+id/BTRemoveWine"
-                                    android:layout_marginRight="0dp"
-                                    android:src="@drawable/icon_remove" />
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <Button
-                            style="@style/ButtonNeutral"
-                            android:id="@+id/BTDownloadWine"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="8dp"
-                            android:text="@string/download_wine" />
-
-                        <Button
-                            style="@style/ButtonNeutral"
-                            android:id="@+id/BTInstallArm64ecWine"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:layout_marginTop="6dp"
-                            android:visibility="gone"
-                            android:text="@string/install_arm64ec_wine" />
-                    </LinearLayout>
-
-                    <View style="@style/FieldSeparator" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_horizontal">
-
-                        <Button
-                            style="@style/ButtonNeutral"
-                            android:id="@+id/BTReinstallSystemFiles"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center_horizontal"
-                            android:text="@string/reinstall_system_files" />
-                    </LinearLayout>
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/reinstall_system_files" />
 
                     <Button
                         style="@style/ButtonNeutral"
@@ -589,36 +605,7 @@
                         android:layout_marginTop="8dp"
                         android:text="@string/dgvoodoo_import" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/FieldSetLabel"
-                    android:text="@string/advanced" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout style="@style/FieldSet">
-                    <TextView
-                        style="@style/FormLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/ai_diag_title" />
-
-                    <Button
-                        style="@style/ButtonNeutral"
-                        android:id="@+id/BTAiDiagnosisSettings"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/ai_settings_title" />
-                </LinearLayout>
-
-                <TextView
-                    style="@style/FieldSetLabel"
-                    android:text="@string/ai_diag_title" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

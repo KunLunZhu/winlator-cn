@@ -940,7 +940,7 @@
     <string name="extreme">Extreme</string>
     <string name="fex_preset">FEX preset (ARM64EC)</string>
     <string name="copy_drives">Copy external drives into the container</string>
-    <string name="copy_drives_hint">Copies drive contents into the container at launch instead of creating symlinks. Changes stay inside the container and are not written back to the original folder.</string>
+    <string name="copy_drives_hint">Copies drive contents into the container at launch instead of creating symlinks. Changes stay inside the container.</string>
     <string name="component_runtime_desc_fex">FEX emulator for ARM64EC Wine (x86/x86-64). Use it with an ARM64EC Wine version; the FEX version can be selected per game.</string>
     <string name="import_compat_profile">Import compatibility profile</string>
     <string name="manage_compat_profiles">Manage imported profiles</string>
@@ -962,4 +962,13 @@
     <string name="arm64ec_wine_installed">ARM64EC Wine 10.14 installed. Create a new container to use it.</string>
     <string name="unable_to_install_arm64ec_wine">Could not install ARM64EC Wine.</string>
     <string name="ai_hint_fex">The log mentions a FEX/WoW64 loading failure. Check the FEX version in Component Manager and make sure an ARM64EC Wine is selected.</string>
+    <string name="advanced_box64_performance">Box64 &amp; performance</string>
+    <string name="advanced_wine_logs">Wine &amp; logging</string>
+    <string name="advanced_maintenance">Maintenance</string>
+    <string name="section_performance">Performance</string>
+    <string name="section_graphics_compat">Graphics compatibility</string>
+    <string name="section_compat_profiles">Compatibility profiles</string>
+    <string name="shortcut_name">Shortcut name</string>
+    <string name="env_var_name">Variable name</string>
+    <string name="folder_name">Folder name</string>
 </resources>

@@ -52,6 +52,7 @@ public class DXWrapperPicker {
                 showDXWrapperConfigDialog(dxwrapper, graphicsDriver, taggedSelectionBox);
             });
             container.addView(taggedSelectionBox);
+            GraphicsDriverPicker.applyContainerLayout(container, taggedSelectionBox);
         }
     }
 

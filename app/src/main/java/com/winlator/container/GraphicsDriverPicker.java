@@ -33,7 +33,16 @@ public class GraphicsDriverPicker {
                 showGraphicsDriverConfigDialog(graphicsDriver, taggedSelectionBox);
             });
             container.addView(taggedSelectionBox);
+            applyContainerLayout(container, taggedSelectionBox);
         }
+    }
+
+    static void applyContainerLayout(LinearLayout container, View child) {
+        if (container.getOrientation() != LinearLayout.VERTICAL) return;
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = Math.round(6 * container.getResources().getDisplayMetrics().density);
+        child.setLayoutParams(params);
     }
 
     public String getGraphicsDriver() {

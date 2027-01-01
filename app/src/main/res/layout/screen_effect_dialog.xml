@@ -18,9 +18,14 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/color_adjustment" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -63,12 +68,7 @@
                         app:minValue="0.5"
                         app:maxValue="3.0" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/FieldSetLabel"
-                    android:text="@string/color_adjustment"
-                    android:background="?attr/colorSecondarySurface" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <View android:id="@+id/VSeparator" style="@style/VerticalLine" />

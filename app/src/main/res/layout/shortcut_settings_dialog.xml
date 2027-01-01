@@ -19,7 +19,7 @@
             style="@style/FormLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/name" />
+            android:text="@string/shortcut_name" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -217,8 +217,7 @@
             android:id="@+id/LLGraphicsDriver"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical" />
+            android:orientation="vertical" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -234,19 +233,14 @@
 
             <ImageView
                 android:id="@+id/BTHelpDXWrapper"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginLeft="4dp"
-                android:src="@drawable/icon_help"
-                app:tint="#e0e0e0" />
+                style="@style/HelpButtonInRow" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/LLDXWrapper"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical" />
+            android:orientation="vertical" />
 
         <TextView
 
@@ -283,9 +277,9 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="4dp"
             android:background="@drawable/tab_layout_background"
-            app:tabIndicatorColor="?attr/colorAccent"
+            app:tabIndicatorColor="?attr/colorAccentText"
             app:tabTextAppearance="@style/IOSTabText"
-            app:tabSelectedTextColor="?attr/colorAccent"
+            app:tabSelectedTextColor="?attr/colorAccentText"
             app:tabIndicatorFullWidth="false"
             app:tabTextColor="?attr/tabTextColor"
             app:tabGravity="center"
@@ -314,35 +308,33 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/directx" />
 
                 <LinearLayout
                     style="@style/FieldSet"
                     android:id="@+id/LLWinComponentsDirectX" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/directx" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/general" />
 
                 <LinearLayout
                     style="@style/FieldSet"
                     android:id="@+id/LLWinComponentsGeneral" />
-
-                <TextView
-                    style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/general" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -352,22 +344,22 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <com.winlator.widget.EnvVarsView
-                android:id="@+id/EnvVarsView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"/>
+            <LinearLayout style="@style/FieldSetPlain">
+                <com.winlator.widget.EnvVarsView
+                    android:id="@+id/EnvVarsView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
-            <View style="@style/HorizontalLine" />
+                <View style="@style/HorizontalLine" />
 
-            <Button
-                style="@style/ButtonNeutral"
-                android:id="@+id/BTAddEnvVar"
-                android:layout_width="160dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="@string/add" />
+                <Button
+                    style="@style/ButtonNeutral"
+                    android:id="@+id/BTAddEnvVar"
+                    android:layout_width="160dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/add" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -377,10 +369,14 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/startup_compatibility" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -466,25 +462,23 @@
                         android:text="@string/kirikiri_seres_cf"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/startup_compatibility" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/drives" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
+                        style="@style/SettingHint"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/shortcut_drives_hint"
-                        android:textSize="13sp"
-                        android:alpha="0.75" />
+                        android:text="@string/shortcut_drives_hint" />
 
                     <TextView
                         android:id="@+id/TVShortcutDrivesEmpty"
@@ -517,24 +511,22 @@
                         android:text="@string/copy_drives" />
 
                     <TextView
+                        style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="@string/copy_drives_hint"
-                        android:textSize="13sp"
-                        android:alpha="0.75" />
+                        android:text="@string/copy_drives_hint" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/drives" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/box64" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -585,17 +577,16 @@
                         android:id="@+id/SBox64Preset"
                         android:layout_width="match_parent" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/box64" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/section_graphics_compat" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -609,7 +600,19 @@
                         android:id="@+id/SGraphicsCompat"
                         android:layout_width="match_parent"
                         android:entries="@array/graphics_compat_entries" />
+                </LinearLayout>
+            </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/section_performance" />
+
+                <LinearLayout style="@style/FieldSet">
                     <TextView
                         style="@style/FormLabel"
                         android:layout_width="wrap_content"
@@ -645,36 +648,45 @@
                         style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:text="@string/cpu_affinity" />
 
                     <com.winlator.widget.CPUListView
                         android:id="@+id/CPUListViewGame"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="4dp"
                         android:gravity="center_horizontal" />
 
                     <TextView
                         style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
                         android:text="@string/cpu_affinity_wow64" />
 
                     <com.winlator.widget.CPUListView
                         android:id="@+id/CPUListViewGameWow64"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="4dp"
                         android:gravity="center_horizontal" />
+                </LinearLayout>
+            </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:text="@string/section_compat_profiles" />
+
+                <LinearLayout style="@style/FieldSet">
                     <Button
                         style="@style/ButtonNeutral"
                         android:id="@+id/BTExportCompat"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:text="@string/export_compat_profile" />
 
                     <Button
@@ -693,17 +705,16 @@
                         android:layout_marginTop="6dp"
                         android:text="@string/manage_compat_profiles" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/compat_performance" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/input_controls" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -730,17 +741,16 @@
                         android:layout_width="match_parent"
                         android:entries="@array/dinput_mapper_type_entries" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/input_controls" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                    android:text="@string/system" />
 
                 <LinearLayout style="@style/FieldSet">
                     <TextView
@@ -790,12 +800,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/startup_auto_profile" />
                 </LinearLayout>
-
-                <TextView
-                    style="@style/FieldSetLabel"
-                    android:background="?attr/colorSecondarySurface"
-                    android:text="@string/system" />
-            </FrameLayout>
+            </LinearLayout>
 
         </LinearLayout>
     </LinearLayout>

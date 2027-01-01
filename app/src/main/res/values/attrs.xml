@@ -9,6 +9,7 @@
     <attr name="colorSecondaryText" format="color" />
     <attr name="colorSecondarySurface" format="color" />
     <attr name="colorTertiaryText" format="color" />
+    <attr name="colorAccentText" format="color" />
     <attr name="colorSeparator" format="color" />
     <attr name="colorFill" format="color" />
     <attr name="colorNavBar" format="color" />

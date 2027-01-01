@@ -26,11 +26,10 @@
             android:padding="16dp">
 
             <TextView
+                style="@style/SettingHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/ai_settings_intro"
-                android:textColor="?attr/colorSecondaryText"
-                android:textSize="13sp" />
+                android:text="@string/ai_settings_intro" />
 
             <LinearLayout style="@style/FieldSetPlain">
                 <TextView

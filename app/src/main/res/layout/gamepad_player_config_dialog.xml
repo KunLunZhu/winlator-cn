@@ -9,9 +9,14 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <FrameLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FieldSetLabel"
+                android:text="@string/mode" />
 
             <LinearLayout style="@style/FieldSet">
                 <RadioGroup
@@ -39,12 +44,7 @@
                     android:id="@+id/SSource"
                     android:layout_marginTop="8dp" />
             </LinearLayout>
-
-            <TextView
-                style="@style/FieldSetLabel"
-                android:background="?attr/colorSecondarySurface"
-                android:text="@string/mode" />
-        </FrameLayout>
+        </LinearLayout>
 
         <androidx.appcompat.widget.SwitchCompat
             style="@style/IOSSwitch"

@@ -28,7 +28,7 @@
                 android:textStyle="bold"
                 android:textSize="13sp"
                 android:text="FPS:"
-                android:textColor="#0277bd"
+                android:textColor="#66bb6a"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:layout_marginRight="5dp" />

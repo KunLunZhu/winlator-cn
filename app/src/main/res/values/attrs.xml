@@ -17,6 +17,17 @@
     <attr name="colorRed" format="color" />
     <attr name="colorOrange" format="color" />
     <attr name="colorSwitchOff" format="color" />
+    <attr name="colorSwitchTrackOnStart" format="color" />
+    <attr name="colorSwitchTrackOnEnd" format="color" />
+    <attr name="colorSwitchTrackOnBorder" format="color" />
+    <attr name="colorSwitchTrackOffStart" format="color" />
+    <attr name="colorSwitchTrackOffEnd" format="color" />
+    <attr name="colorSwitchTrackOffBorder" format="color" />
+    <attr name="colorSwitchThumbStart" format="color" />
+    <attr name="colorSwitchThumbEnd" format="color" />
+    <attr name="colorSwitchThumbBorder" format="color" />
+    <attr name="colorSwitchThumbShadow" format="color" />
+    <attr name="colorSwitchHighlight" format="color" />
     <attr name="colorInputStart" format="color" />
     <attr name="colorInputEnd" format="color" />
     <attr name="colorInputBorder" format="color" />

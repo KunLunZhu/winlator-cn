@@ -1,7 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <size android:width="27dp" android:height="27dp" />
-    <solid android:color="#FFFFFF" />
-    <stroke android:width="0.5dp" android:color="#33000000" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="31dp" android:height="31dp" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:left="1.25dp"
+        android:top="1.75dp"
+        android:right="1.25dp"
+        android:bottom="0.25dp">
+        <shape android:shape="oval">
+            <solid android:color="?attr/colorSwitchThumbShadow" />
+        </shape>
+    </item>
+    <item
+        android:left="2dp"
+        android:top="1dp"
+        android:right="2dp"
+        android:bottom="3dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:startColor="?attr/colorSwitchThumbStart"
+                android:endColor="?attr/colorSwitchThumbEnd" />
+            <stroke android:width="0.75dp" android:color="?attr/colorSwitchThumbBorder" />
+        </shape>
+    </item>
+</layer-list>

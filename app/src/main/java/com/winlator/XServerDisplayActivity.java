@@ -32,6 +32,12 @@ import com.google.android.material.navigation.NavigationView;
 import com.winlator.alsaserver.ALSAClient;
 import com.winlator.aidiag.AiDiagnosisCoordinator;
 import com.winlator.aidiag.AiDiagnosisDialog;
+import com.winlator.compat.CompatLibrary;
+import com.winlator.compat.DirectProfile;
+import com.winlator.compat.EngineDetector;
+import com.winlator.compat.GameCompat;
+import com.winlator.compat.GraphicsCheck;
+import com.winlator.compat.ProfileTarget;
 import com.winlator.compat.StartupRecovery;
 import com.winlator.container.AudioDrivers;
 import com.winlator.container.Container;
@@ -127,6 +133,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     private Shortcut shortcut;
     private LaunchArgs launchArgs;
     private String compatExecPath;
+    private GameCompat.Result compatResult;
+    private DirectProfile directProfile;
+    private String directExecPath;
+    private CompatLibrary.Profile compatPromptProfile;
+    private ProfileTarget profileTarget;
+    private String compatProfileId = "";
+    private final ArrayList<String> graphicsWarnings = new ArrayList<>();
     private static Intent pendingLaunchIntent;
     private String[] graphicsDriver = {GraphicsDrivers.DEFAULT_VULKAN_DRIVER, GraphicsDrivers.DEFAULT_OPENGL_DRIVER};
     private String audioDriver = Container.DEFAULT_AUDIO_DRIVER;
@@ -183,6 +196,13 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         ProcessHelper.removeAllDebugCallbacks();
         boolean enableLogs = preferences.getBoolean("enable_wine_debug", false) || preferences.getInt("box64_logs", 0) >= 1;
         if (enableLogs) ProcessHelper.addDebugCallback(debugDialog = new DebugDialog(this));
+        if (getIntent().getBooleanExtra(StartupRecovery.EXTRA_DEBUG_CAPTURE, false) && !enableLogs) {
+            ProcessHelper.addDebugCallback(line -> {
+                if (line != null && !line.isEmpty()) {
+                    Log.i("WinlatorGuest", line.length() > 800 ? line.substring(0, 800) : line);
+                }
+            });
+        }
         Menu menu = navigationView.getMenu();
         menu.findItem(R.id.menu_item_logs).setVisible(enableLogs);
         menu.findItem(R.id.menu_item_ai_diag).setVisible(false);
@@ -211,12 +231,16 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 return;
             }
 
-            win32AppWorkarounds = new Win32AppWorkarounds(this);
-
             String shortcutPath = getIntent().getStringExtra("shortcut_path");
             if (shortcutPath != null && !shortcutPath.isEmpty()) shortcut = new Shortcut(container, new File(shortcutPath));
 
-            launchArgs = new LaunchArgs(parseLaunchOverrides(), shortcut, getIntent().hasExtra("exec_path"));
+            directExecPath = shortcut == null && getIntent().hasExtra("exec_path") ? getIntent().getStringExtra("exec_path") : null;
+            JSONObject launchOverrides = parseLaunchOverrides();
+            if (directExecPath != null) {
+                directProfile = DirectProfile.load(container, directExecPath);
+                if (directProfile != null) launchOverrides = mergeOverrides(directProfile.toLaunchOverrides(), launchOverrides);
+            }
+            launchArgs = new LaunchArgs(launchOverrides, shortcut, getIntent().hasExtra("exec_path"));
             String wineVersion = launchArgs.getExtra("wineVersion", container.getWineVersion());
             wineInfo = WineInfo.fromIdentifier(this, wineVersion);
             if (wineInfo != WineInfo.MAIN_WINE_INFO &&
@@ -226,7 +250,14 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             if (wineInfo != WineInfo.MAIN_WINE_INFO) rootFS.setWinePath(wineInfo.path);
 
-            compatExecPath = KiriKiriCompat.prepare(this, container, shortcut, launchArgs);
+            compatResult = GameCompat.prepare(this, container, shortcut, launchArgs, directExecPath);
+            compatExecPath = compatResult.execPath;
+            compatPromptProfile = compatResult.promptProfile;
+            if (compatPromptProfile != null) compatProfileId = compatPromptProfile.id;
+            else if (compatResult.matches != null && !compatResult.matches.isEmpty()) compatProfileId = compatResult.matches.get(0).id;
+            if (shortcut != null) profileTarget = ProfileTarget.forShortcut(shortcut);
+            else if (directExecPath != null) profileTarget = ProfileTarget.forDirect(container, directExecPath);
+            win32AppWorkarounds = new Win32AppWorkarounds(this);
             StartupRecovery.onCreate(this, container, shortcut, launchArgs, getIntent(), this::exit);
 
             // drives 覆盖只影响本次会话（save=true 时由 ExternalLaunchActivity 落盘）
@@ -320,14 +351,91 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         setupUI();
         AiDiagnosisCoordinator.onActivityReady(this);
 
+        prepareCompatPromptAndStart();
+    }
+
+    private void prepareCompatPromptAndStart() {
+        if (compatPromptProfile != null && profileTarget != null) {
+            String handled = profileTarget.getExtra("compatHinted", "");
+            if (!compatPromptProfile.id.equals(handled)) {
+                showCompatPrompt(compatPromptProfile);
+                return;
+            }
+        }
+        startSessionAsync();
+    }
+
+    private void showCompatPrompt(final CompatLibrary.Profile profile) {
+        final ContentDialog dialog = new ContentDialog(this);
+        dialog.setCancelable(false);
+        dialog.setTitle(getString(R.string.compat_prompt_title, profile.title));
+        dialog.setMessage(CompatLibrary.describePrompt(this, profile));
+        final android.widget.Button confirm = dialog.findViewById(R.id.BTConfirm);
+        final android.widget.Button cancel = dialog.findViewById(R.id.BTCancel);
+        if (profile.hasOverrides()) {
+            confirm.setText(R.string.compat_prompt_apply);
+            cancel.setText(R.string.compat_prompt_ignore);
+            dialog.setOnConfirmCallback(() -> {
+                try {
+                    CompatLibrary.applyOverrides(this, profile, profileTarget);
+                }
+                catch (Exception e) {
+                    Log.w("CompatPrompt", "apply failed: "+e);
+                }
+                CompatLibrary.markHandled(profileTarget, profile.id);
+                restartSessionWithIntent(new Intent(getIntent()));
+            });
+            dialog.setOnCancelCallback(() -> {
+                CompatLibrary.markHandled(profileTarget, profile.id);
+                startSessionAsync();
+            });
+        }
+        else {
+            confirm.setText(R.string.compat_prompt_continue);
+            cancel.setVisibility(View.GONE);
+            dialog.setOnConfirmCallback(() -> {
+                CompatLibrary.markHandled(profileTarget, profile.id);
+                startSessionAsync();
+            });
+        }
+        dialog.show();
+    }
+
+    private void startSessionAsync() {
+        if (compatResult != null && !compatResult.warnings.isEmpty()) {
+            StringBuilder text = new StringBuilder();
+            for (String warning : compatResult.warnings) {
+                if (text.length() > 0) text.append('\n');
+                text.append(warning);
+            }
+            AppUtils.showToast(this, text.toString());
+        }
         Executors.newSingleThreadExecutor().execute(() -> {
             if (!isGenerateWineprefix()) {
                 setupWineSystemFiles();
                 extractGraphicsDriverFiles();
+                graphicsWarnings.clear();
+                if (compatResult != null) graphicsWarnings.addAll(compatResult.warnings);
+                graphicsWarnings.addAll(GraphicsCheck.check(this, rootFS, graphicsDriver, dxwrapper));
                 changeWineAudioDriver();
             }
             setupXEnvironment();
         });
+    }
+
+    private static JSONObject mergeOverrides(JSONObject base, JSONObject top) {
+        JSONObject merged = base != null ? base : new JSONObject();
+        if (top != null) {
+            Iterator<String> keys = top.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                try {
+                    merged.put(key, top.opt(key));
+                }
+                catch (JSONException ignored) {}
+            }
+        }
+        return merged;
     }
 
     @Override
@@ -691,6 +799,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
                 if (!lcAll.isEmpty()) envVars.put("LC_ALL", lcAll);
                 String tz = launchArgs.getExtra("tz", "");
                 if (!tz.isEmpty()) envVars.put("TZ", tz);
+                if (launchArgs.getExtra("box64Dynacache", "0").equals("1")) {
+                    envVars.put("BOX64_DYNACACHE", "1");
+                }
             }
             if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1");
 
@@ -1257,7 +1368,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             Intent intent = getIntent();
             if (intent.hasExtra("exec_path")) {
                 String unixPath = intent.getStringExtra("exec_path");
-                execPath = WineUtils.unixToDOSPath(unixPath, container);
+                execPath = compatExecPath != null && !compatExecPath.isEmpty()
+                        ? compatExecPath : WineUtils.unixToDOSPath(unixPath, container);
 
                 if ((new File(unixPath)).isDirectory()) {
                     // 目录启动：wfm.exe 取首个参数作为起始目录（参数原样传递，仅处理结尾反斜杠）
@@ -1313,6 +1425,33 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
     public RootFS getRootFs() {
         return rootFS;
+    }
+
+    public LaunchArgs getLaunchArgs() {
+        return launchArgs;
+    }
+
+    public JSONObject getCompatEngineInfo() {
+        if (compatResult == null || compatResult.engine == null) return null;
+        JSONObject json = compatResult.engine.toJson();
+        try {
+            if (!compatResult.matches.isEmpty()) {
+                JSONArray array = new JSONArray();
+                for (CompatLibrary.Profile profile : compatResult.matches) array.put(profile.id);
+                json.put("compatProfiles", array);
+            }
+            if (compatProfileId != null && !compatProfileId.isEmpty()) json.put("compatProfile", compatProfileId);
+        }
+        catch (JSONException ignored) {}
+        return json;
+    }
+
+    public String getCompatProfileId() {
+        return compatProfileId;
+    }
+
+    public ArrayList<String> getGraphicsWarnings() {
+        return graphicsWarnings;
     }
 
     public EnvVars getOverrideEnvVars() {

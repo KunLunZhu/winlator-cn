@@ -46,6 +46,7 @@ import com.winlator.container.ContainerManager;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.contentdialog.GamepadPlayerConfigDialog;
 import com.winlator.contentdialog.SoundFontTestDialog;
+import com.winlator.compat.DgVoodooCompat;
 import com.winlator.core.AppUtils;
 import com.winlator.core.ArrayUtils;
 import com.winlator.core.Callback;
@@ -54,6 +55,7 @@ import com.winlator.core.LocaleHelper;
 import com.winlator.core.PreloaderDialog;
 import com.winlator.core.DefaultVersion;
 import com.winlator.core.GeneralComponents;
+import com.winlator.core.HttpUtils;
 import com.winlator.core.StringUtils;
 import com.winlator.core.WineInfo;
 import com.winlator.core.WineInstaller;
@@ -75,6 +77,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class SettingsFragment extends Fragment {
+    private static final int REQUEST_DGVOODOO = 5502;
     public static final String DEFAULT_WINE_DEBUG_CHANNELS = "warn,err,fixme";
     public static final byte APP_THEME_LIGHT = 0;
     public static final byte APP_THEME_DARK = 1;
@@ -129,6 +132,17 @@ public class SettingsFragment extends Fragment {
                 AppUtils.showToast(getContext(), R.string.unable_to_import_profile);
             }
             selectWineFileCallback = null;
+        }
+        else if (requestCode == REQUEST_DGVOODOO && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            final Uri uri = data.getData();
+            final Context context = getContext();
+            if (context == null) return;
+            Executors.newSingleThreadExecutor().execute(() -> {
+                final boolean success = DgVoodooCompat.importZip(context, uri);
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() ->
+                        AppUtils.showToast(context, success ? R.string.dgvoodoo_import_done : R.string.dgvoodoo_import_failed));
+            });
         }
     }
 
@@ -239,6 +253,9 @@ public class SettingsFragment extends Fragment {
         final CompoundButton cbEnableWineDebug = view.findViewById(R.id.CBEnableWineDebug);
         cbEnableWineDebug.setChecked(preferences.getBoolean("enable_wine_debug", false));
 
+        final CompoundButton cbThermalGuard = view.findViewById(R.id.CBThermalGuard);
+        cbThermalGuard.setChecked(preferences.getBoolean("thermal_guard", false));
+
         final ArrayList<String> wineDebugChannels = new ArrayList<>(Arrays.asList(preferences.getString("wine_debug_channels", DEFAULT_WINE_DEBUG_CHANNELS).split(",")));
         loadWineDebugChannels(view, wineDebugChannels);
 
@@ -285,12 +302,35 @@ public class SettingsFragment extends Fragment {
         view.findViewById(R.id.BTReinstallSystemFiles).setOnClickListener((v) -> {
             ContentDialog.confirm(context, R.string.do_you_want_to_reinstall_system_files, () -> RootFSInstaller.install((MainActivity)getActivity()));
         });
+        view.findViewById(R.id.BTClearCaches).setOnClickListener((v) -> {
+            ContentDialog.confirm(context, R.string.clear_caches_confirm, () -> {
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    File rootDir = RootFS.find(context).getRootDir();
+                    FileUtils.clear(new File(rootDir, RootFS.USER_CACHE_PATH));
+                    FileUtils.clear(new File(rootDir, "/tmp"));
+                    Activity activity = getActivity();
+                    if (activity != null) activity.runOnUiThread(() -> {
+                        if (isAdded()) AppUtils.showToast(context, R.string.caches_cleared);
+                    });
+                });
+            });
+        });
+        view.findViewById(R.id.BTImportDgVoodoo).setOnClickListener((v) -> {
+            ContentDialog dialog = new ContentDialog(context);
+            dialog.setTitle(R.string.dgvoodoo_import);
+            dialog.setMessage(R.string.dgvoodoo_import_hint);
+            dialog.setOnConfirmCallback(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                startActivityForResult(intent, REQUEST_DGVOODOO);
+            });
+            dialog.show();
+        });
 
         loadGamepadPlayerConfigs(view);
 
-        if (MainActivity.DEBUG_MODE) {
-            view.findViewById(R.id.LLWineInstallation).setVisibility(View.VISIBLE);
-        }
+        view.findViewById(R.id.LLWineInstallation).setVisibility(View.VISIBLE);
 
         view.findViewById(R.id.BTConfirm).setOnClickListener((v) -> {
             SharedPreferences.Editor editor = preferences.edit();
@@ -301,6 +341,7 @@ public class SettingsFragment extends Fragment {
             editor.putFloat("cursor_scale", sbCursorSize.getValue() / 100.0f);
             editor.putInt("cursor_color", cpvCursorColor.getColor());
             editor.putBoolean("enable_wine_debug", cbEnableWineDebug.isChecked());
+            editor.putBoolean("thermal_guard", cbThermalGuard.isChecked());
             editor.putInt("box64_logs", sBox64Logs.getSelectedItemPosition());
             editor.putBoolean("save_logs_to_file", cbSaveLogsToFile.isChecked());
             editor.putBoolean("save_logcat_to_file", cbLogcatToFile.isChecked());
@@ -453,6 +494,7 @@ public class SettingsFragment extends Fragment {
         sWineVersion.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, wineInfos));
 
         view.findViewById(R.id.BTInstallWine).setOnClickListener((v) -> selectWineFileForInstall());
+        view.findViewById(R.id.BTDownloadWine).setOnClickListener((v) -> downloadWineFromUrl());
         view.findViewById(R.id.BTRemoveWine).setOnClickListener((v) -> {
             WineInfo wineInfo = wineInfos.get(sWineVersion.getSelectedItemPosition());
             if (wineInfo != WineInfo.MAIN_WINE_INFO) {
@@ -490,6 +532,56 @@ public class SettingsFragment extends Fragment {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
         getActivity().startActivityFromFragment(this, intent, MainActivity.OPEN_FILE_REQUEST_CODE);
+    }
+
+    private void downloadWineFromUrl() {
+        final Context context = getContext();
+        final Activity activity = getActivity();
+        if (context == null || activity == null) return;
+        final ContentDialog dialog = new ContentDialog(context);
+        dialog.setTitle(R.string.download_wine);
+        final EditText editText = dialog.findViewById(R.id.EditText);
+        editText.setVisibility(View.VISIBLE);
+        editText.setHint(R.string.wine_url_hint);
+        ((android.widget.Button)dialog.findViewById(R.id.BTConfirm)).setText(R.string.download_wine_confirm);
+        dialog.setOnConfirmCallback(() -> {
+            final String url = editText.getText().toString().trim();
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                AppUtils.showToast(context, R.string.wine_download_failed);
+                return;
+            }
+            final File archive = new File(context.getCacheDir(), "wine-download.tar.xz");
+            HttpUtils.download(activity, url, archive, (success) -> {
+                if (!success || !archive.isFile()) {
+                    AppUtils.showToast(context, R.string.wine_download_failed);
+                    return;
+                }
+                installDownloadedWineArchive(archive);
+            });
+        });
+        dialog.show();
+    }
+
+    private void installDownloadedWineArchive(File archive) {
+        final Context context = getContext();
+        if (context == null) return;
+        preloaderDialog.show(R.string.preparing_installation);
+        WineInstaller.extractWineFileForInstallAsync(context, archive, (wineDir) -> {
+            if (wineDir == null) {
+                preloaderDialog.closeOnUiThread();
+                AppUtils.showToast(context, R.string.unable_to_install_wine);
+                return;
+            }
+            WineInstaller.findWineVersionAsync(context, wineDir, (wineInfo) -> {
+                preloaderDialog.closeOnUiThread();
+                if (wineInfo == null) {
+                    AppUtils.showToast(context, R.string.unable_to_install_wine);
+                    return;
+                }
+                Activity activity = getActivity();
+                if (activity != null) activity.runOnUiThread(() -> showWineInstallDialog(wineInfo));
+            });
+        });
     }
 
     private void installWine(final WineInfo wineInfo) {

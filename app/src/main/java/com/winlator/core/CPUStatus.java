@@ -73,4 +73,29 @@ public abstract class CPUStatus {
     public static String formatClockSpeed(int clockSpeed) {
         return clockSpeed >= 1000 ? String.format(Locale.ENGLISH, "%.2f", clockSpeed / 1000.0f)+" GHz" : clockSpeed+" MHz";
     }
+
+    /** Returns a comma separated list of the slower (efficiency) CPU cluster, or "" if unknown/uniform. */
+    public static String getLittleCPUList() {
+        int numProcessors = Runtime.getRuntime().availableProcessors();
+        int[] maxFreq = new int[numProcessors];
+        int min = Integer.MAX_VALUE;
+        int maxAll = 0;
+        for (int i = 0; i < numProcessors; i++) {
+            maxFreq[i] = FileUtils.readInt("/sys/devices/system/cpu/cpu"+i+"/cpufreq/cpuinfo_max_freq");
+            if (maxFreq[i] <= 0) return "";
+            min = Math.min(min, maxFreq[i]);
+            maxAll = Math.max(maxAll, maxFreq[i]);
+        }
+        if (min == maxAll) return "";
+        StringBuilder cpuList = new StringBuilder();
+        int count = 0;
+        for (int i = 0; i < numProcessors; i++) {
+            if (maxFreq[i] <= min * 3L / 2L) {
+                if (cpuList.length() > 0) cpuList.append(',');
+                cpuList.append(i);
+                count++;
+            }
+        }
+        return count == 0 || count == numProcessors ? "" : cpuList.toString();
+    }
 }

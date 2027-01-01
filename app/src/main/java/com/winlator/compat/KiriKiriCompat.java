@@ -39,22 +39,31 @@ public abstract class KiriKiriCompat {
      * path should be used.
      */
     public static String prepare(Context context, Container container, Shortcut shortcut, LaunchArgs launchArgs) {
-        if (context == null || container == null || shortcut == null || launchArgs == null) return null;
-        if (shortcut.path == null || shortcut.path.isEmpty()) return null;
+        if (shortcut == null || shortcut.path == null || shortcut.path.isEmpty()) return null;
         if (shortcut.isLinkPath()) return null;
+        return prepareForExecutable(context, container, shortcut.path, launchArgs);
+    }
+
+    /**
+     * Same as {@link #prepare(Context, Container, Shortcut, LaunchArgs)} but for
+     * an executable launched directly (file manager exec_path launches).
+     */
+    public static String prepareForExecutable(Context context, Container container, String originalPath, LaunchArgs launchArgs) {
+        if (context == null || container == null || originalPath == null || originalPath.isEmpty() || launchArgs == null) return null;
+        if (originalPath.endsWith(".lnk") || originalPath.contains("://")) return null;
 
         String mode = launchArgs.getExtra("kirikiri", "");
         if (mode.equals("0")) return null;
 
-        File exeFile = resolveExecutable(shortcut.path, container);
-        boolean detected = mode.equals("1") || (exeFile != null && isKiriKiri(exeFile, shortcut.path));
+        File exeFile = resolveExecutable(originalPath, container);
+        boolean detected = mode.equals("1") || (exeFile != null && detect(exeFile, originalPath));
         if (!detected) return null;
 
         String execArgs = launchArgs.getExtra("execArgs", "");
         if (!execArgs.contains("-dbstyle")) {
             execArgs = execArgs.isEmpty() ? "-dbstyle=gdi" : execArgs+" -dbstyle=gdi";
             launchArgs.putSessionOverride("execArgs", execArgs);
-            Log.i(TAG, "inject -dbstyle=gdi for "+(exeFile != null ? exeFile.getPath() : shortcut.path));
+            Log.i(TAG, "inject -dbstyle=gdi for "+(exeFile != null ? exeFile.getPath() : originalPath));
         }
 
         if (exeFile != null && !launchArgs.getExtra("seresCf", "1").equals("0")) {
@@ -62,24 +71,19 @@ public abstract class KiriKiriCompat {
         }
 
         if (exeFile == null || !exeFile.isFile()) return null;
-        String path = shortcut.path;
+        String path = originalPath;
         if (!containsNonAscii(path) && !containsNonAscii(exeFile.getPath())) return null;
 
         String mapped = createAsciiAlias(container, launchArgs, exeFile);
-        if (mapped != null) Log.i(TAG, "map "+shortcut.path+" -> "+mapped);
+        if (mapped != null) Log.i(TAG, "map "+originalPath+" -> "+mapped);
         return mapped;
     }
 
     private static File resolveExecutable(String path, Container container) {
-        if (path.startsWith("/")) return new File(path);
-        if (LaunchPathResolver.isDosPath(path)) {
-            String unix = WineUtils.dosToUnixPath(path, container);
-            if (!unix.isEmpty()) return new File(unix);
-        }
-        return null;
+        return EngineDetector.resolveExecutable(path, container);
     }
 
-    private static boolean isKiriKiri(File exeFile, String originalPath) {
+    public static boolean detect(File exeFile, String originalPath) {
         String lowerPath = originalPath.toLowerCase(Locale.ROOT);
         String lowerName = exeFile.getName().toLowerCase(Locale.ROOT);
         if (lowerName.contains("kirikiri") || lowerName.contains("krkr") ||
@@ -131,7 +135,7 @@ public abstract class KiriKiriCompat {
         return -1;
     }
 
-    private static String createAsciiAlias(Container container, LaunchArgs launchArgs, File exeFile) {
+    public static String createAsciiAlias(Container container, LaunchArgs launchArgs, File exeFile) {
         File gameDir = exeFile.getParentFile();
         if (gameDir == null) return null;
 

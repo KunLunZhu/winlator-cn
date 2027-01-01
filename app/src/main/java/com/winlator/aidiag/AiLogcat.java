@@ -26,7 +26,8 @@ public abstract class AiLogcat {
             "wine", "box64", "winlator", "dxvk", "vkd3d", "turnip", "vulkan", "mesa", "adreno",
             "zink", "system.out", "winhandler", "crashhandler", "hook_impl", "qtimapper",
             "linkernsbypass", "fatal signal", "androidruntime", "libc", "d3d", "dxgi", "xaudio",
-            "dsound", "alsa", "pulseaudio", "err:", "fixme:", "warn:", "exception"
+            "dsound", "alsa", "pulseaudio", "err:", "fixme:", "warn:", "exception",
+            "winlatorguest", "egl", "wgl", "vkd3d", "box64_log", "thermalguard", "graphicscheck", "compat"
     };
 
     public static Result collect(Context context) {

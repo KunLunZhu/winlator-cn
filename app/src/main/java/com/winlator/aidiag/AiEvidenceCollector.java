@@ -88,6 +88,13 @@ public abstract class AiEvidenceCollector {
                 String allLogs = logs.logcat+"\n"+logs.crashes;
                 evidence.localRules = AiLocalRules.analyze(activity, windows, allLogs);
                 evidence.missingDlls = AiLocalRules.findMissingDlls(allLogs);
+                evidence.missingDllDetails = AiLocalRules.findMissingDllDetails(allLogs);
+                evidence.device = DeviceInfo.collect(activity);
+                evidence.engine = activity.getCompatEngineInfo();
+                evidence.lastLoadedModule = lastLoadedModule(allLogs);
+                if (activity.getGraphicsWarnings() != null) {
+                    for (String warning : activity.getGraphicsWarnings()) evidence.localRules.put(warning);
+                }
 
                 if (screen != null) {
                     evidence.screenshot = screen;
@@ -245,12 +252,31 @@ public abstract class AiEvidenceCollector {
         json.put("dxwrapper", container.getDXWrapper());
         json.put("box64Preset", container.getBox64Preset());
         json.put("box64Version", container.getBox64Version());
+        json.put("wineVersion", container.getWineVersion());
+        json.put("audioDriver", container.getAudioDriver());
+        json.put("wincomponents", container.getWinComponents());
         json.put("screenSize", container.getScreenSize());
         json.put("screenOrientation", container.getScreenOrientation());
         json.put("swapResolution", container.isSwapResolution());
         json.put("envVars", container.getEnvVars());
-        json.put("wincomponents", container.getWinComponents());
         return json;
+    }
+
+    private static String lastLoadedModule(String logs) {
+        if (logs == null || logs.isEmpty()) return "";
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
+                "(?i)(?:load|loaded|loading|import_dll|加载)[^\\n]{0,120}?([A-Za-z0-9_.+\\-]+\\.(?:dll|exe))");
+        java.util.regex.Matcher matcher = pattern.matcher(logs);
+        String last = "";
+        int count = 0;
+        while (matcher.find() && count++ < 200) last = matcher.group(1);
+        if (!last.isEmpty()) return last;
+        java.util.regex.Pattern fallback = java.util.regex.Pattern.compile(
+                "(?i)([A-Za-z0-9_.+\\-]+\\.(?:dll|exe))");
+        matcher = fallback.matcher(logs);
+        count = 0;
+        while (matcher.find() && count++ < 500) last = matcher.group(1);
+        return last;
     }
 
     private static String appVersion(Context context) {

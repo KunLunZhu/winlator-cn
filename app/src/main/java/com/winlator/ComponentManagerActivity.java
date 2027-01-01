@@ -2,18 +2,24 @@ package com.winlator;
 
 import android.content.Context;
 import android.content.Intent;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.OpenableColumns;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,9 +35,13 @@ import com.winlator.compat.WinComponents;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerManager;
+import com.winlator.container.DXWrappers;
+import com.winlator.container.GraphicsDrivers;
 import com.winlator.container.Shortcut;
 import com.winlator.core.AppUtils;
+import com.winlator.core.DefaultVersion;
 import com.winlator.core.FileUtils;
+import com.winlator.core.GeneralComponents;
 import com.winlator.core.KeyValueSet;
 import com.winlator.core.LocaleHelper;
 import com.winlator.core.TarCompressorUtils;
@@ -40,8 +50,12 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** UI for enabling component packages per game/container and installing verified offline packages. */
 public class ComponentManagerActivity extends AppCompatActivity {
@@ -49,6 +63,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
     public static final String EXTRA_SHORTCUT_PATH = "shortcut_path";
     public static final String EXTRA_MISSING_DLLS = "missing_dlls";
     private static final int REQUEST_PACKAGE = 4201;
+    private static final int REQUEST_RUNTIME = 4202;
     private static final String TAG = "ComponentManager";
 
     private Container container;
@@ -58,6 +73,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
     private LinearLayout llComponents;
     private TextView tvMissing;
     private final HashSet<String> recommended = new HashSet<>();
+    private GeneralComponents.Type pendingRuntimeType;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -158,6 +174,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
             }
             llComponents.addView(buildRow(item));
         }
+        addRuntimeComponents();
     }
 
     private View buildRow(ComponentCatalog.Item item) {
@@ -220,6 +237,198 @@ public class ComponentManagerActivity extends AppCompatActivity {
         return row;
     }
 
+    private void addRuntimeComponents() {
+        TextView header = new TextView(this);
+        header.setText(R.string.component_runtime_title);
+        header.setTextColor(themeColor(R.attr.colorSecondaryText));
+        header.setTextSize(15);
+        header.setTypeface(ResourcesCompat.getFont(this, R.font.noto_sans_sc_semibold));
+        header.setPadding(0, dp(18), 0, dp(8));
+        llComponents.addView(header);
+
+        GeneralComponents.Type[] types = {
+                GeneralComponents.Type.BOX64,
+                GeneralComponents.Type.TURNIP,
+                GeneralComponents.Type.DXVK,
+                GeneralComponents.Type.WINED3D,
+                GeneralComponents.Type.VKD3D
+        };
+        for (GeneralComponents.Type type : types) llComponents.addView(buildRuntimeRow(type));
+
+        TextView hint = new TextView(this);
+        hint.setText(R.string.component_runtime_import_hint);
+        hint.setTextColor(themeColor(R.attr.colorSecondaryText));
+        hint.setTextSize(13);
+        hint.setLineSpacing(0, 1.06f);
+        hint.setPadding(0, dp(2), 0, dp(12));
+        llComponents.addView(hint);
+    }
+
+    private View buildRuntimeRow(final GeneralComponents.Type type) {
+        View row = LayoutInflater.from(this).inflate(R.layout.component_manager_runtime_item, llComponents, false);
+        TextView title = row.findViewById(R.id.TVRuntimeTitle);
+        TextView desc = row.findViewById(R.id.TVRuntimeDesc);
+        final TextView currentView = row.findViewById(R.id.TVRuntimeCurrent);
+        final Spinner spinner = row.findViewById(R.id.SRuntimeVersion);
+        Button install = row.findViewById(R.id.BTRuntimeInstall);
+
+        title.setText(runtimeTitle(type));
+        desc.setText(runtimeDesc(type));
+
+        String graphicsDriver = shortcut != null ? shortcut.getExtra("graphicsDriver", container.getGraphicsDriver()) : container.getGraphicsDriver();
+        String graphicsConfig = shortcut != null ? shortcut.getExtra("graphicsDriverConfig", container.getGraphicsDriverConfig()) : container.getGraphicsDriverConfig();
+        String dxwrapper = DXWrappers.parseIdentifier(shortcut != null ? shortcut.getExtra("dxwrapper", container.getDXWrapper()) : container.getDXWrapper());
+        String dxConfig = shortcut != null ? shortcut.getExtra("dxwrapperConfig", container.getDXWrapperConfig()) : container.getDXWrapperConfig();
+        String graphicsCompat = shortcut != null ? shortcut.getExtra("graphicsCompat", "") : "";
+        String[] drivers = GraphicsDrivers.parseIdentifiers(graphicsDriver);
+
+        final String current;
+        final boolean active;
+        final String configKey;
+        final int configIndex;
+        switch (type) {
+            case BOX64:
+                current = shortcut != null ? shortcut.getExtra("box64Version", container.getBox64Version()) : container.getBox64Version();
+                active = true; configKey = null; configIndex = -1;
+                break;
+            case TURNIP:
+                active = GraphicsDrivers.TURNIP.equals(drivers[0]);
+                current = active ? getConfigValue(graphicsConfig, 0, "version", DefaultVersion.TURNIP) : "";
+                configKey = "graphicsDriverConfig"; configIndex = 0;
+                break;
+            case DXVK:
+                active = DXWrappers.DXVK.equals(dxwrapper);
+                current = active ? getConfigValue(dxConfig, 0, "version", DefaultVersion.DXVK(drivers[0])) : "";
+                configKey = "dxwrapperConfig"; configIndex = 0;
+                break;
+            case WINED3D:
+                active = DXWrappers.WINED3D.equals(dxwrapper) || "gdi".equals(graphicsCompat);
+                current = active ? getConfigValue(dxConfig, 0, "version", DefaultVersion.WINED3D) : "";
+                configKey = "dxwrapperConfig"; configIndex = 0;
+                break;
+            case VKD3D:
+                active = true;
+                current = getConfigValue(dxConfig, 1, "version", DefaultVersion.VKD3D);
+                configKey = "dxwrapperConfig"; configIndex = 1;
+                break;
+            default:
+                return row;
+        }
+        currentView.setText(active ? getString(R.string.component_runtime_current, current)
+                : getString(R.string.component_runtime_not_active));
+
+        ArrayList<String> items = GeneralComponents.getBuiltinComponentNames(type);
+        for (String installed : GeneralComponents.getInstalledComponentNames(type, this)) {
+            if (!items.contains(installed)) items.add(installed);
+        }
+        if (!current.isEmpty() && !items.contains(current)) items.add(current);
+        spinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, items));
+        if (!current.isEmpty()) AppUtils.setSpinnerSelectionFromValue(spinner, current);
+        spinner.setEnabled(active);
+
+        final String[] lastValue = {current};
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (!active) return;
+                String selected = String.valueOf(parent.getItemAtPosition(position));
+                if (selected.equals(lastValue[0])) return;
+                lastValue[0] = selected;
+                applyRuntimeVersion(type, selected, configKey, configIndex);
+                currentView.setText(getString(R.string.component_runtime_current, selected));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        install.setOnClickListener(v -> {
+            pendingRuntimeType = type;
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            startActivityForResult(intent, REQUEST_RUNTIME);
+        });
+        return row;
+    }
+
+    private String runtimeTitle(GeneralComponents.Type type) {
+        switch (type) {
+            case BOX64: return "Box64";
+            case TURNIP: return "Turnip";
+            case DXVK: return "DXVK";
+            case WINED3D: return "WineD3D";
+            case VKD3D: return "VKD3D";
+            default: return type.name();
+        }
+    }
+
+    private int runtimeDesc(GeneralComponents.Type type) {
+        switch (type) {
+            case BOX64: return R.string.component_runtime_desc_box64;
+            case TURNIP: return R.string.component_runtime_desc_turnip;
+            case DXVK: return R.string.component_runtime_desc_dxvk;
+            case WINED3D: return R.string.component_runtime_desc_wined3d;
+            case VKD3D: return R.string.component_runtime_desc_vkd3d;
+            default: return R.string.component_runtime_title;
+        }
+    }
+
+    private void applyRuntimeVersion(GeneralComponents.Type type, String version, String configKey, int configIndex) {
+        if (type == GeneralComponents.Type.BOX64) {
+            if (shortcut != null) {
+                shortcut.putExtra("box64Version", version);
+                shortcut.saveData();
+            }
+            else {
+                container.setBox64Version(version);
+                container.saveData();
+            }
+            return;
+        }
+        if ("graphicsDriverConfig".equals(configKey)) {
+            String oldConfig = shortcut != null ? shortcut.getExtra("graphicsDriverConfig", container.getGraphicsDriverConfig())
+                    : container.getGraphicsDriverConfig();
+            String newConfig = setConfigValue(oldConfig, configIndex, "version", version);
+            if (shortcut != null) {
+                shortcut.putExtra("graphicsDriverConfig", newConfig);
+                shortcut.saveData();
+            }
+            else {
+                container.setGraphicsDriverConfig(newConfig);
+                container.saveData();
+            }
+        }
+        else if ("dxwrapperConfig".equals(configKey)) {
+            String oldConfig = shortcut != null ? shortcut.getExtra("dxwrapperConfig", container.getDXWrapperConfig())
+                    : container.getDXWrapperConfig();
+            String newConfig = setConfigValue(oldConfig, configIndex, "version", version);
+            if (shortcut != null) {
+                shortcut.putExtra("dxwrapperConfig", newConfig);
+                shortcut.saveData();
+            }
+            else {
+                container.setDXWrapperConfig(newConfig);
+                container.saveData();
+            }
+        }
+    }
+
+    private static String getConfigValue(String config, int index, String key, String fallback) {
+        String[] parts = (config == null ? "" : config).split("\\|", -1);
+        String part = parts.length > index ? parts[index] : "";
+        return new KeyValueSet(part).get(key, fallback);
+    }
+
+    private static String setConfigValue(String config, int index, String key, String value) {
+        String[] parts = (config == null ? "" : config).split("\\|", -1);
+        String first = parts.length > 0 ? parts[0] : "";
+        String second = parts.length > 1 ? parts[1] : "";
+        KeyValueSet set = new KeyValueSet(index == 0 ? first : second);
+        set.put(key, value);
+        return (index == 0 ? set.toString() : first)+"|"+(index == 0 ? second : set.toString());
+    }
+
     private int themeColor(int attr) {
         TypedValue value = new TypedValue();
         if (getTheme().resolveAttribute(attr, value, true)) {
@@ -253,15 +462,89 @@ public class ComponentManagerActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_PACKAGE || resultCode != RESULT_OK || data == null) return;
+        if (resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null) return;
+        if (requestCode == REQUEST_RUNTIME && pendingRuntimeType != null) {
+            installRuntimeFile(uri, pendingRuntimeType);
+            return;
+        }
+        if (requestCode != REQUEST_PACKAGE) return;
         final File temp = FileUtils.copyUriToTempFile(this, uri, "component");
         if (temp == null) {
             AppUtils.showToast(this, R.string.component_install_extract_failed);
             return;
         }
         installPackageAsync(temp);
+    }
+
+    private String queryDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) return cursor.getString(0);
+        }
+        catch (Exception ignored) {}
+        String path = uri.getPath();
+        return path != null ? new File(path).getName() : null;
+    }
+
+    private static boolean isZstdFile(File file) {
+        try (FileInputStream input = new FileInputStream(file)) {
+            int b0 = input.read(), b1 = input.read(), b2 = input.read(), b3 = input.read();
+            return b0 == 0x28 && b1 == 0xB5 && b2 == 0x2F && b3 == 0xFD;
+        }
+        catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void installRuntimeFile(final Uri uri, final GeneralComponents.Type type) {
+        final String displayName = queryDisplayName(uri);
+        new Thread(() -> {
+            String error = null;
+            String installedName = null;
+            try {
+                String expected = type.name().toLowerCase(Locale.ROOT);
+                String name = displayName == null ? "" : displayName.toLowerCase(Locale.ROOT);
+                Matcher matcher = Pattern.compile("^(box64|turnip|dxvk|vkd3d|wined3d)-([A-Za-z0-9._+\\-]+)\\.tzst$").matcher(name);
+                if (!matcher.matches() || !matcher.group(1).equals(expected)) {
+                    error = getString(R.string.component_runtime_bad_file);
+                }
+                else {
+                    String version = matcher.group(2);
+                    File temp = FileUtils.copyUriToTempFile(this, uri, "runtime");
+                    if (temp == null) error = getString(R.string.component_install_extract_failed);
+                    else {
+                        if (!isZstdFile(temp)) {
+                            error = getString(R.string.component_install_extract_failed);
+                            temp.delete();
+                        }
+                        else {
+                            File dir = GeneralComponents.getComponentDir(type, this);
+                            File dest = new File(dir, expected+"-"+version+".tzst");
+                            if (dest.isFile()) dest.delete();
+                            if (!FileUtils.copy(temp, dest)) error = getString(R.string.component_install_extract_failed);
+                            else installedName = expected+"-"+version+".tzst";
+                            temp.delete();
+                        }
+                    }
+                }
+            }
+            catch (Exception e) {
+                error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            }
+            final String finalError = error;
+            final String finalInstalled = installedName;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (isFinishing()) return;
+                if (finalError != null) {
+                    AppUtils.showToast(this, getString(R.string.component_runtime_install_failed, finalError));
+                }
+                else {
+                    AppUtils.showToast(this, getString(R.string.component_runtime_install_ok, finalInstalled));
+                    rebuild();
+                }
+            });
+        }, "runtime-install").start();
     }
 
     private void installPackageAsync(final File packageFile) {

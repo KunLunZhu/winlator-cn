@@ -7,22 +7,34 @@ import com.winlator.core.WineUtils;
 import com.winlator.winhandler.GamepadHandler;
 
 /**
- * Per-game compatibility profile stored in the shortcut's [Extra Data] block.
- * The existing {@link Shortcut} format already supports most launch overrides; this
- * helper locks the effective configuration on the first successful launch and
- * writes successful automatic fallbacks back to the same profile.
+ * Per-game compatibility profile stored in the shortcut's [Extra Data] block
+ * (or in a direct-launch profile). The existing format supports most launch
+ * overrides; this helper locks the effective configuration on the first
+ * successful launch and writes successful automatic fallbacks back.
  */
 public abstract class GameProfile {
     public static boolean isAutoFallbackEnabled(Shortcut shortcut) {
-        return shortcut != null && !shortcut.getExtra("autoFallback", "1").equals("0");
+        return isAutoFallbackEnabled(ProfileTarget.forShortcut(shortcut));
+    }
+
+    public static boolean isAutoFallbackEnabled(ProfileTarget target) {
+        return target != null && !target.getExtra("autoFallback", "1").equals("0");
     }
 
     public static boolean isAutoCaptureEnabled(Shortcut shortcut) {
-        return shortcut != null && !shortcut.getExtra("autoCapture", "1").equals("0");
+        return isAutoCaptureEnabled(ProfileTarget.forShortcut(shortcut));
+    }
+
+    public static boolean isAutoCaptureEnabled(ProfileTarget target) {
+        return target != null && !target.getExtra("autoCapture", "1").equals("0");
     }
 
     public static boolean isCaptured(Shortcut shortcut) {
-        return shortcut != null && shortcut.getExtra("profileCaptured", "0").equals("1");
+        return isCaptured(ProfileTarget.forShortcut(shortcut));
+    }
+
+    public static boolean isCaptured(ProfileTarget target) {
+        return target != null && target.getExtra("profileCaptured", "0").equals("1");
     }
 
     /**
@@ -30,37 +42,46 @@ public abstract class GameProfile {
      * that were actually used for the successful launch (including any fallbacks).
      */
     public static boolean captureEffective(Shortcut shortcut, Container container, LaunchArgs launchArgs) {
-        if (shortcut == null || container == null || launchArgs == null) return false;
+        return captureEffective(ProfileTarget.forShortcut(shortcut), container, launchArgs);
+    }
 
-        shortcut.putExtra("screenSize", launchArgs.getExtra("screenSize", container.getScreenSize()));
-        shortcut.putExtra("screenOrientation", launchArgs.getExtra("screenOrientation", container.getScreenOrientation()));
-        shortcut.putExtra("swapResolution", launchArgs.getExtra("swapResolution", String.valueOf(container.isSwapResolution())));
-        shortcut.putExtra("graphicsDriver", launchArgs.getExtra("graphicsDriver", container.getGraphicsDriver()));
-        shortcut.putExtra("graphicsDriverConfig", nonEmpty(launchArgs.getExtra("graphicsDriverConfig", container.getGraphicsDriverConfig())));
-        shortcut.putExtra("dxwrapper", launchArgs.getExtra("dxwrapper", container.getDXWrapper()));
-        shortcut.putExtra("dxwrapperConfig", nonEmpty(launchArgs.getExtra("dxwrapperConfig", container.getDXWrapperConfig())));
-        shortcut.putExtra("audioDriver", launchArgs.getExtra("audioDriver", container.getAudioDriver()));
-        shortcut.putExtra("audioDriverConfig", nonEmpty(launchArgs.getExtra("audioDriverConfig", container.getAudioDriverConfig())));
-        shortcut.putExtra("wincomponents", launchArgs.getExtra("wincomponents", container.getWinComponents()));
-        shortcut.putExtra("envVars", nonEmpty(launchArgs.getExtra("envVars", container.getEnvVars())));
-        shortcut.putExtra("box64Version", launchArgs.getExtra("box64Version", container.getBox64Version()));
-        shortcut.putExtra("box64Preset", launchArgs.getExtra("box64Preset", container.getBox64Preset()));
-        shortcut.putExtra("controlsProfile", launchArgs.getExtra("controlsProfile", container.getExtra("controlsProfile", "0")));
-        shortcut.putExtra("dinputMapperType", launchArgs.getExtra("dinputMapperType",
+    public static boolean captureEffective(ProfileTarget target, Container container, LaunchArgs launchArgs) {
+        if (target == null || container == null || launchArgs == null) return false;
+
+        target.putExtra("screenSize", launchArgs.getExtra("screenSize", container.getScreenSize()));
+        target.putExtra("screenOrientation", launchArgs.getExtra("screenOrientation", container.getScreenOrientation()));
+        target.putExtra("swapResolution", launchArgs.getExtra("swapResolution", String.valueOf(container.isSwapResolution())));
+        target.putExtra("graphicsDriver", launchArgs.getExtra("graphicsDriver", container.getGraphicsDriver()));
+        target.putExtra("graphicsDriverConfig", nonEmpty(launchArgs.getExtra("graphicsDriverConfig", container.getGraphicsDriverConfig())));
+        target.putExtra("dxwrapper", launchArgs.getExtra("dxwrapper", container.getDXWrapper()));
+        target.putExtra("dxwrapperConfig", nonEmpty(launchArgs.getExtra("dxwrapperConfig", container.getDXWrapperConfig())));
+        target.putExtra("audioDriver", launchArgs.getExtra("audioDriver", container.getAudioDriver()));
+        target.putExtra("audioDriverConfig", nonEmpty(launchArgs.getExtra("audioDriverConfig", container.getAudioDriverConfig())));
+        target.putExtra("wincomponents", launchArgs.getExtra("wincomponents", container.getWinComponents()));
+        target.putExtra("envVars", nonEmpty(launchArgs.getExtra("envVars", container.getEnvVars())));
+        target.putExtra("box64Version", launchArgs.getExtra("box64Version", container.getBox64Version()));
+        target.putExtra("box64Preset", launchArgs.getExtra("box64Preset", container.getBox64Preset()));
+        target.putExtra("controlsProfile", launchArgs.getExtra("controlsProfile", container.getExtra("controlsProfile", "0")));
+        target.putExtra("dinputMapperType", launchArgs.getExtra("dinputMapperType",
                 container.getExtra("dinputMapperType", String.valueOf(GamepadHandler.DINPUT_MAPPER_TYPE_STANDARD))));
-        shortcut.putExtra("forceFullscreen", launchArgs.getExtra("forceFullscreen", "0"));
-        shortcut.putExtra("toggleFullscreen", launchArgs.getExtra("toggleFullscreen", "0"));
-        shortcut.putExtra("execArgs", nonEmpty(launchArgs.getExtra("execArgs", "")));
-        shortcut.putExtra("winVersion", nonEmpty(launchArgs.getExtra("winVersion", WineUtils.getWinVersionId(container))));
-        shortcut.putExtra("wineVersion", nonEmpty(launchArgs.getExtra("wineVersion", container.getWineVersion())));
-        shortcut.putExtra("workDir", nonEmpty(launchArgs.getExtra("workDir", "")));
-        shortcut.putExtra("lcAll", nonEmpty(launchArgs.getExtra("lcAll", "")));
-        shortcut.putExtra("tz", nonEmpty(launchArgs.getExtra("tz", "")));
-        shortcut.putExtra("drives", nonEmpty(launchArgs.getExtra("drives", container.getDrives())));
-        shortcut.putExtra("kirikiri", nonEmpty(launchArgs.getExtra("kirikiri", "")));
-        shortcut.putExtra("seresCf", nonEmpty(launchArgs.getExtra("seresCf", "")));
-        shortcut.putExtra("profileCaptured", "1");
-        shortcut.saveData();
+        target.putExtra("forceFullscreen", launchArgs.getExtra("forceFullscreen", "0"));
+        target.putExtra("toggleFullscreen", launchArgs.getExtra("toggleFullscreen", "0"));
+        target.putExtra("execArgs", nonEmpty(launchArgs.getExtra("execArgs", "")));
+        target.putExtra("winVersion", nonEmpty(launchArgs.getExtra("winVersion", WineUtils.getWinVersionId(container))));
+        target.putExtra("wineVersion", nonEmpty(launchArgs.getExtra("wineVersion", container.getWineVersion())));
+        target.putExtra("workDir", nonEmpty(launchArgs.getExtra("workDir", "")));
+        target.putExtra("lcAll", nonEmpty(launchArgs.getExtra("lcAll", "")));
+        target.putExtra("tz", nonEmpty(launchArgs.getExtra("tz", "")));
+        target.putExtra("drives", nonEmpty(launchArgs.getExtra("drives", container.getDrives())));
+        target.putExtra("kirikiri", nonEmpty(launchArgs.getExtra("kirikiri", "")));
+        target.putExtra("seresCf", nonEmpty(launchArgs.getExtra("seresCf", "")));
+        target.putExtra("graphicsCompat", nonEmpty(launchArgs.getExtra("graphicsCompat", "")));
+        target.putExtra("box64Dynacache", nonEmpty(launchArgs.getExtra("box64Dynacache", "")));
+        target.putExtra("cpuList", launchArgs.getExtra("cpuList", container.getCPUList()));
+        target.putExtra("cpuListWoW64", launchArgs.getExtra("cpuListWoW64", container.getCPUListWoW64()));
+        target.putExtra("pathCompat", nonEmpty(launchArgs.getExtra("pathCompat", "")));
+        target.putExtra("profileCaptured", "1");
+        target.save();
         return true;
     }
 
@@ -69,7 +90,11 @@ public abstract class GameProfile {
      * used when the profile had already been captured before this launch.
      */
     public static boolean saveFallback(Shortcut shortcut, Container container, LaunchArgs baseArgs, LaunchArgs effectiveArgs) {
-        if (shortcut == null || container == null || baseArgs == null || effectiveArgs == null) return false;
+        return saveFallback(ProfileTarget.forShortcut(shortcut), container, baseArgs, effectiveArgs);
+    }
+
+    public static boolean saveFallback(ProfileTarget target, Container container, LaunchArgs baseArgs, LaunchArgs effectiveArgs) {
+        if (target == null || container == null || baseArgs == null || effectiveArgs == null) return false;
         boolean changed = false;
 
         String[][] fallbacks = {
@@ -78,6 +103,7 @@ public abstract class GameProfile {
                 {"graphicsDriver", container.getGraphicsDriver()},
                 {"winVersion", WineUtils.getWinVersionId(container)},
                 {"wineVersion", container.getWineVersion()},
+                {"envVars", container.getEnvVars()},
                 {"workDir", ""},
                 {"lcAll", ""},
                 {"tz", ""},
@@ -90,12 +116,12 @@ public abstract class GameProfile {
             String baseValue = baseArgs.getExtra(key, fallback);
             String effectiveValue = effectiveArgs.getExtra(key, fallback);
             if (!baseValue.equals(effectiveValue)) {
-                shortcut.putExtra(key, nonEmpty(effectiveValue));
+                target.putExtra(key, nonEmpty(effectiveValue));
                 changed = true;
             }
         }
 
-        if (changed) shortcut.saveData();
+        if (changed) target.save();
         return changed;
     }
 

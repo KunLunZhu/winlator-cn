@@ -90,6 +90,18 @@ public abstract class WineInstaller {
         });
     }
 
+    public static void extractWineFileForInstallAsync(Context context, File archive, Callback<File> callback) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            File destination = new File(RootFS.find(context).getInstalledWineDir(), "/preinstall/wine");
+            FileUtils.delete(destination);
+            destination.mkdirs();
+            boolean success = archive != null && archive.isFile() &&
+                    TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, archive, destination);
+            if (!success) FileUtils.delete(destination);
+            if (callback != null) callback.call(success ? destination : null);
+        });
+    }
+
     public static void findWineVersionAsync(Context context, File wineDir, Callback<WineInfo> callback) {
         if (wineDir == null || !wineDir.isDirectory()) {
             callback.call(null);
@@ -147,6 +159,7 @@ public abstract class WineInstaller {
         final String winePath = wineDir.getPath();
 
         final AtomicReference<WineInfo> wineInfoRef = new AtomicReference<>();
+        final String detectedArch = detectWineArch(wineDir);
         Callback<String> debugCallback = (line) -> {
             Pattern pattern = Pattern.compile("^(wine|proton)\\-([0-9\\.]+)\\-?([0-9\\.]+)?", Pattern.CASE_INSENSITIVE);
             Matcher matcher = pattern.matcher(line);
@@ -154,7 +167,7 @@ public abstract class WineInstaller {
                 String prefix = matcher.group(1);
                 String version = matcher.group(2);
                 String subversion = matcher.groupCount() >= 3 ? matcher.group(3) : null;
-                wineInfoRef.set(new WineInfo(prefix, version, subversion, winePath, null));
+                wineInfoRef.set(new WineInfo(prefix, version, subversion, winePath, detectedArch));
             }
         };
 
@@ -173,6 +186,29 @@ public abstract class WineInstaller {
         });
         environment.addComponent(guestProgramLauncherComponent);
         environment.startEnvironmentComponents();
+    }
+
+    /**
+     * WoW64/FEX Wine builds are usually named with an arm64ec marker. Keeping
+     * the marker in the identifier lets the launcher pick the FEX path
+     * (HODLL/registry keys) and allows per-game Wine selection and fallback.
+     */
+    private static String detectWineArch(File wineDir) {
+        if (wineDir == null) return null;
+        String lower = wineDir.getAbsolutePath().toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("arm64ec")) return "arm64ec";
+        File[] files = wineDir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.getName().toLowerCase(java.util.Locale.ROOT).contains("arm64ec")) return "arm64ec";
+            }
+        }
+        if (new File(wineDir, "lib/wow64").isDirectory() ||
+                new File(wineDir, "lib/wine/aarch64-windows").isDirectory() ||
+                new File(wineDir, "lib/aarch64-windows").isDirectory()) {
+            return "arm64ec";
+        }
+        return null;
     }
 
     public static ArrayList<WineInfo> getInstalledWineInfos(Context context) {

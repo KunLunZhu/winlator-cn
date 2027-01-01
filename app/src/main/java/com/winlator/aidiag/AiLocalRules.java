@@ -101,6 +101,32 @@ public abstract class AiLocalRules {
                 rules.add(zh ? "日志出现图形设备创建失败，可检查图形驱动和 DX Wrapper"
                         : "Logs show a graphics device creation failure; check the graphics driver and DX wrapper");
             }
+            boolean eglError = lowerLogs.contains("eglinitialize failed") ||
+                    lowerLogs.contains("eglinitialize() failed") ||
+                    lowerLogs.contains("eglcreatecontext failed") ||
+                    lowerLogs.contains("eglchooseconfig failed") ||
+                    lowerLogs.contains("egl error") ||
+                    lowerLogs.contains("could not create gl context") ||
+                    lowerLogs.contains("failed to create an egl") ||
+                    (lowerLogs.contains("wglcreatecontext") && lowerLogs.contains("fail")) ||
+                    (lowerLogs.contains("wglmakecurrent") && lowerLogs.contains("fail")) ||
+                    lowerLogs.contains("libegl.so: cannot open") ||
+                    lowerLogs.contains("libglesv2.so: cannot open") ||
+                    lowerLogs.contains("libgl error");
+            if (eglError) {
+                rules.add(zh ? "日志出现 EGL/GLES/WGL 创建失败，可检查图形驱动、Zink/VirGL 与 Box64 预设"
+                        : "Logs show an EGL/GLES/WGL creation failure; check the graphics driver, Zink/VirGL and Box64 preset");
+            }
+            if (lowerLogs.contains("box64") && (lowerLogs.contains("sigsegv") || lowerLogs.contains("segfault") ||
+                    lowerLogs.contains("signal 11") || lowerLogs.contains("sigabrt"))) {
+                rules.add(zh ? "Box64 报告段错误/崩溃，可尝试 Box64 稳定预设或关闭动态重编译"
+                        : "Box64 reported a segfault/crash; try the Box64 stability preset or disabling dynarec");
+            }
+            if (lowerLogs.contains("d3d12") && (lowerLogs.contains("fail") || lowerLogs.contains("error")) ||
+                    lowerLogs.contains("vkd3d") && (lowerLogs.contains("err:") || lowerLogs.contains("failed"))) {
+                rules.add(zh ? "Direct3D 12 / VKD3D 出现错误，可检查 VKD3D 版本与图形驱动"
+                        : "Direct3D 12 / VKD3D reported errors; check the VKD3D version and graphics driver");
+            }
         }
 
         if (titles.isEmpty()) {
@@ -124,6 +150,38 @@ public abstract class AiLocalRules {
         for (String dll : findMissingDllList(logs)) {
             if (count++ >= 16) break;
             array.put(dll);
+        }
+        return array;
+    }
+
+    /** Same detections as {@link #findMissingDlls(String)} but with the context line. */
+    public static JSONArray findMissingDllDetails(String logs) {
+        JSONArray array = new JSONArray();
+        if (logs == null || logs.isEmpty()) return array;
+        LinkedHashSet<String> seen = new LinkedHashSet<>();
+        int count = 0;
+        for (String line : logs.split("\n")) {
+            String lower = line.toLowerCase(Locale.ROOT);
+            if (!lower.contains("dll") && !lower.contains("library")) continue;
+            if (!(lower.contains("not found") || lower.contains("missing") || lower.contains("failed") ||
+                    lower.contains("could not") || lower.contains("unable") || lower.contains("无法"))) continue;
+            LinkedHashSet<String> found = new LinkedHashSet<>();
+            Matcher matcher = DLL_AFTER_WORDS.matcher(line);
+            while (matcher.find()) found.add(matcher.group(1));
+            matcher = DLL_BEFORE_WORDS.matcher(line);
+            while (matcher.find()) found.add(matcher.group(1));
+            for (String dll : found) {
+                if (!seen.add(dll)) continue;
+                try {
+                    JSONObject item = new JSONObject();
+                    item.put("dll", dll);
+                    String clipped = line.replace('\r', ' ').trim();
+                    item.put("line", clipped.length() > 180 ? clipped.substring(0, 180)+"…" : clipped);
+                    array.put(item);
+                    if (count++ >= 16) return array;
+                }
+                catch (Exception ignored) {}
+            }
         }
         return array;
     }

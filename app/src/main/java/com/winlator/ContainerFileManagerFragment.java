@@ -24,8 +24,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.winlator.container.Container;
 import com.winlator.container.FileInfo;
+import com.winlator.container.Shortcut;
+import com.winlator.container.ShortcutHelper;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.contentdialog.FileInfoDialog;
+import com.winlator.contentdialog.ShortcutSettingsDialog;
 import com.winlator.core.AppUtils;
 import com.winlator.core.FileUtils;
 import com.winlator.core.StringUtils;
@@ -331,7 +334,10 @@ public class ContainerFileManagerFragment extends BaseFileManagerFragment<FileIn
             Menu menu = listItemMenu.getMenu();
             menu.findItem(R.id.menu_item_settings).setVisible(false);
             menu.findItem(R.id.menu_item_send_to_desktop).setVisible(false);
-            menu.findItem(R.id.menu_item_components).setVisible(false);
+            boolean isExe = file.type == FileInfo.Type.FILE &&
+                    file.name.toLowerCase(java.util.Locale.ROOT).endsWith(".exe");
+            menu.findItem(R.id.menu_item_components).setVisible(isExe);
+            menu.findItem(R.id.menu_item_shortcut_settings).setVisible(isExe);
 
             if (folderStack.isEmpty()) {
                 menu.findItem(R.id.menu_item_cut).setVisible(false);
@@ -367,6 +373,25 @@ public class ContainerFileManagerFragment extends BaseFileManagerFragment<FileIn
                     case R.id.menu_item_info:
                         (new FileInfoDialog(context, file, container)).show();
                         break;
+                    case R.id.menu_item_shortcut_settings: {
+                        Shortcut shortcut = ShortcutHelper.findOrCreate(container, file.toFile());
+                        if (shortcut == null) {
+                            AppUtils.showToast(context, R.string.shortcut_create_failed);
+                            break;
+                        }
+                        (new ShortcutSettingsDialog(context, shortcut, () -> refreshContent())).show();
+                        break;
+                    }
+                    case R.id.menu_item_components: {
+                        Intent intent = new Intent(context, ComponentManagerActivity.class);
+                        intent.putExtra(ComponentManagerActivity.EXTRA_CONTAINER_ID, container.id);
+                        Shortcut existing = ShortcutHelper.find(container, file.toFile());
+                        if (existing != null && existing.file.isFile()) {
+                            intent.putExtra(ComponentManagerActivity.EXTRA_SHORTCUT_PATH, existing.file.getAbsolutePath());
+                        }
+                        startActivity(intent);
+                        break;
+                    }
                 }
                 return true;
             });

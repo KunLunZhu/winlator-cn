@@ -193,6 +193,7 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
             menu.findItem(R.id.menu_item_add_favorite).setVisible(false);
             menu.findItem(R.id.menu_item_info).setVisible(false);
             menu.findItem(R.id.menu_item_send_to_desktop).setVisible(!shortcut.file.isDirectory());
+            menu.findItem(R.id.menu_item_shortcut_settings).setVisible(false);
             if (shortcut.file.isDirectory()) menu.findItem(R.id.menu_item_components).setVisible(false);
 
             listItemMenu.setOnMenuItemClickListener((menuItem) -> {

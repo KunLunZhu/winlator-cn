@@ -1,5 +1,6 @@
 package com.winlator.contentdialog;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -22,15 +23,22 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.Spinner;
+import android.widget.SpinnerAdapter;
+import android.widget.AdapterView;
 
 import com.winlator.ContainerDetailFragment;
 import com.winlator.MainActivity;
 import com.winlator.R;
 import com.winlator.ShortcutsFragment;
+import com.winlator.box64.Box64Preset;
 import com.winlator.box64.Box64PresetManager;
+import com.winlator.compat.CompatLibrary;
+import com.winlator.compat.EngineDetector;
+import com.winlator.compat.ProfileTarget;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerManager;
 import com.winlator.container.Drive;
+import com.winlator.container.DXWrappers;
 import com.winlator.container.GraphicsDrivers;
 import com.winlator.container.Shortcut;
 import com.winlator.core.AppUtils;
@@ -48,6 +56,7 @@ import com.winlator.core.WineUtils;
 import com.winlator.win32.WinVersions;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.InputControlsManager;
+import com.winlator.widget.CPUListView;
 import com.winlator.widget.EnvVarsView;
 import com.winlator.win32.MSLink;
 import com.winlator.win32.PEParser;
@@ -57,17 +66,30 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.concurrent.Executors;
 
 public class ShortcutSettingsDialog extends ContentDialog {
     private final ShortcutsFragment fragment;
+    private final Context context;
+    private final Runnable onSaved;
     private final Shortcut shortcut;
     private InputControlsManager inputControlsManager;
     private Bitmap customIcon;
     private boolean clearIcon;
 
     public ShortcutSettingsDialog(ShortcutsFragment fragment, Shortcut shortcut) {
-        super(fragment.getContext(), R.layout.shortcut_settings_dialog);
+        this(fragment.getContext(), shortcut, fragment, null);
+    }
+
+    public ShortcutSettingsDialog(Context context, Shortcut shortcut, Runnable onSaved) {
+        this(context, shortcut, null, onSaved);
+    }
+
+    private ShortcutSettingsDialog(Context context, Shortcut shortcut, ShortcutsFragment fragment, Runnable onSaved) {
+        super(context, R.layout.shortcut_settings_dialog);
+        this.context = context;
         this.fragment = fragment;
+        this.onSaved = onSaved;
         this.shortcut = shortcut;
         setTitle(shortcut.name);
         setIcon(R.drawable.icon_settings);
@@ -76,7 +98,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
     }
 
     private void createContentView() {
-        final Context context = fragment.getContext();
+        final Context context = this.context;
         inputControlsManager = new InputControlsManager(context);
         LinearLayout llContent = findViewById(R.id.LLContent);
         llContent.getLayoutParams().width = AppUtils.getPreferredDialogWidth(context);
@@ -102,7 +124,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
                 AppUtils.showToast(context, R.string.custom_icon_not_supported);
                 return;
             }
-            MainActivity activity = (MainActivity)fragment.getActivity();
+            MainActivity activity = context instanceof MainActivity ? (MainActivity)context : null;
             if (activity == null) return;
             activity.setOpenFileCallback((uri) -> {
                 Bitmap bitmap = ImageUtils.getBitmapFromUri(context, uri, 256);
@@ -170,6 +192,65 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
         final Spinner sBox64Preset = findViewById(R.id.SBox64Preset);
         Box64PresetManager.loadSpinner(sBox64Preset, shortcut.getExtra("box64Preset", shortcut.container.getBox64Preset()));
+
+        final Spinner sGraphicsCompat = findViewById(R.id.SGraphicsCompat);
+        String graphicsCompatExtra = shortcut.getExtra("graphicsCompat", "");
+        int graphicsCompatPos = 0;
+        if (graphicsCompatExtra.equals("gdi")) graphicsCompatPos = 1;
+        else if (graphicsCompatExtra.equals(DXWrappers.CNC_DDRAW)) graphicsCompatPos = 2;
+        else if (graphicsCompatExtra.equals(DXWrappers.D7VK)) graphicsCompatPos = 3;
+        else if (graphicsCompatExtra.equals("dgvoodoo")) graphicsCompatPos = 4;
+        sGraphicsCompat.setSelection(graphicsCompatPos, false);
+
+        final Spinner sPerfPreset = findViewById(R.id.SPerfPreset);
+        final CompoundButton cbBox64Dynacache = findViewById(R.id.CBBOX64Dynacache);
+        cbBox64Dynacache.setChecked(shortcut.getExtra("box64Dynacache", "0").equals("1"));
+        String perfPresetExtra = shortcut.getExtra("perfPreset", "");
+        int perfPresetPos = 0;
+        if (perfPresetExtra.equals("performance")) perfPresetPos = 1;
+        else if (perfPresetExtra.equals("balanced")) perfPresetPos = 2;
+        else if (perfPresetExtra.equals("stability")) perfPresetPos = 3;
+        else if (perfPresetExtra.equals("battery")) perfPresetPos = 4;
+        sPerfPreset.setSelection(perfPresetPos, false);
+        sPerfPreset.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position <= 0) return;
+                String presetId;
+                boolean dynacache;
+                switch (position) {
+                    case 1: presetId = Box64Preset.PERFORMANCE; dynacache = true; break;
+                    case 2: presetId = Box64Preset.INTERMEDIATE; dynacache = true; break;
+                    case 3: presetId = Box64Preset.STABILITY; dynacache = false; break;
+                    case 4: presetId = Box64Preset.CONSERVATIVE; dynacache = false; break;
+                    default: return;
+                }
+                selectBox64Preset(sBox64Preset, presetId);
+                cbBox64Dynacache.setChecked(dynacache);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        final CPUListView cpuListGame = findViewById(R.id.CPUListViewGame);
+        final CPUListView cpuListGameWow64 = findViewById(R.id.CPUListViewGameWow64);
+        String gameCpuList = shortcut.getExtra("cpuList", "");
+        cpuListGame.setCheckedCPUList(!gameCpuList.isEmpty() ? gameCpuList : shortcut.container.getCPUList(true));
+        String gameCpuListWow64 = shortcut.getExtra("cpuListWoW64", "");
+        cpuListGameWow64.setCheckedCPUList(!gameCpuListWow64.isEmpty() ? gameCpuListWow64 : shortcut.container.getCPUListWoW64(true));
+
+        findViewById(R.id.BTExportCompat).setOnClickListener((v) -> {
+            final Context exportContext = this.context;
+            final Container exportContainer = shortcut.container;
+            final Shortcut exportShortcut = shortcut;
+            final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+            Executors.newSingleThreadExecutor().execute(() -> {
+                final EngineDetector.Info engine = EngineDetector.detect(exportContainer, exportShortcut.path);
+                handler.post(() -> CompatLibrary.exportAndShare(exportContext, exportContainer,
+                        ProfileTarget.forShortcut(exportShortcut), engine));
+            });
+        });
 
         final Spinner sControlsProfile = findViewById(R.id.SControlsProfile);
         loadControlsProfileSpinner(sControlsProfile, shortcut.getExtra("controlsProfile", shortcut.container.getExtra("controlsProfile", "0")));
@@ -325,10 +406,34 @@ public class ShortcutSettingsDialog extends ContentDialog {
             String containerDInputMapperType = shortcut.container.getExtra("dinputMapperType", String.valueOf(GamepadHandler.DINPUT_MAPPER_TYPE_STANDARD));
             shortcut.putExtra("dinputMapperType", dinputMapperType != Byte.parseByte(containerDInputMapperType) ? String.valueOf(dinputMapperType) : null);
 
+            int graphicsCompatPosition = sGraphicsCompat.getSelectedItemPosition();
+            String graphicsCompat = graphicsCompatPosition == 1 ? "gdi" :
+                    graphicsCompatPosition == 2 ? DXWrappers.CNC_DDRAW :
+                    graphicsCompatPosition == 3 ? DXWrappers.D7VK :
+                    graphicsCompatPosition == 4 ? "dgvoodoo" : null;
+            shortcut.putExtra("graphicsCompat", graphicsCompat);
+            shortcut.putExtra("box64Dynacache", cbBox64Dynacache.isChecked() ? "1" : null);
+
+            String savedCpuList = cpuListGame.getCheckedCPUListAsString();
+            String containerCpuList = shortcut.container.getCPUList(true);
+            shortcut.putExtra("cpuList", !savedCpuList.isEmpty() && !savedCpuList.equals(containerCpuList) ? savedCpuList : null);
+            String savedCpuListWow64 = cpuListGameWow64.getCheckedCPUListAsString();
+            String containerCpuListWow64 = shortcut.container.getCPUListWoW64(true);
+            shortcut.putExtra("cpuListWoW64", !savedCpuListWow64.isEmpty() && !savedCpuListWow64.equals(containerCpuListWow64) ? savedCpuListWow64 : null);
+
+            String selectedBox64Preset = Box64PresetManager.getSpinnerSelectedId(sBox64Preset);
+            int perfPosition = sPerfPreset.getSelectedItemPosition();
+            String perfPreset = null;
+            if (perfPosition == 1 && selectedBox64Preset.equals(Box64Preset.PERFORMANCE) && cbBox64Dynacache.isChecked()) perfPreset = "performance";
+            else if (perfPosition == 2 && selectedBox64Preset.equals(Box64Preset.INTERMEDIATE) && cbBox64Dynacache.isChecked()) perfPreset = "balanced";
+            else if (perfPosition == 3 && selectedBox64Preset.equals(Box64Preset.STABILITY) && !cbBox64Dynacache.isChecked()) perfPreset = "stability";
+            else if (perfPosition == 4 && selectedBox64Preset.equals(Box64Preset.CONSERVATIVE) && !cbBox64Dynacache.isChecked()) perfPreset = "battery";
+            shortcut.putExtra("perfPreset", perfPreset);
+
             shortcut.saveData();
             boolean iconChanged = (customIcon != null || clearIcon) && applyCustomIcon();
             if (!shortcut.name.equals(name) && !name.isEmpty()) renameShortcut(name);
-            else if (iconChanged) fragment.refreshContent();
+            else if (iconChanged) notifyChanged();
 
             boolean requireRestart = graphicsDriver.equals(GraphicsDrivers.VORTEK) && VortekConfigDialog.isRequireRestart(oldGraphicsDriverConfig, graphicsDriverConfig);
             if (requireRestart) ContentDialog.confirm(context, R.string.the_settings_have_been_changed_do_you_want_to_restart_the_app, () -> AppUtils.restartApplication(context));
@@ -389,8 +494,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
     }
 
     private boolean applyCustomIcon() {
-        final Context context = fragment.getContext();
-        if (context == null) return false;
+        final Context context = this.context;
 
         if (shortcut.iconName.isEmpty()) {
             AppUtils.showToast(context, R.string.custom_icon_not_supported);
@@ -467,7 +571,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
             newFile = new File(parent, newName+".lnk");
             if (!newFile.isFile()) linkFile.renameTo(newFile);
         }
-        fragment.refreshContent();
+        notifyChanged();
     }
 
     private EnvVarsView createEnvVarsTab() {
@@ -481,7 +585,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
     private void createShortcutDrivesEditor(final LinearLayout parent, final View emptyTextView,
                                             final ContainerManager containerManager) {
-        final Context context = fragment.getContext();
+        final Context context = this.context;
         final LayoutInflater inflater = LayoutInflater.from(context);
         final String[] driveLetters = new String[Container.MAX_DRIVE_LETTERS];
         for (int i = 0; i < driveLetters.length; i++) driveLetters[i] = ((char)(i + 68))+":";
@@ -503,7 +607,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
     private void addShortcutDriveRow(final LinearLayout parent, final View emptyTextView,
                                      LayoutInflater inflater, String[] driveLetters,
                                      Drive drive, final ContainerManager containerManager) {
-        final Context context = fragment.getContext();
+        final Context context = this.context;
         final View itemView = inflater.inflate(R.layout.drive_list_item, parent, false);
         Spinner spinner = itemView.findViewById(R.id.Spinner);
         spinner.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, driveLetters));
@@ -534,7 +638,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
     private void showShortcutDriveSearchPopup(View anchorView, final EditText editText,
                                               final ContainerManager containerManager) {
-        final Context context = fragment.getContext();
+        final Context context = this.context;
         PopupMenu popupMenu = new PopupMenu(context, anchorView);
         popupMenu.inflate(R.menu.drive_search_popup_menu);
         SubMenu subMenu = popupMenu.getMenu().findItem(R.id.menu_item_locations).getSubMenu();
@@ -545,7 +649,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
         popupMenu.setOnMenuItemClickListener((menuItem) -> {
             switch (menuItem.getItemId()) {
                 case R.id.menu_item_open_directory: {
-                    MainActivity activity = (MainActivity)fragment.getActivity();
+                    MainActivity activity = context instanceof MainActivity ? (MainActivity)context : null;
                     if (activity == null) return true;
                     activity.setOpenDirectoryCallback((uri) -> {
                         String path = FileUtils.getFilePathFromUri(uri);
@@ -577,7 +681,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
     }
 
     private void loadControlsProfileSpinner(Spinner spinner, String selectedValue) {
-        final Context context = fragment.getContext();
+        final Context context = this.context;
         final ArrayList<ControlsProfile> profiles = inputControlsManager.getProfiles(true);
         ArrayList<String> values = new ArrayList<>();
         values.add(context.getString(R.string.none));
@@ -596,5 +700,22 @@ public class ShortcutSettingsDialog extends ContentDialog {
 
     private static String nonEmpty(String value) {
         return value == null || value.isEmpty() ? null : value;
+    }
+
+    private void notifyChanged() {
+        if (fragment != null) fragment.refreshContent();
+        else if (onSaved != null) onSaved.run();
+    }
+
+    private static void selectBox64Preset(Spinner spinner, String presetId) {
+        SpinnerAdapter adapter = spinner.getAdapter();
+        if (adapter == null) return;
+        for (int i = 0; i < adapter.getCount(); i++) {
+            Object item = adapter.getItem(i);
+            if (item instanceof Box64Preset && ((Box64Preset)item).id.equals(presetId)) {
+                spinner.setSelection(i);
+                return;
+            }
+        }
     }
 }

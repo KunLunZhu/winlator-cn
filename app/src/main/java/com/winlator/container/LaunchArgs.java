@@ -38,7 +38,9 @@ public class LaunchArgs {
         "winVersion", "wineVersion", "workDir",
         "box64Version", "box64Preset", "drives",
         "controlsProfile", "dinputMapperType",
-        "forceFullscreen", "toggleFullscreen"
+        "forceFullscreen", "toggleFullscreen",
+        "graphicsCompat", "box64Dynacache", "pathCompat", "encodingAuto",
+        "cpuList", "cpuListWoW64"
     ));
 
     private final JSONObject overrides;
@@ -242,8 +244,34 @@ public class LaunchArgs {
                 return bool(value, "1", "0");
             case "execArgs":
                 return value;
+            case "graphicsCompat":
+                return value.equals("auto") || value.equals("gdi") ||
+                        value.equals(DXWrappers.CNC_DDRAW) || value.equals(DXWrappers.D7VK) ||
+                        value.equals("dgvoodoo") ? value : null;
+            case "box64Dynacache":
+            case "pathCompat":
+            case "encodingAuto":
+                return bool(value, "1", "0");
+            case "cpuList":
+            case "cpuListWoW64":
+                return validCpuList(value) ? value : null;
         }
         return null;
+    }
+
+    private static boolean validCpuList(String value) {
+        if (value == null) return false;
+        if (value.isEmpty()) return true;
+        for (String token : value.split(",")) {
+            try {
+                int cpu = Integer.parseInt(token.trim());
+                if (cpu < 0 || cpu > 255) return false;
+            }
+            catch (NumberFormatException e) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static String bool(String value, String trueValue, String falseValue) {

@@ -462,6 +462,14 @@
 
                     <androidx.appcompat.widget.SwitchCompat
                         style="@style/IOSSwitch"
+                        android:id="@+id/CBThermalGuard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/thermal_guard"
+                        android:layout_marginTop="8dp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
                         android:id="@+id/CBSaveLogsToFile"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -525,6 +533,15 @@
                                     android:src="@drawable/icon_remove" />
                             </LinearLayout>
                         </LinearLayout>
+
+                        <Button
+                            style="@style/ButtonNeutral"
+                            android:id="@+id/BTDownloadWine"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/download_wine" />
                     </LinearLayout>
 
                     <View style="@style/FieldSeparator" />
@@ -543,6 +560,24 @@
                             android:layout_gravity="center_horizontal"
                             android:text="@string/reinstall_system_files" />
                     </LinearLayout>
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTClearCaches"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/clear_caches" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTImportDgVoodoo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/dgvoodoo_import" />
                 </LinearLayout>
 
                 <TextView

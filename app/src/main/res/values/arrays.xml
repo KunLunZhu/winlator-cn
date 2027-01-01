@@ -182,4 +182,18 @@
         <item>@string/kirikiri_mode_on</item>
         <item>@string/kirikiri_mode_off</item>
     </string-array>
+    <string-array name="graphics_compat_entries">
+        <item>@string/graphics_compat_auto</item>
+        <item>@string/graphics_compat_gdi</item>
+        <item>@string/graphics_compat_cnc</item>
+        <item>@string/graphics_compat_d7vk</item>
+        <item>@string/graphics_compat_dgvoodoo</item>
+    </string-array>
+    <string-array name="perf_preset_entries">
+        <item>@string/perf_preset_custom</item>
+        <item>@string/perf_preset_performance</item>
+        <item>@string/perf_preset_balanced</item>
+        <item>@string/perf_preset_stability</item>
+        <item>@string/perf_preset_battery</item>
+    </string-array>
 </resources>

@@ -3,6 +3,7 @@ package com.winlator.core;
 import com.winlator.XServerDisplayActivity;
 import com.winlator.container.Container;
 import com.winlator.container.DXWrappers;
+import com.winlator.container.LaunchArgs;
 import com.winlator.winhandler.OnPreExecListener;
 import com.winlator.winhandler.WinEnums;
 import com.winlator.winhandler.WinHandler;
@@ -55,8 +56,17 @@ public class Win32AppWorkarounds implements OnPreExecListener {
     public Win32AppWorkarounds(XServerDisplayActivity activity) {
         this.activity = activity;
         Container container = activity.getContainer();
-        taskAffinityMask = (short)ProcessHelper.getAffinityMask(container.getCPUList(true));
-        taskAffinityMaskWoW64 = (short)ProcessHelper.getAffinityMask(container.getCPUListWoW64(true));
+        String cpuList = container.getCPUList(true);
+        String cpuListWoW64 = container.getCPUListWoW64(true);
+        LaunchArgs launchArgs = activity.getLaunchArgs();
+        if (launchArgs != null) {
+            String gameCpuList = launchArgs.getExtra("cpuList", "");
+            String gameCpuListWoW64 = launchArgs.getExtra("cpuListWoW64", "");
+            if (!gameCpuList.isEmpty()) cpuList = gameCpuList;
+            if (!gameCpuListWoW64.isEmpty()) cpuListWoW64 = gameCpuListWoW64;
+        }
+        taskAffinityMask = (short)ProcessHelper.getAffinityMask(cpuList);
+        taskAffinityMaskWoW64 = (short)ProcessHelper.getAffinityMask(cpuListWoW64);
         activity.getWinHandler().setOnPreExecListener(this);
     }
 

@@ -586,6 +586,87 @@
                         style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:text="@string/graphics_compat" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SGraphicsCompat"
+                        android:layout_width="match_parent"
+                        android:entries="@array/graphics_compat_entries" />
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/performance_preset" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SPerfPreset"
+                        android:layout_width="match_parent"
+                        android:entries="@array/perf_preset_entries" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
+                        android:id="@+id/CBBOX64Dynacache"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/box64_dynacache"
+                        android:layout_marginTop="4dp" />
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/cpu_affinity" />
+
+                    <com.winlator.widget.CPUListView
+                        android:id="@+id/CPUListViewGame"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center_horizontal" />
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/cpu_affinity_wow64" />
+
+                    <com.winlator.widget.CPUListView
+                        android:id="@+id/CPUListViewGameWow64"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center_horizontal" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTExportCompat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/export_compat_profile" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/FieldSetLabel"
+                    android:background="?attr/colorSecondarySurface"
+                    android:text="@string/compat_performance" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <LinearLayout style="@style/FieldSet">
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:text="@string/profile" />
 
                     <Spinner

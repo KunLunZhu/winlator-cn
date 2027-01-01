@@ -448,8 +448,14 @@ public abstract class WineInstaller {
             return null;
         }
         finally {
-            if (hadHomeSymlink && previousHomeTarget != null && !previousHomeTarget.isEmpty()) {
-                FileUtils.symlink(previousHomeTarget, homeLink.getAbsolutePath());
+            if (hadHomeSymlink) {
+                String restoreTarget = chooseHomeRestoreTarget(homeLink, previousHomeTarget);
+                if (restoreTarget != null) {
+                    FileUtils.symlink(restoreTarget, homeLink.getAbsolutePath());
+                }
+                else if (FileUtils.isSymlink(homeLink)) {
+                    FileUtils.delete(homeLink);
+                }
             }
             else if (FileUtils.isSymlink(homeLink)) {
                 FileUtils.delete(homeLink);
@@ -486,6 +492,38 @@ public abstract class WineInstaller {
             return -1;
         }
         return status.get();
+    }
+
+    /**
+     * Restores the HOME symlink to the previous container user directory. A
+     * symlink left by an older winecfg prefix generation points into the
+     * deleted preinstall directory, so fall back to the latest xuser-N folder.
+     */
+    private static String chooseHomeRestoreTarget(File homeLink, String previousHomeTarget) {
+        if (previousHomeTarget != null && !previousHomeTarget.isEmpty()) {
+            File target = new File(previousHomeTarget);
+            if (!target.isAbsolute()) target = new File(homeLink.getParentFile(), previousHomeTarget);
+            if (target.isDirectory() && target.getName().startsWith(RootFS.USER+"-")) return previousHomeTarget;
+        }
+        File[] files = homeLink.getParentFile().listFiles();
+        File latest = null;
+        int latestId = -1;
+        if (files != null) {
+            for (File file : files) {
+                if (!file.isDirectory() || FileUtils.isSymlink(file)) continue;
+                String name = file.getName();
+                if (!name.startsWith(RootFS.USER+"-")) continue;
+                try {
+                    int id = Integer.parseInt(name.substring(RootFS.USER.length()+1));
+                    if (id > latestId) {
+                        latestId = id;
+                        latest = file;
+                    }
+                }
+                catch (NumberFormatException ignored) {}
+            }
+        }
+        return latest != null ? latest.getName() : null;
     }
 
     private static void replaceUserSymlinks(File prefixDir) {

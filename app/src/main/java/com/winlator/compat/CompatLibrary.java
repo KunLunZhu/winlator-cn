@@ -22,11 +22,13 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Locale;
 
 /**
@@ -92,20 +94,8 @@ public abstract class CompatLibrary {
         for (int i = 0; i < array.length(); i++) {
             JSONObject json = array.optJSONObject(i);
             if (json == null) continue;
-            Profile profile = new Profile();
-            profile.id = json.optString("id", "");
-            if (profile.id.isEmpty()) continue;
-            profile.title = json.optString("title", profile.id);
-            profile.description = json.optString("description", "");
-            profile.bundled = bundled;
-            profile.prompt = json.optBoolean("prompt", false);
-            readStrings(json, "engines", profile.engines);
-            readStrings(json, "exeNames", profile.exeNames);
-            readStrings(json, "sha256", profile.sha256);
-            readStrings(json, "quickHash", profile.quickHash);
-            readStrings(json, "hints", profile.hints);
-            JSONObject overrides = json.optJSONObject("overrides");
-            if (overrides != null) profile.overrides = overrides;
+            Profile profile = parseProfile(json, bundled);
+            if (profile == null) continue;
             boolean duplicate = false;
             for (Profile existing : out) {
                 if (existing.id.equals(profile.id)) {
@@ -114,6 +104,320 @@ public abstract class CompatLibrary {
                 }
             }
             if (!duplicate) out.add(profile);
+        }
+    }
+
+    private static Profile parseProfile(JSONObject json, boolean bundled) {
+        Profile profile = new Profile();
+        profile.id = json.optString("id", "");
+        if (profile.id.isEmpty()) return null;
+        profile.title = json.optString("title", profile.id);
+        profile.description = json.optString("description", "");
+        profile.bundled = bundled;
+        profile.prompt = json.optBoolean("prompt", false);
+        readStrings(json, "engines", profile.engines);
+        readStrings(json, "exeNames", profile.exeNames);
+        readStrings(json, "sha256", profile.sha256);
+        readStrings(json, "quickHash", profile.quickHash);
+        readStrings(json, "hints", profile.hints);
+        JSONObject overrides = json.optJSONObject("overrides");
+        if (overrides != null) profile.overrides = overrides;
+        return profile;
+    }
+
+    private static File getUserProfileFile(Context context) {
+        return new File(context.getFilesDir(), "compat/profiles.json");
+    }
+
+    private static JSONObject loadUserProfileRoot(Context context) {
+        File file = getUserProfileFile(context);
+        if (file.isFile()) {
+            try {
+                JSONObject root = new JSONObject(FileUtils.readString(file));
+                if (root.has("profiles")) return root;
+            }
+            catch (Exception ignored) {}
+        }
+        JSONObject root = new JSONObject();
+        try {
+            root.put("profiles", new JSONArray());
+        }
+        catch (JSONException ignored) {}
+        return root;
+    }
+
+    private static void saveUserProfileRoot(Context context, JSONObject root) throws JSONException {
+        root.put("format", FORMAT+"-library");
+        root.put("version", 1);
+        File file = getUserProfileFile(context);
+        File parent = file.getParentFile();
+        if (parent != null && !parent.isDirectory()) parent.mkdirs();
+        FileUtils.writeString(file, root.toString(2));
+    }
+
+    public static ArrayList<Profile> loadUserProfiles(Context context) {
+        ArrayList<Profile> result = new ArrayList<>();
+        JSONArray array = loadUserProfileRoot(context).optJSONArray("profiles");
+        if (array == null) return result;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject json = array.optJSONObject(i);
+            if (json == null) continue;
+            Profile profile = parseProfile(json, false);
+            if (profile == null) continue;
+            boolean duplicate = false;
+            for (Profile existing : result) {
+                if (existing.id.equals(profile.id)) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!duplicate) result.add(profile);
+        }
+        return result;
+    }
+
+    public static class ImportResult {
+        public int added;
+        public int updated;
+        public int droppedSettings;
+        public String error;
+        public final ArrayList<String> titles = new ArrayList<>();
+        public final ArrayList<Profile> profiles = new ArrayList<>();
+
+        public int total() {
+            return added+updated;
+        }
+    }
+
+    public static ImportResult importFromUri(Context context, Uri uri) {
+        ImportResult result = new ImportResult();
+        try (InputStream input = context.getContentResolver().openInputStream(uri)) {
+            if (input == null) {
+                result.error = context.getString(R.string.compat_import_invalid);
+                return result;
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int read, total = 0;
+            while ((read = input.read(buffer)) > 0) {
+                total += read;
+                if (total > 1024*1024) {
+                    result.error = context.getString(R.string.compat_import_invalid);
+                    return result;
+                }
+                out.write(buffer, 0, read);
+            }
+            return importJson(context, new String(out.toByteArray(), StandardCharsets.UTF_8));
+        }
+        catch (Exception e) {
+            result.error = context.getString(R.string.compat_import_failed,
+                    e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            return result;
+        }
+    }
+
+    public static ImportResult importJson(Context context, String text) {
+        ImportResult result = new ImportResult();
+        JSONObject root;
+        try {
+            root = new JSONObject(text);
+        }
+        catch (JSONException e) {
+            result.error = context.getString(R.string.compat_import_invalid);
+            return result;
+        }
+
+        JSONArray input = root.optJSONArray("profiles");
+        if (input == null) {
+            if (!FORMAT.equals(root.optString("format")) && !root.has("overrides")) {
+                result.error = context.getString(R.string.compat_import_invalid);
+                return result;
+            }
+            try {
+                input = new JSONArray().put(convertExportedProfile(root));
+            }
+            catch (JSONException e) {
+                result.error = context.getString(R.string.compat_import_invalid);
+                return result;
+            }
+        }
+        if (input.length() == 0) {
+            result.error = context.getString(R.string.compat_import_none);
+            return result;
+        }
+
+        HashSet<String> bundledIds = new HashSet<>();
+        for (Profile profile : loadProfiles(context)) {
+            if (profile.bundled) bundledIds.add(profile.id);
+        }
+
+        JSONObject userRoot = loadUserProfileRoot(context);
+        JSONArray existing = userRoot.optJSONArray("profiles");
+        try {
+            if (existing == null) {
+                existing = new JSONArray();
+                userRoot.put("profiles", existing);
+            }
+            for (int i = 0; i < input.length(); i++) {
+                JSONObject source = input.optJSONObject(i);
+                if (source == null) continue;
+                JSONObject profile = sanitizeImportedProfile(context, source, result);
+                if (profile == null) continue;
+                String id = profile.getString("id");
+                if (bundledIds.contains(id)) {
+                    id = uniqueProfileId("user-"+id, existing, bundledIds);
+                    profile.put("id", id);
+                }
+                int replaceIndex = indexOfProfile(existing, id);
+                if (replaceIndex >= 0) {
+                    existing.put(replaceIndex, profile);
+                    result.updated++;
+                }
+                else {
+                    existing.put(profile);
+                    result.added++;
+                }
+                result.titles.add(profile.optString("title", id));
+                Profile parsed = parseProfile(profile, false);
+                if (parsed != null) result.profiles.add(parsed);
+            }
+            if (result.added+result.updated > 0) saveUserProfileRoot(context, userRoot);
+            else if (result.error == null) result.error = context.getString(R.string.compat_import_none);
+        }
+        catch (JSONException e) {
+            result.error = context.getString(R.string.compat_import_failed,
+                    e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        }
+        return result;
+    }
+
+    private static JSONObject convertExportedProfile(JSONObject root) throws JSONException {
+        JSONObject out = new JSONObject();
+        JSONObject engine = root.optJSONObject("engine");
+        String name = root.optString("name", "").trim();
+        String engineId = engine != null ? engine.optString("engine", engine.optString("id", "")) : "";
+        String title = !name.isEmpty() ? name : (engine != null ? engine.optString("engineName", engineId) : engineId);
+        if (title.isEmpty()) title = "Imported profile";
+        out.put("title", title);
+        out.put("description", root.optString("description", "Imported compatibility profile"));
+        String baseId = sanitizeId(root.optString("id", ""));
+        if (baseId.isEmpty()) baseId = sanitizeId(title);
+        if (baseId.isEmpty()) baseId = "profile-"+Long.toHexString(System.currentTimeMillis());
+        out.put("id", "user-"+baseId);
+        if (!engineId.isEmpty()) out.put("engines", new JSONArray().put(engineId));
+        if (engine != null) {
+            String exeName = engine.optString("exeName", "");
+            if (!exeName.isEmpty()) out.put("exeNames", new JSONArray().put(exeName));
+            String sha256 = engine.optString("exeSha256", "");
+            if (!sha256.isEmpty()) out.put("sha256", new JSONArray().put(sha256));
+            String quickHash = engine.optString("quickHash", "");
+            if (!quickHash.isEmpty()) out.put("quickHash", new JSONArray().put(quickHash));
+        }
+        JSONObject overrides = root.optJSONObject("overrides");
+        if (overrides != null) out.put("overrides", overrides);
+        out.put("prompt", root.optBoolean("prompt", true));
+        return out;
+    }
+
+    private static JSONObject sanitizeImportedProfile(Context context, JSONObject json, ImportResult result) {
+        try {
+            String title = cleanString(json.optString("title", ""), 120);
+            String id = sanitizeId(json.optString("id", ""));
+            if (id.isEmpty()) id = sanitizeId(title);
+            if (id.isEmpty()) id = "profile-"+Long.toHexString(System.currentTimeMillis());
+            if (title.isEmpty()) title = id;
+            JSONObject out = new JSONObject();
+            out.put("id", id);
+            out.put("title", title);
+            out.put("description", cleanString(json.optString("description", ""), 1000));
+            copyStringArray(json, "engines", out, 32, 128, false);
+            copyStringArray(json, "exeNames", out, 32, 256, true);
+            copyStringArray(json, "sha256", out, 32, 64, true);
+            copyStringArray(json, "quickHash", out, 32, 64, true);
+            copyStringArray(json, "hints", out, 32, 300, false);
+            out.put("prompt", json.optBoolean("prompt", true));
+            JSONObject overrides = json.optJSONObject("overrides");
+            if (overrides != null) {
+                if (overrides.toString().length() > 16384) {
+                    result.droppedSettings++;
+                }
+                else {
+                    LaunchArgs.ValidationResult validation = LaunchArgs.validate(context, overrides.toString());
+                    result.droppedSettings += validation.warnings.size()+validation.errors.size();
+                    out.put("overrides", validation.overrides);
+                }
+            }
+            return out;
+        }
+        catch (JSONException e) {
+            result.droppedSettings++;
+            return null;
+        }
+    }
+
+    private static void copyStringArray(JSONObject source, String key, JSONObject dest,
+                                        int maxItems, int maxLength, boolean lowerCase) throws JSONException {
+        JSONArray input = source.optJSONArray(key);
+        if (input == null) return;
+        JSONArray output = new JSONArray();
+        for (int i = 0; i < input.length() && output.length() < maxItems; i++) {
+            String value = cleanString(input.optString(i, ""), maxLength);
+            if (value.isEmpty()) continue;
+            output.put(lowerCase ? value.toLowerCase(Locale.ROOT) : value);
+        }
+        if (output.length() > 0) dest.put(key, output);
+    }
+
+    private static String cleanString(String value, int maxLength) {
+        if (value == null) return "";
+        value = value.replace('\0', ' ').trim();
+        return value.length() > maxLength ? value.substring(0, maxLength) : value;
+    }
+
+    private static String sanitizeId(String value) {
+        if (value == null) return "";
+        value = value.trim().replaceAll("[^A-Za-z0-9._-]", "-")
+                .replaceAll("-{2,}", "-").replaceAll("^-+", "").replaceAll("-+$", "");
+        return value.length() > 48 ? value.substring(0, 48) : value;
+    }
+
+    private static int indexOfProfile(JSONArray profiles, String id) {
+        for (int i = 0; i < profiles.length(); i++) {
+            JSONObject profile = profiles.optJSONObject(i);
+            if (profile != null && id.equals(profile.optString("id", ""))) return i;
+        }
+        return -1;
+    }
+
+    private static String uniqueProfileId(String base, JSONArray existing, HashSet<String> bundledIds) {
+        String candidate = base;
+        int suffix = 2;
+        while (bundledIds.contains(candidate) || indexOfProfile(existing, candidate) >= 0) {
+            candidate = base+"-"+suffix++;
+        }
+        return candidate;
+    }
+
+    public static boolean removeUserProfile(Context context, String id) {
+        if (id == null || id.isEmpty()) return false;
+        JSONObject root = loadUserProfileRoot(context);
+        JSONArray array = root.optJSONArray("profiles");
+        if (array == null) return false;
+        JSONArray remaining = new JSONArray();
+        boolean removed = false;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject profile = array.optJSONObject(i);
+            if (profile != null && id.equals(profile.optString("id", ""))) removed = true;
+            else if (profile != null) remaining.put(profile);
+        }
+        if (!removed) return false;
+        try {
+            root.put("profiles", remaining);
+            saveUserProfileRoot(context, root);
+            return true;
+        }
+        catch (JSONException e) {
+            return false;
         }
     }
 
@@ -158,7 +462,8 @@ public abstract class CompatLibrary {
             builder.append(context.getString(R.string.compat_overrides_header)).append('\n');
             String[] keys = new String[]{
                     "winVersion", "wineVersion", "graphicsDriver", "dxwrapper", "graphicsCompat",
-                    "box64Preset", "lcAll", "kirikiri", "box64Dynacache", "workDir"
+                    "box64Preset", "lcAll", "kirikiri", "box64Dynacache", "workDir",
+                    "fexVersion", "fexPreset", "copyDrives"
             };
             for (String key : keys) {
                 if (!profile.overrides.has(key)) continue;
@@ -230,6 +535,9 @@ public abstract class CompatLibrary {
             putIfNotEmpty(overrides, "cpuList", target.getExtra("cpuList", ""));
             putIfNotEmpty(overrides, "cpuListWoW64", target.getExtra("cpuListWoW64", ""));
             putIfNotEmpty(overrides, "execArgs", target.getExtra("execArgs", ""));
+            putIfNotEmpty(overrides, "copyDrives", target.getExtra("copyDrives", container.getExtra("copyDrives", "")));
+            putIfNotEmpty(overrides, "fexVersion", target.getExtra("fexVersion", container.getExtra("fexVersion", "")));
+            putIfNotEmpty(overrides, "fexPreset", target.getExtra("fexPreset", container.getExtra("fexPreset", "")));
             putIfNotEmpty(overrides, "controlsProfile", target.getExtra("controlsProfile",
                     container.getExtra("controlsProfile", "")));
         }

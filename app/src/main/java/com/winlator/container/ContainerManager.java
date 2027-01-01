@@ -236,8 +236,7 @@ public class ContainerManager {
         return null;
     }
 
-    private void copyCommonDlls(String srcName, String dstName, JSONObject commonDlls, File containerDir) throws JSONException {
-        File srcDir = new File(RootFS.find(context).getRootDir(), "/opt/wine/lib/wine/"+srcName);
+    private void copyCommonDlls(File srcDir, String dstName, JSONObject commonDlls, File containerDir) throws JSONException {
         JSONArray dlnames = commonDlls.getJSONArray(dstName);
 
         for (int i = 0; i < dlnames.length(); i++) {
@@ -247,14 +246,29 @@ public class ContainerManager {
         }
     }
 
+    private void copyCommonDlls(String srcName, String dstName, JSONObject commonDlls, File containerDir) throws JSONException {
+        File srcDir = new File(RootFS.find(context).getRootDir(), "/opt/wine/lib/wine/"+srcName);
+        copyCommonDlls(srcDir, dstName, commonDlls, containerDir);
+    }
+
     // 恢复精简备份包后:把主 wine 版本的 common dll 补回 system32/syswow64,保证容器可直接启动
     // 非主 wine 版本不处理(其 dll 需从对应 container-pattern 重建,避免版本错配)
     public void restoreCommonDlls(File containerDir, String wineVersion) {
-        if (!WineInfo.isMainWineVersion(wineVersion)) return;
         try {
-            JSONObject commonDlls = new JSONObject(FileUtils.readString(context, "common_dlls.json"));
-            copyCommonDlls("x86_64-windows", "system32", commonDlls, containerDir);
-            copyCommonDlls("i386-windows", "syswow64", commonDlls, containerDir);
+            if (WineInfo.isMainWineVersion(wineVersion)) {
+                JSONObject commonDlls = new JSONObject(FileUtils.readString(context, "common_dlls.json"));
+                copyCommonDlls("x86_64-windows", "system32", commonDlls, containerDir);
+                copyCommonDlls("i386-windows", "syswow64", commonDlls, containerDir);
+            }
+            else {
+                WineInfo wineInfo = WineInfo.fromIdentifier(context, wineVersion);
+                if ("arm64ec".equalsIgnoreCase(wineInfo.arch)) {
+                    JSONObject commonDlls = new JSONObject(FileUtils.readString(context, "arm64ec-common_dlls.json"));
+                    File wineRoot = new File(wineInfo.path);
+                    copyCommonDlls(new File(wineRoot, "lib/wine/aarch64-windows"), "system32", commonDlls, containerDir);
+                    copyCommonDlls(new File(wineRoot, "lib/wine/i386-windows"), "syswow64", commonDlls, containerDir);
+                }
+            }
         }
         catch (JSONException e) {}
     }
@@ -280,7 +294,32 @@ public class ContainerManager {
             File installedWineDir = RootFS.find(context).getInstalledWineDir();
             WineInfo wineInfo = WineInfo.fromIdentifier(context, wineVersion);
             File file = new File(installedWineDir, "container-pattern-"+wineInfo.fullVersion()+".tzst");
-            return TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, file, containerDir);
+            boolean arm64ec = "arm64ec".equalsIgnoreCase(wineInfo.arch);
+            boolean result;
+            if (file.isFile()) {
+                result = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, file, containerDir);
+            }
+            else if (arm64ec) {
+                // Fall back to the bundled ARM64EC prefix when a custom install has no
+                // pre-generated pattern. This is enough for a clean new container.
+                result = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, context,
+                        "arm64ec-container_pattern.tzst", containerDir);
+            }
+            else {
+                return false;
+            }
+            if (result && arm64ec) {
+                try {
+                    JSONObject commonDlls = new JSONObject(FileUtils.readString(context, "arm64ec-common_dlls.json"));
+                    File wineRoot = new File(wineInfo.path);
+                    copyCommonDlls(new File(wineRoot, "lib/wine/aarch64-windows"), "system32", commonDlls, containerDir);
+                    copyCommonDlls(new File(wineRoot, "lib/wine/i386-windows"), "syswow64", commonDlls, containerDir);
+                }
+                catch (JSONException e) {
+                    return false;
+                }
+            }
+            return result;
         }
     }
 }

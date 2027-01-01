@@ -3,6 +3,7 @@ package com.winlator.core;
 import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
+import android.util.Log;
 
 import com.winlator.MainActivity;
 import com.winlator.R;
@@ -12,14 +13,27 @@ import com.winlator.xenvironment.RootFS;
 import com.winlator.xenvironment.XEnvironment;
 import com.winlator.xenvironment.components.GuestProgramLauncherComponent;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public abstract class WineInstaller {
+    public static final String ARM64EC_IDENTIFIER = "wine-10.14-arm64ec";
+    public static final String ARM64EC_FULL_VERSION = "10.14-arm64ec";
+    private static final String ARM64EC_WINE_ASSET = "wine/arm64ec-wine-10.14.tzst";
+    private static final String ARM64EC_PATTERN_ASSET = "arm64ec-container_pattern.tzst";
+    private static final String GLIBC_IMAGE_FS_PREFIX = "/data/data/com.winlator.glibc/files/imagefs";
+    private static final String WINLATOR_IMAGE_FS_PREFIX = "/data/data/com.winlator/files/imagefs";
+
     public static void generateWineprefix(WineInfo wineInfo, XEnvironment environment) {
         Activity activity = (Activity)environment.getContext();
         RootFS rootFS = environment.getRootFS();
@@ -155,8 +169,8 @@ public abstract class WineInstaller {
 
         RootFS rootFS = RootFS.find(context);
         File rootDir = rootFS.getRootDir();
-        String wineBinPath = wineBin64.isFile() ? wineBin64.getPath() : wineBin.getPath();
         final String winePath = wineDir.getPath();
+        rootFS.setWinePath(wineDir.getPath());
 
         final AtomicReference<WineInfo> wineInfoRef = new AtomicReference<>();
         final String detectedArch = detectWineArch(wineDir);
@@ -179,7 +193,7 @@ public abstract class WineInstaller {
 
         XEnvironment environment = new XEnvironment(context, rootFS);
         GuestProgramLauncherComponent guestProgramLauncherComponent = new GuestProgramLauncherComponent();
-        guestProgramLauncherComponent.setGuestExecutable(wineBinPath+" --version");
+        guestProgramLauncherComponent.setGuestExecutable("wine --version");
         guestProgramLauncherComponent.setTerminationCallback((status) -> {
             callback.call(wineInfoRef.get());
             ProcessHelper.removeDebugCallback(debugCallback);
@@ -225,5 +239,213 @@ public abstract class WineInstaller {
         }
 
         return wineInfos;
+    }
+
+    public static boolean hasBundledArm64ecWine(Context context) {
+        try {
+            String[] files = context.getAssets().list("wine");
+            if (files != null) {
+                for (String file : files) {
+                    if (file.equals("arm64ec-wine-10.14.tzst")) return true;
+                }
+            }
+        }
+        catch (Exception ignored) {}
+        return false;
+    }
+
+    public static WineInfo getInstalledArm64ecWine(Context context) {
+        File dir = new File(RootFS.find(context).getInstalledWineDir(), ARM64EC_IDENTIFIER);
+        if (new File(dir, "bin/wine").isFile()) {
+            return new WineInfo("wine", "10.14", null, dir.getPath(), "arm64ec");
+        }
+        return null;
+    }
+
+    public static void installBundledArm64ecWineAsync(Context context, Callback<WineInfo> callback) {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            WineInfo wineInfo = installBundledArm64ecWine(context);
+            if (callback != null) callback.call(wineInfo);
+        });
+    }
+
+    private static WineInfo installBundledArm64ecWine(Context context) {
+        RootFS rootFS = RootFS.find(context);
+        File installedWineDir = rootFS.getInstalledWineDir();
+        if (!installedWineDir.isDirectory() && !installedWineDir.mkdirs()) return null;
+
+        File finalDir = new File(installedWineDir, ARM64EC_IDENTIFIER);
+        File pattern = new File(installedWineDir, "container-pattern-"+ARM64EC_FULL_VERSION+".tzst");
+        if (finalDir.isDirectory() && new File(finalDir, "bin/wine").isFile()) {
+            ensureArm64ecPattern(context, pattern);
+            return new WineInfo("wine", "10.14", null, finalDir.getPath(), "arm64ec");
+        }
+
+        File preinstall = new File(installedWineDir, "preinstall");
+        FileUtils.delete(preinstall);
+        File temp = new File(preinstall, "wine");
+        if (!temp.mkdirs()) return null;
+
+        boolean extracted = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, context,
+                ARM64EC_WINE_ASSET, temp);
+        if (!extracted) {
+            FileUtils.delete(preinstall);
+            return null;
+        }
+
+        File wineRoot = new File(temp, "arm64ec-wine");
+        if (!wineRoot.isDirectory()) wineRoot = temp;
+        if (!new File(wineRoot, "bin/wine").isFile()) {
+            FileUtils.delete(preinstall);
+            return null;
+        }
+
+        String rootPath = rootFS.getRootDir().getPath();
+        patchWinePrefixPaths(wineRoot, GLIBC_IMAGE_FS_PREFIX, rootPath);
+        patchWinePrefixPaths(wineRoot, WINLATOR_IMAGE_FS_PREFIX, rootPath);
+        chmodWineTree(wineRoot);
+
+        if (finalDir.exists()) FileUtils.delete(finalDir);
+        if (!wineRoot.renameTo(finalDir)) {
+            if (!FileUtils.copy(wineRoot, finalDir)) {
+                FileUtils.delete(preinstall);
+                return null;
+            }
+        }
+        FileUtils.delete(preinstall);
+
+        if (!ensureArm64ecPattern(context, pattern)) {
+            Log.w("WineInstaller", "ARM64EC container pattern asset is missing");
+        }
+        Log.i("WineInstaller", "Installed bundled ARM64EC Wine to "+finalDir.getAbsolutePath());
+        return new WineInfo("wine", "10.14", null, finalDir.getPath(), "arm64ec");
+    }
+
+    private static boolean ensureArm64ecPattern(Context context, File pattern) {
+        if (pattern.isFile() && pattern.length() > 0) return true;
+        FileUtils.copy(context, ARM64EC_PATTERN_ASSET, pattern);
+        return pattern.isFile() && pattern.length() > 0;
+    }
+
+    /**
+     * The bundled ARM64EC Wine was built for the Winlator-Glibc image path.
+     * Its ELF interpreters, RUNPATH and data paths must point at this app's rootfs.
+     * Replacement is in place and requires the new path to be no longer than
+     * the old one (it is shorter for normal Android app data paths).
+     */
+    private static void patchWinePrefixPaths(File wineRoot, String oldPrefix, String newPrefix) {
+        byte[] oldBytes = oldPrefix.getBytes(StandardCharsets.UTF_8);
+        byte[] newBytes = newPrefix.getBytes(StandardCharsets.UTF_8);
+        if (newBytes.length > oldBytes.length) {
+            Log.w("WineInstaller", "Root path is longer than baked-in path, cannot patch "+oldPrefix);
+            return;
+        }
+        File[] roots = {
+                new File(wineRoot, "bin"),
+                new File(wineRoot, "lib/wine/aarch64-unix")
+        };
+        int patchedFiles = 0;
+        for (File root : roots) {
+            java.util.ArrayList<File> stack = new java.util.ArrayList<>();
+            stack.add(root);
+            while (!stack.isEmpty()) {
+                File current = stack.remove(stack.size()-1);
+                if (current.isDirectory()) {
+                    File[] children = current.listFiles();
+                    if (children != null) for (File child : children) stack.add(child);
+                }
+                else if (current.isFile() && current.length() < 64L*1024*1024) {
+                    try {
+                        byte[] data = readAllBytes(current);
+                        if (indexOf(data, oldBytes, 0) < 0) continue;
+                        if (patchNulTerminatedStrings(data, oldBytes, newBytes)) {
+                            writeAllBytes(current, data);
+                            patchedFiles++;
+                        }
+                    }
+                    catch (IOException e) {
+                        Log.w("WineInstaller", "Could not patch "+current.getAbsolutePath()+": "+e.getMessage());
+                    }
+                }
+            }
+        }
+        Log.i("WineInstaller", "Patched "+patchedFiles+" ARM64EC Wine files ("+oldPrefix+" -> "+newPrefix+")");
+    }
+
+    private static boolean patchNulTerminatedStrings(byte[] data, byte[] oldBytes, byte[] newBytes) {
+        boolean changed = false;
+        int scan = 0;
+        while (true) {
+            int index = indexOf(data, oldBytes, scan);
+            if (index < 0) break;
+            int start = index;
+            while (start > 0 && data[start-1] != 0) start--;
+            int end = index;
+            while (end < data.length && data[end] != 0) end++;
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream(end-start);
+            int position = start;
+            while (position < end) {
+                int next = indexOf(data, oldBytes, position);
+                if (next < 0 || next >= end) {
+                    out.write(data, position, end-position);
+                    break;
+                }
+                out.write(data, position, next-position);
+                out.write(newBytes, 0, newBytes.length);
+                position = next+oldBytes.length;
+            }
+            byte[] value = out.toByteArray();
+            if (value.length <= end-start) {
+                System.arraycopy(value, 0, data, start, value.length);
+                Arrays.fill(data, start+value.length, end, (byte)0);
+                changed = true;
+            }
+            scan = end+1;
+        }
+        return changed;
+    }
+
+    private static int indexOf(byte[] data, byte[] pattern, int from) {
+        outer:
+        for (int i = Math.max(0, from); i <= data.length-pattern.length; i++) {
+            for (int j = 0; j < pattern.length; j++) {
+                if (data[i+j] != pattern[j]) continue outer;
+            }
+            return i;
+        }
+        return -1;
+    }
+
+    private static byte[] readAllBytes(File file) throws IOException {
+        try (FileInputStream input = new FileInputStream(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream((int)file.length());
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) > 0) out.write(buffer, 0, read);
+            return out.toByteArray();
+        }
+    }
+
+    private static void writeAllBytes(File file, byte[] data) throws IOException {
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(data);
+        }
+    }
+
+    private static void chmodWineTree(File dir) {
+        File[] children = dir.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                if (child.isDirectory()) {
+                    FileUtils.chmod(child, 0755);
+                    chmodWineTree(child);
+                }
+                else if (child.isFile()) {
+                    FileUtils.chmod(child, 0755);
+                }
+            }
+        }
+        FileUtils.chmod(dir, 0755);
     }
 }

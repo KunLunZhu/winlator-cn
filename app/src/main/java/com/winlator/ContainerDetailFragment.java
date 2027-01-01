@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -144,6 +145,9 @@ public class ContainerDetailFragment extends Fragment {
         loadScreenOrientationSpinner(view, isEditMode() ? container.getScreenOrientation() : Container.DEFAULT_SCREEN_ORIENTATION);
         final CheckBox cbSwapResolution = view.findViewById(R.id.CBSwapResolution);
         cbSwapResolution.setChecked(isEditMode() ? container.isSwapResolution() : Container.DEFAULT_SWAP_RESOLUTION);
+
+        final CompoundButton cbCopyDrives = view.findViewById(R.id.CBCopyDrives);
+        cbCopyDrives.setChecked(isEditMode() && "1".equals(container.getExtra("copyDrives", "0")));
 
         final String oldGraphicsDriverConfig = isEditMode() ? container.getGraphicsDriverConfig() : "";
         String selectedGraphicsDriver = isEditMode() ? container.getGraphicsDriver() : GraphicsDrivers.getDefaultDriver(context);
@@ -279,6 +283,7 @@ public class ContainerDetailFragment extends Fragment {
 
                     int dinputMapperType = sDInputMapperType.getSelectedItemPosition();
                     container.putExtra("dinputMapperType", dinputMapperType != GamepadHandler.DINPUT_MAPPER_TYPE_STANDARD ? String.valueOf(dinputMapperType) : null);
+                    container.putExtra("copyDrives", cbCopyDrives.isChecked() ? "1" : null);
 
                     container.saveData();
 
@@ -328,6 +333,7 @@ public class ContainerDetailFragment extends Fragment {
 
                             int dinputMapperType = sDInputMapperType.getSelectedItemPosition();
                             container.putExtra("dinputMapperType", dinputMapperType != GamepadHandler.DINPUT_MAPPER_TYPE_STANDARD ? String.valueOf(dinputMapperType) : null);
+                            container.putExtra("copyDrives", cbCopyDrives.isChecked() ? "1" : null);
 
                             container.saveData();
                         }

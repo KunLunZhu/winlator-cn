@@ -495,6 +495,14 @@ public class SettingsFragment extends Fragment {
 
         view.findViewById(R.id.BTInstallWine).setOnClickListener((v) -> selectWineFileForInstall());
         view.findViewById(R.id.BTDownloadWine).setOnClickListener((v) -> downloadWineFromUrl());
+        View btArm64ecWine = view.findViewById(R.id.BTInstallArm64ecWine);
+        if (btArm64ecWine != null) {
+            if (WineInstaller.hasBundledArm64ecWine(context)) {
+                btArm64ecWine.setVisibility(View.VISIBLE);
+                btArm64ecWine.setOnClickListener((v) -> installBundledArm64ecWine(view, sWineVersion));
+            }
+            else btArm64ecWine.setVisibility(View.GONE);
+        }
         view.findViewById(R.id.BTRemoveWine).setOnClickListener((v) -> {
             WineInfo wineInfo = wineInfos.get(sWineVersion.getSelectedItemPosition());
             if (wineInfo != WineInfo.MAIN_WINE_INFO) {
@@ -502,6 +510,24 @@ public class SettingsFragment extends Fragment {
                     removeInstalledWine(wineInfo, () -> loadWineVersionSpinner(view, sWineVersion));
                 });
             }
+        });
+    }
+
+    private void installBundledArm64ecWine(final View view, final Spinner sWineVersion) {
+        final Context context = getContext();
+        final Activity activity = getActivity();
+        if (context == null || activity == null) return;
+        preloaderDialog.show(R.string.installing_arm64ec_wine);
+        WineInstaller.installBundledArm64ecWineAsync(context, (wineInfo) -> {
+            activity.runOnUiThread(() -> {
+                preloaderDialog.close();
+                if (wineInfo == null) {
+                    AppUtils.showToast(context, R.string.unable_to_install_arm64ec_wine);
+                    return;
+                }
+                AppUtils.showToast(context, R.string.arm64ec_wine_installed);
+                if (!isRemoving() && isAdded()) loadWineVersionSpinner(view, sWineVersion);
+            });
         });
     }
 

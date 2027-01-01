@@ -507,6 +507,22 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
                         android:text="@string/add" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        style="@style/IOSSwitch"
+                        android:id="@+id/CBCopyDrives"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/copy_drives" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/copy_drives_hint"
+                        android:textSize="13sp"
+                        android:alpha="0.75" />
                 </LinearLayout>
 
                 <TextView
@@ -598,6 +614,17 @@
                         style="@style/FormLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:text="@string/fex_preset" />
+
+                    <Spinner
+                        style="@style/ComboBox"
+                        android:id="@+id/SFexPreset"
+                        android:layout_width="match_parent" />
+
+                    <TextView
+                        style="@style/FormLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:text="@string/performance_preset" />
 
                     <Spinner
@@ -649,6 +676,22 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="@string/export_compat_profile" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTImportCompat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/import_compat_profile" />
+
+                    <Button
+                        style="@style/ButtonNeutral"
+                        android:id="@+id/BTManageCompat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/manage_compat_profiles" />
                 </LinearLayout>
 
                 <TextView

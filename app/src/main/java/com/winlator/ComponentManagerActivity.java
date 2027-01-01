@@ -31,6 +31,7 @@ import androidx.core.content.res.ResourcesCompat;
 
 import com.winlator.compat.ComponentCatalog;
 import com.winlator.compat.ComponentInstaller;
+import com.winlator.compat.FexCompat;
 import com.winlator.compat.WinComponents;
 import com.winlator.contentdialog.ContentDialog;
 import com.winlator.container.Container;
@@ -251,7 +252,8 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 GeneralComponents.Type.TURNIP,
                 GeneralComponents.Type.DXVK,
                 GeneralComponents.Type.WINED3D,
-                GeneralComponents.Type.VKD3D
+                GeneralComponents.Type.VKD3D,
+                GeneralComponents.Type.FEX
         };
         for (GeneralComponents.Type type : types) llComponents.addView(buildRuntimeRow(type));
 
@@ -311,6 +313,13 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 current = getConfigValue(dxConfig, 1, "version", DefaultVersion.VKD3D);
                 configKey = "dxwrapperConfig"; configIndex = 1;
                 break;
+            case FEX:
+                active = isArm64ecTarget();
+                current = shortcut != null
+                        ? shortcut.getExtra("fexVersion", container.getExtra("fexVersion", DefaultVersion.FEX))
+                        : container.getExtra("fexVersion", DefaultVersion.FEX);
+                configKey = null; configIndex = -1;
+                break;
             default:
                 return row;
         }
@@ -359,6 +368,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
             case DXVK: return "DXVK";
             case WINED3D: return "WineD3D";
             case VKD3D: return "VKD3D";
+            case FEX: return "FEX (ARM64EC)";
             default: return type.name();
         }
     }
@@ -370,6 +380,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
             case DXVK: return R.string.component_runtime_desc_dxvk;
             case WINED3D: return R.string.component_runtime_desc_wined3d;
             case VKD3D: return R.string.component_runtime_desc_vkd3d;
+            case FEX: return R.string.component_runtime_desc_fex;
             default: return R.string.component_runtime_title;
         }
     }
@@ -382,6 +393,17 @@ public class ComponentManagerActivity extends AppCompatActivity {
             }
             else {
                 container.setBox64Version(version);
+                container.saveData();
+            }
+            return;
+        }
+        if (type == GeneralComponents.Type.FEX) {
+            if (shortcut != null) {
+                shortcut.putExtra("fexVersion", version);
+                shortcut.saveData();
+            }
+            else {
+                container.putExtra("fexVersion", version);
                 container.saveData();
             }
             return;
@@ -418,6 +440,13 @@ public class ComponentManagerActivity extends AppCompatActivity {
         String[] parts = (config == null ? "" : config).split("\\|", -1);
         String part = parts.length > index ? parts[index] : "";
         return new KeyValueSet(part).get(key, fallback);
+    }
+
+    private boolean isArm64ecTarget() {
+        String wineVersion = shortcut != null
+                ? shortcut.getExtra("wineVersion", container.getWineVersion())
+                : container.getWineVersion();
+        return FexCompat.isArm64ec(wineVersion);
     }
 
     private static String setConfigValue(String config, int index, String key, String value) {
@@ -505,7 +534,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
             try {
                 String expected = type.name().toLowerCase(Locale.ROOT);
                 String name = displayName == null ? "" : displayName.toLowerCase(Locale.ROOT);
-                Matcher matcher = Pattern.compile("^(box64|turnip|dxvk|vkd3d|wined3d)-([A-Za-z0-9._+\\-]+)\\.tzst$").matcher(name);
+                Matcher matcher = Pattern.compile("^(box64|turnip|dxvk|vkd3d|wined3d|fex)-([A-Za-z0-9._+\\-]+)\\.tzst$").matcher(name);
                 if (!matcher.matches() || !matcher.group(1).equals(expected)) {
                     error = getString(R.string.component_runtime_bad_file);
                 }

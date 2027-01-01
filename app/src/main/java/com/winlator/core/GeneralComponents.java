@@ -28,7 +28,7 @@ public abstract class GeneralComponents {
     private static final String INSTALLABLE_COMPONENTS_URL = "http://cdn4.52emu.cn/wlt/v10/installable_components/%s";
 
     public enum Type {
-        BOX64, TURNIP, DXVK, VKD3D, WINED3D, SOUNDFONT, ADRENOTOOLS_DRIVER;
+        BOX64, TURNIP, DXVK, VKD3D, WINED3D, SOUNDFONT, ADRENOTOOLS_DRIVER, FEX;
 
         private String lowerName() {
             return name().toLowerCase(Locale.ENGLISH);
@@ -50,6 +50,8 @@ public abstract class GeneralComponents {
                     return "SoundFont";
                 case ADRENOTOOLS_DRIVER:
                     return "Adrenotools Driver";
+                case FEX:
+                    return "FEX";
             }
 
             return "";
@@ -67,6 +69,8 @@ public abstract class GeneralComponents {
                     return "dxwrapper";
                 case SOUNDFONT:
                     return "soundfont";
+                case FEX:
+                    return "FEXCore";
             }
 
             return "";
@@ -108,12 +112,15 @@ public abstract class GeneralComponents {
             else if (this == Type.WINED3D || this == Type.DXVK || this == Type.VKD3D) {
                 installMode = InstallMode.BOTH;
             }
+            else if (this == Type.FEX) {
+                installMode = InstallMode.BOTH;
+            }
             else installMode = InstallMode.DOWNLOAD;
             return installMode;
         }
 
         private boolean isVersioned() {
-            return this == BOX64 || this == TURNIP || this == DXVK || this == VKD3D || this == WINED3D;
+            return this == BOX64 || this == TURNIP || this == DXVK || this == VKD3D || this == WINED3D || this == FEX;
         }
     }
 
@@ -138,6 +145,9 @@ public abstract class GeneralComponents {
                 break;
             case SOUNDFONT:
                 items = new String[]{DefaultVersion.SOUNDFONT};
+                break;
+            case FEX:
+                items = new String[]{DefaultVersion.FEX};
                 break;
             case ADRENOTOOLS_DRIVER:
                 items = new String[]{"System"};

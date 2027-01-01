@@ -53,6 +53,8 @@ import com.winlator.core.StringUtils;
 import com.winlator.core.WineInfo;
 import com.winlator.core.WineInstaller;
 import com.winlator.core.WineUtils;
+import com.winlator.fex.FEXPreset;
+import com.winlator.fex.FEXPresetManager;
 import com.winlator.win32.WinVersions;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.InputControlsManager;
@@ -193,6 +195,22 @@ public class ShortcutSettingsDialog extends ContentDialog {
         final Spinner sBox64Preset = findViewById(R.id.SBox64Preset);
         Box64PresetManager.loadSpinner(sBox64Preset, shortcut.getExtra("box64Preset", shortcut.container.getBox64Preset()));
 
+        final Spinner sFexPreset = findViewById(R.id.SFexPreset);
+        ArrayList<FEXPreset> fexPresets = FEXPresetManager.getPresets(context);
+        sFexPreset.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, fexPresets));
+        String selectedFexPreset = FEXPresetManager.getPreset(context,
+                shortcut.getExtra("fexPreset", shortcut.container.getExtra("fexPreset", FEXPreset.DEFAULT))).id;
+        for (int i = 0; i < fexPresets.size(); i++) {
+            if (fexPresets.get(i).id.equals(selectedFexPreset)) {
+                sFexPreset.setSelection(i, false);
+                break;
+            }
+        }
+
+        final CompoundButton cbCopyDrives = findViewById(R.id.CBCopyDrives);
+        cbCopyDrives.setChecked("1".equals(shortcut.getExtra("copyDrives",
+                shortcut.container.getExtra("copyDrives", "0"))));
+
         final Spinner sGraphicsCompat = findViewById(R.id.SGraphicsCompat);
         String graphicsCompatExtra = shortcut.getExtra("graphicsCompat", "");
         int graphicsCompatPos = 0;
@@ -249,6 +267,63 @@ public class ShortcutSettingsDialog extends ContentDialog {
                 final EngineDetector.Info engine = EngineDetector.detect(exportContainer, exportShortcut.path);
                 handler.post(() -> CompatLibrary.exportAndShare(exportContext, exportContainer,
                         ProfileTarget.forShortcut(exportShortcut), engine));
+            });
+        });
+
+        findViewById(R.id.BTImportCompat).setOnClickListener((v) -> {
+            MainActivity activity = context instanceof MainActivity ? (MainActivity)context : null;
+            if (activity == null) return;
+            activity.setOpenFileCallback((uri) -> {
+                final Context importContext = context;
+                final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    CompatLibrary.ImportResult result = CompatLibrary.importFromUri(importContext, uri);
+                    handler.post(() -> {
+                        if (result.error != null) {
+                            AppUtils.showToast(importContext, result.error);
+                            return;
+                        }
+                        StringBuilder titles = new StringBuilder();
+                        for (int i = 0; i < result.titles.size() && i < 3; i++) {
+                            if (titles.length() > 0) titles.append(", ");
+                            titles.append(result.titles.get(i));
+                        }
+                        if (result.titles.size() > 3) titles.append("…");
+                        String message = importContext.getString(R.string.compat_import_success, result.total(), titles.toString());
+                        if (result.droppedSettings > 0) {
+                            message += "\n"+importContext.getString(R.string.compat_import_overrides_dropped, result.droppedSettings);
+                        }
+                        AppUtils.showToast(importContext, message);
+                    });
+                });
+            });
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            activity.startActivityForResult(intent, MainActivity.OPEN_FILE_REQUEST_CODE);
+        });
+
+        findViewById(R.id.BTManageCompat).setOnClickListener((v) -> {
+            ArrayList<CompatLibrary.Profile> profiles = CompatLibrary.loadUserProfiles(context);
+            if (profiles.isEmpty()) {
+                AppUtils.showToast(context, R.string.compat_manage_empty);
+                return;
+            }
+            String[] items = new String[profiles.size()];
+            for (int i = 0; i < profiles.size(); i++) {
+                items[i] = profiles.get(i).title+" · "+profiles.get(i).id;
+            }
+            ContentDialog.showSelectionList(context, R.string.compat_manage_title, items, false, (positions) -> {
+                if (positions.isEmpty()) return;
+                CompatLibrary.Profile profile = profiles.get(positions.get(0));
+                ContentDialog dialog = new ContentDialog(context);
+                dialog.setMessage(context.getString(R.string.compat_delete_confirm, profile.title));
+                dialog.setOnConfirmCallback(() -> {
+                    if (CompatLibrary.removeUserProfile(context, profile.id)) {
+                        AppUtils.showToast(context, R.string.compat_delete_done);
+                    }
+                });
+                dialog.show();
             });
         });
 
@@ -413,6 +488,13 @@ public class ShortcutSettingsDialog extends ContentDialog {
                     graphicsCompatPosition == 4 ? "dgvoodoo" : null;
             shortcut.putExtra("graphicsCompat", graphicsCompat);
             shortcut.putExtra("box64Dynacache", cbBox64Dynacache.isChecked() ? "1" : null);
+
+            String fexPreset = ((FEXPreset)sFexPreset.getSelectedItem()).id;
+            String containerFexPreset = shortcut.container.getExtra("fexPreset", FEXPreset.DEFAULT);
+            shortcut.putExtra("fexPreset", fexPreset.equals(containerFexPreset) ? null : fexPreset);
+            boolean containerCopyDrives = "1".equals(shortcut.container.getExtra("copyDrives", "0"));
+            shortcut.putExtra("copyDrives", cbCopyDrives.isChecked() == containerCopyDrives ? null
+                    : (cbCopyDrives.isChecked() ? "1" : "0"));
 
             String savedCpuList = cpuListGame.getCheckedCPUListAsString();
             String containerCpuList = shortcut.container.getCPUList(true);

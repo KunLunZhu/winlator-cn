@@ -15,6 +15,8 @@ import com.winlator.core.FileUtils;
 import com.winlator.core.GeneralComponents;
 import com.winlator.core.LocaleHelper;
 import com.winlator.core.ProcessHelper;
+import com.winlator.fex.FEXPreset;
+import com.winlator.fex.FEXPresetManager;
 import com.winlator.widget.LogView;
 import com.winlator.xconnector.UnixSocketConfig;
 import com.winlator.xenvironment.EnvironmentComponent;
@@ -29,6 +31,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
     private EnvVars envVars;
     private String box64Preset = Box64Preset.CONSERVATIVE;
     private String box64Version = DefaultVersion.BOX64;
+    private String fexPreset = FEXPreset.DEFAULT;
     private Callback<Integer> terminationCallback;
     private static final Object lock = new Object();
 
@@ -92,15 +95,20 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         this.box64Version = box64Version;
     }
 
+    public void setFexPreset(String fexPreset) {
+        this.fexPreset = fexPreset == null || fexPreset.isEmpty() ? FEXPreset.DEFAULT : fexPreset;
+    }
+
     private int execGuestProgram() {
         RootFS rootFS = environment.getRootFS();
         File rootDir = rootFS.getRootDir();
         
         String winePath = rootFS.getWinePath();
-        boolean isArm64ec = winePath != null ? winePath.contains("arm64ec") : false;
+        boolean isArm64ec = winePath != null && winePath.toLowerCase(java.util.Locale.ROOT).contains("arm64ec");
 
         EnvVars envVars = new EnvVars();
-        addBox64EnvVars(envVars);
+        if (isArm64ec) addFEXEnvVars(envVars);
+        else addBox64EnvVars(envVars);
         LocaleHelper.setEnvVars(envVars);
 
         envVars.put("HOME", rootDir+RootFS.HOME_PATH);
@@ -109,8 +117,10 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         envVars.put("DISPLAY", ":0");
         envVars.put("PATH", rootDir+rootFS.getWinePath()+"/bin:"+rootDir+"/usr/local/bin:"+rootDir+"/usr/bin");
         if (isArm64ec) {
-            envVars.put("LD_LIBRARY_PATH", rootDir + winePath + "/lib/wine/aarch64-unix:" + rootDir + "/usr/lib");
-            envVars.put("HODLL", "libwow64fex.dll");
+            envVars.put("LD_LIBRARY_PATH", rootDir + winePath + "/lib/wine/aarch64-unix:" +
+                    rootDir + winePath + "/lib:" + rootFS.getLibDir().getPath());
+            envVars.put("WINEDLLPATH", rootDir + winePath + "/lib/wine");
+            if (!envVars.has("HODLL")) envVars.put("HODLL", "libwow64fex.dll");
         } else {
             envVars.put("LD_LIBRARY_PATH", rootFS.getLibDir().getPath());
         }
@@ -125,7 +135,23 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
 
         String command;
         if (isArm64ec) {
-            command = rootDir + winePath + "/bin/" + guestExecutable;
+            // Directly executing the compiled-in interpreter path does not work for
+            // app-data binaries, so always go through the rootfs glibc loader.
+            String loader = rootDir + "/usr/lib/ld-linux-aarch64.so.1";
+            String wineBinary = rootDir + winePath + "/bin/wine";
+            String guest = guestExecutable == null ? "" : guestExecutable.trim();
+            if (guest.startsWith("wine ")) {
+                command = loader + " " + wineBinary + " " + guest.substring(5).trim();
+            }
+            else if (guest.startsWith("/")) {
+                command = loader + " " + guest;
+            }
+            else if (guest.isEmpty() || guest.equals("wine")) {
+                command = loader + " " + wineBinary;
+            }
+            else {
+                command = loader + " " + rootDir + winePath + "/bin/" + guest;
+            }
         } else {
             command = rootDir + "/usr/local/bin/box64 " + rootDir + winePath + "/bin/" + guestExecutable;
         }
@@ -193,6 +219,11 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
 
         File box64RCFile = new File(rootFS.getRootDir(), "/etc/config.box64rc");
         envVars.put("BOX64_RCFILE", box64RCFile.getPath());
+    }
+
+    private void addFEXEnvVars(EnvVars envVars) {
+        Context context = environment.getContext();
+        envVars.putAll(FEXPresetManager.getEnvVars(context, fexPreset));
     }
 
     @Override

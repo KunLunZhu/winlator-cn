@@ -80,6 +80,9 @@ public abstract class GameProfile {
         target.putExtra("cpuList", launchArgs.getExtra("cpuList", container.getCPUList()));
         target.putExtra("cpuListWoW64", launchArgs.getExtra("cpuListWoW64", container.getCPUListWoW64()));
         target.putExtra("pathCompat", nonEmpty(launchArgs.getExtra("pathCompat", "")));
+        target.putExtra("copyDrives", nonEmpty(launchArgs.getExtra("copyDrives", container.getExtra("copyDrives", ""))));
+        target.putExtra("fexVersion", nonEmpty(launchArgs.getExtra("fexVersion", container.getExtra("fexVersion", ""))));
+        target.putExtra("fexPreset", nonEmpty(launchArgs.getExtra("fexPreset", container.getExtra("fexPreset", ""))));
         target.putExtra("profileCaptured", "1");
         target.save();
         return true;

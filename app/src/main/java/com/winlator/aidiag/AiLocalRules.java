@@ -122,6 +122,13 @@ public abstract class AiLocalRules {
                 rules.add(zh ? "Box64 报告段错误/崩溃，可尝试 Box64 稳定预设或关闭动态重编译"
                         : "Box64 reported a segfault/crash; try the Box64 stability preset or disabling dynarec");
             }
+            if ((lowerLogs.contains("libwow64fex") || lowerLogs.contains("libarm64ecfex") ||
+                    lowerLogs.contains("starting fex")) &&
+                    (lowerLogs.contains("failed") || lowerLogs.contains("could not") ||
+                            lowerLogs.contains("c0000135") || lowerLogs.contains("segfault") ||
+                            lowerLogs.contains("segmentation"))) {
+                rules.add(context.getString(R.string.ai_hint_fex));
+            }
             if (lowerLogs.contains("d3d12") && (lowerLogs.contains("fail") || lowerLogs.contains("error")) ||
                     lowerLogs.contains("vkd3d") && (lowerLogs.contains("err:") || lowerLogs.contains("failed"))) {
                 rules.add(zh ? "Direct3D 12 / VKD3D 出现错误，可检查 VKD3D 版本与图形驱动"

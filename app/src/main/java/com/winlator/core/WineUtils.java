@@ -1,6 +1,7 @@
 package com.winlator.core;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.winlator.container.Container;
 import com.winlator.container.Drive;
@@ -21,6 +22,10 @@ import java.util.Locale;
 
 public abstract class WineUtils {
     public static void createDosdevicesSymlinks(Container container, boolean addDriveCDRom) {
+        createDosdevicesSymlinks(container, addDriveCDRom, false);
+    }
+
+    public static void createDosdevicesSymlinks(Container container, boolean addDriveCDRom, boolean copyDrives) {
         File rootDir = container.getRootDir();
         String dosdevicesPath = (new File(rootDir, ".wine/dosdevices")).getPath();
         File[] files = (new File(dosdevicesPath)).listFiles();
@@ -41,6 +46,7 @@ public abstract class WineUtils {
             FileUtils.symlink("../drive_x", dosdevicesPath+"/x:");
         }
 
+        java.util.HashSet<String> copiedLetters = new java.util.HashSet<>();
         for (Drive drive : container.drivesIterator()) {
             File linkTarget = new File(drive.path);
             String path = linkTarget.getAbsolutePath();
@@ -48,8 +54,112 @@ public abstract class WineUtils {
                 linkTarget.mkdirs();
                 FileUtils.chmod(linkTarget, 0771);
             }
-            FileUtils.symlink(path, dosdevicesPath+"/"+drive.letter.toLowerCase(Locale.ENGLISH)+":");
+            String letter = drive.letter.toLowerCase(Locale.ENGLISH);
+            File copyDir = new File(rootDir, ".wine/drive_"+letter);
+            if (copyDrives && linkTarget.isDirectory() && !isInsideContainer(container, linkTarget)) {
+                if (syncDriveCopy(linkTarget, copyDir)) {
+                    copiedLetters.add(letter);
+                    FileUtils.symlink("../drive_"+letter, dosdevicesPath+"/"+letter+":");
+                    continue;
+                }
+                Log.w("DriveCopy", "Could not copy external drive "+path+", using symlink");
+            }
+            removeDriveCopy(copyDir);
+            FileUtils.symlink(path, dosdevicesPath+"/"+letter+":");
         }
+        removeObsoleteDriveCopies(rootDir, copiedLetters);
+    }
+
+    private static final String DRIVE_COPY_MARKER = ".winlator-drive-copy";
+
+    private static boolean isInsideContainer(Container container, File file) {
+        try {
+            String root = container.getRootDir().getCanonicalPath();
+            String path = file.getCanonicalPath();
+            return path.equals(root) || path.startsWith(root+File.separator);
+        }
+        catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static void removeDriveCopy(File copyDir) {
+        if (copyDir == null || !copyDir.isDirectory()) return;
+        if (new File(copyDir, DRIVE_COPY_MARKER).isFile()) {
+            FileUtils.delete(copyDir);
+            Log.i("DriveCopy", "Removed copied drive "+copyDir.getName());
+        }
+    }
+
+    private static void removeObsoleteDriveCopies(File rootDir, java.util.Set<String> activeLetters) {
+        File wineDir = new File(rootDir, ".wine");
+        File[] children = wineDir.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            String name = child.getName();
+            if (!name.matches("drive_[a-z]") || !child.isDirectory()) continue;
+            String letter = name.substring(6);
+            if (letter.equals("c") || letter.equals("x") || activeLetters.contains(letter)) continue;
+            removeDriveCopy(child);
+        }
+    }
+
+    private static boolean syncDriveCopy(File source, File dest) {
+        String sourcePath;
+        try {
+            sourcePath = source.getCanonicalPath();
+        }
+        catch (IOException e) {
+            sourcePath = source.getAbsolutePath();
+        }
+        File marker = new File(dest, DRIVE_COPY_MARKER);
+        boolean fullCopy = !marker.isFile() || !sourcePath.equals(FileUtils.readString(marker));
+        if (fullCopy) {
+            if (dest.isDirectory()) FileUtils.delete(dest);
+            if (!dest.mkdirs()) return false;
+        }
+        int[] counters = {0};
+        if (!syncDirectory(source, dest, true, counters)) return false;
+        FileUtils.writeString(marker, sourcePath);
+        Log.i("DriveCopy", (fullCopy ? "Copied " : "Synced ") + sourcePath + " -> " + dest.getName() +
+                " (" + counters[0] + " files)");
+        return true;
+    }
+
+    private static boolean syncDirectory(File source, File dest, boolean root, int[] counters) {
+        if (FileUtils.isSymlink(source)) return true;
+        if (source.isDirectory()) {
+            if (!dest.isDirectory() && !dest.mkdirs()) return false;
+            String[] names = source.list();
+            if (names == null) return true;
+            for (String name : names) {
+                if (!syncDirectory(new File(source, name), new File(dest, name), false, counters)) return false;
+            }
+            if (root) {
+                String[] existing = dest.list();
+                if (existing != null) {
+                    for (String name : existing) {
+                        if (name.equals(DRIVE_COPY_MARKER)) continue;
+                        if (!new File(source, name).exists() && !FileUtils.isSymlink(new File(source, name))) {
+                            FileUtils.delete(new File(dest, name));
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+        if (source.isFile()) {
+            boolean needsCopy = !dest.isFile() || dest.length() != source.length() ||
+                    dest.lastModified() != source.lastModified();
+            if (needsCopy) {
+                File parent = dest.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs()) return false;
+                if (!FileUtils.copy(source, dest)) return false;
+                counters[0]++;
+            }
+            dest.setLastModified(source.lastModified());
+        }
+        return true;
     }
 
     public static void setSystemFont(WineRegistryEditor userRegistry, String faceName) {

@@ -7,6 +7,7 @@ import com.winlator.core.GeneralComponents;
 import com.winlator.core.LaunchPathResolver;
 import com.winlator.core.WineInfo;
 import com.winlator.core.WineInstaller;
+import com.winlator.fex.FEXPresetManager;
 import com.winlator.win32.WinVersions;
 import com.winlator.xserver.ScreenInfo;
 
@@ -40,7 +41,7 @@ public class LaunchArgs {
         "controlsProfile", "dinputMapperType",
         "forceFullscreen", "toggleFullscreen",
         "graphicsCompat", "box64Dynacache", "pathCompat", "encodingAuto",
-        "cpuList", "cpuListWoW64"
+        "cpuList", "cpuListWoW64", "copyDrives", "fexVersion", "fexPreset"
     ));
 
     private final JSONObject overrides;
@@ -230,6 +231,16 @@ public class LaunchArgs {
                        GeneralComponents.getInstalledComponentNames(GeneralComponents.Type.BOX64, context).contains(value) ? value : null;
             case "box64Preset":
                 return Box64PresetManager.getPreset(context, value) != null ? value : null;
+            case "fexVersion": {
+                if (value.isEmpty()) return value;
+                if (GeneralComponents.isBuiltinComponent(GeneralComponents.Type.FEX, value) ||
+                        GeneralComponents.getInstalledComponentNames(GeneralComponents.Type.FEX, context).contains(value)) {
+                    return value;
+                }
+                return null;
+            }
+            case "fexPreset":
+                return FEXPresetManager.getPreset(context, value) != null ? value : null;
             case "controlsProfile":
                 try {
                     return String.valueOf(Integer.parseInt(value));
@@ -251,6 +262,7 @@ public class LaunchArgs {
             case "box64Dynacache":
             case "pathCompat":
             case "encodingAuto":
+            case "copyDrives":
                 return bool(value, "1", "0");
             case "cpuList":
             case "cpuListWoW64":

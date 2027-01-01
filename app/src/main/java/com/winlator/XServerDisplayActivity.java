@@ -35,6 +35,7 @@ import com.winlator.aidiag.AiDiagnosisDialog;
 import com.winlator.compat.CompatLibrary;
 import com.winlator.compat.DirectProfile;
 import com.winlator.compat.EngineDetector;
+import com.winlator.compat.FexCompat;
 import com.winlator.compat.GameCompat;
 import com.winlator.compat.GraphicsCheck;
 import com.winlator.compat.ProfileTarget;
@@ -77,6 +78,7 @@ import com.winlator.core.WineRegistryEditor;
 import com.winlator.core.WineStartMenuCreator;
 import com.winlator.core.WineThemeManager;
 import com.winlator.core.WineUtils;
+import com.winlator.fex.FEXPreset;
 import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.ExternalController;
 import com.winlator.inputcontrols.InputControlsManager;
@@ -147,6 +149,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     private ScreenInfo screenInfo = new ScreenInfo(Container.DEFAULT_SCREEN_SIZE);
     private String screenOrientation = Container.DEFAULT_SCREEN_ORIENTATION;
     private boolean swapResolution = Container.DEFAULT_SWAP_RESOLUTION;
+    private boolean copyDrives;
     private KeyValueSet[] dxwrapperConfig;
     private KeyValueSet[] graphicsDriverConfig = {new KeyValueSet(), new KeyValueSet()};
     private KeyValueSet audioDriverConfig;
@@ -263,6 +266,7 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
             // drives 覆盖只影响本次会话（save=true 时由 ExternalLaunchActivity 落盘）
             String launchDrives = launchArgs.getExtra("drives", "");
             if (!launchDrives.isEmpty()) container.setTransientDrives(launchDrives);
+            copyDrives = "1".equals(launchArgs.getExtra("copyDrives", container.getExtra("copyDrives", "0")));
 
             String graphicsDriver = container.getGraphicsDriver();
             audioDriver = container.getAudioDriver();
@@ -402,9 +406,15 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
     }
 
     private void startSessionAsync() {
-        if (compatResult != null && !compatResult.warnings.isEmpty()) {
+        ArrayList<String> startupWarnings = new ArrayList<>();
+        if (compatResult != null) startupWarnings.addAll(compatResult.warnings);
+        if (!isGenerateWineprefix() && container != null && wineInfo != null && FexCompat.isArm64ec(wineInfo)) {
+            startupWarnings.addAll(FexCompat.check(this, container, wineInfo,
+                    FexCompat.resolveVersion(container, launchArgs, shortcut)));
+        }
+        if (!startupWarnings.isEmpty()) {
             StringBuilder text = new StringBuilder();
-            for (String warning : compatResult.warnings) {
+            for (String warning : startupWarnings) {
                 if (text.length() > 0) text.append('\n');
                 text.append(warning);
             }
@@ -727,7 +737,11 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         }
 
         WineStartMenuCreator.create(this, container);
-        WineUtils.createDosdevicesSymlinks(container, true);
+        WineUtils.createDosdevicesSymlinks(container, true, copyDrives);
+        if (wineInfo != null && FexCompat.isArm64ec(wineInfo)) {
+            String fexError = FexCompat.prepare(this, container, launchArgs, shortcut, wineInfo);
+            if (fexError != null) runOnUiThread(() -> AppUtils.showToast(this, fexError));
+        }
 
         String startupSelection = String.valueOf(container.getStartupSelection());
         if (!startupSelection.equals(container.getExtra("startupSelection")) || wineprefixWasUpdated) {
@@ -807,6 +821,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
             guestProgramLauncherComponent.setBox64Preset(launchArgs != null ? launchArgs.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset());
             guestProgramLauncherComponent.setBox64Version(launchArgs != null ? launchArgs.getExtra("box64Version", container.getBox64Version()) : container.getBox64Version());
+            guestProgramLauncherComponent.setFexPreset(launchArgs != null
+                    ? launchArgs.getExtra("fexPreset", container.getExtra("fexPreset", FEXPreset.DEFAULT))
+                    : container.getExtra("fexPreset", FEXPreset.DEFAULT));
         }
 
         environment = new XEnvironment(this, rootFS);

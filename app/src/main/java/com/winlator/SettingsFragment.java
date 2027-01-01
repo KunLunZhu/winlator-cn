@@ -550,14 +550,15 @@ public class SettingsFragment extends Fragment {
             });
         }
         else {
-            WineInstaller.prepareBundledX86WineAsync(context, wine, (wineInfo) -> {
+            WineInstaller.installBundledX86WineAsync(context, wine, (wineInfo) -> {
                 activity.runOnUiThread(() -> {
                     preloaderDialog.close();
                     if (wineInfo == null) {
                         AppUtils.showToast(context, R.string.unable_to_install_bundled_wine);
                         return;
                     }
-                    if (!isRemoving() && isAdded()) installWine(wineInfo);
+                    AppUtils.showToast(context, context.getString(R.string.bundled_wine_installed, wine.label));
+                    if (!isRemoving() && isAdded()) loadWineVersionSpinner(view, sWineVersion);
                 });
             });
         }

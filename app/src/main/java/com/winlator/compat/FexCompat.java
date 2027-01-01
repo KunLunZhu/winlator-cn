@@ -92,10 +92,11 @@ public abstract class FexCompat {
         File system32 = new File(windowsDir, "system32");
         File wow = new File(system32, DLL_WOW64);
         File arm = new File(system32, DLL_ARM64EC);
-        File marker = new File(windowsDir, ".winlator-fex-"+version);
+        File marker = new File(windowsDir, ".winlator-fex");
 
         File installed = getInstalledArchive(context, version);
-        if (!force && marker.isFile() && wow.isFile() && arm.isFile() && marker.lastModified() >= installed.lastModified()) {
+        if (!force && marker.isFile() && wow.isFile() && arm.isFile() &&
+                version.equals(FileUtils.readString(marker).trim())) {
             return true;
         }
 

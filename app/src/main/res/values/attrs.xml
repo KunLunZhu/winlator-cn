@@ -29,6 +29,10 @@
     <attr name="colorNeutralEnd" format="color" />
     <attr name="colorIconButtonStart" format="color" />
     <attr name="colorIconButtonEnd" format="color" />
+    <attr name="colorPopupStart" format="color" />
+    <attr name="colorPopupEnd" format="color" />
+    <attr name="colorPopupBorder" format="color" />
+    <attr name="colorPopupHighlight" format="color" />
     <attr name="toolboxBackground" format="reference" />
     <attr name="preloaderBackground" format="reference" />
     <attr name="progressBarIndeterminateImage" format="reference" />

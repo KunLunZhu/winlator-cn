@@ -135,7 +135,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
         }
 
         findViewById(R.id.BTInstallOffline).setOnClickListener(v -> {
-            PopupMenu menu = new PopupMenu(this, v);
+            PopupMenu menu = AppUtils.createPopupMenu(this, v);
             menu.getMenu().add(0, 1, 0, R.string.component_install_choose_file);
             menu.getMenu().add(0, 2, 0, R.string.component_install_enter_path);
             menu.setOnMenuItemClickListener(item -> {
@@ -143,7 +143,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
                 else promptPackagePath();
                 return true;
             });
-            menu.show();
+            AppUtils.showPopupMenu(menu, v);
         });
         rebuild();
     }

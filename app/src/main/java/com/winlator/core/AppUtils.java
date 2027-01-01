@@ -26,6 +26,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -227,6 +228,20 @@ public abstract class AppUtils {
         popupWindow.setFocusable(true);
         popupWindow.update();
         return popupWindow;
+    }
+
+    public static PopupMenu createPopupMenu(Context context, View anchorView) {
+        PopupMenu popupMenu = new PopupMenu(context, anchorView, Gravity.END);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) popupMenu.setForceShowIcon(true);
+        return popupMenu;
+    }
+
+    public static void showPopupMenu(PopupMenu popupMenu, View anchorView) {
+        int[] location = new int[2];
+        anchorView.getLocationOnScreen(location);
+        int centerX = location[0] + anchorView.getWidth() / 2;
+        popupMenu.setGravity(centerX < getScreenWidth() / 2 ? Gravity.START : Gravity.END);
+        popupMenu.show();
     }
 
     public static void showHelpBox(Context context, View anchor, int textResId) {

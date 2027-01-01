@@ -77,8 +77,8 @@ public class TaskManagerDialog extends ContentDialog implements OnGetProcessInfo
         private void setPopupMenuItems(final ArrayList<String> items) {
             if (popupMenu == null) {
                 View menuButton = view.findViewById(R.id.BTMenu);
-                popupMenu = new PopupMenu(view.getContext(), menuButton);
-                menuButton.setOnClickListener((v) -> popupMenu.show());
+                popupMenu = AppUtils.createPopupMenu(view.getContext(), menuButton);
+                menuButton.setOnClickListener((v) -> AppUtils.showPopupMenu(popupMenu, menuButton));
                 menuButton.setVisibility(View.VISIBLE);
             }
 
@@ -204,8 +204,7 @@ public class TaskManagerDialog extends ContentDialog implements OnGetProcessInfo
     }
 
     private void showListItemMenu(final View anchorView, final ProcessInfo processInfo) {
-        PopupMenu listItemMenu = new PopupMenu(activity, anchorView);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listItemMenu.setForceShowIcon(true);
+        PopupMenu listItemMenu = AppUtils.createPopupMenu(activity, anchorView);
 
         listItemMenu.inflate(R.menu.process_popup_menu);
         listItemMenu.setOnMenuItemClickListener((menuItem) -> {
@@ -227,7 +226,7 @@ public class TaskManagerDialog extends ContentDialog implements OnGetProcessInfo
             }
             return true;
         });
-        listItemMenu.show();
+        AppUtils.showPopupMenu(listItemMenu, anchorView);
     }
 
     private void showProcessorAffinityDialog(final ProcessInfo processInfo) {

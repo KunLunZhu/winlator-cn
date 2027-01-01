@@ -1057,9 +1057,8 @@ public class ContainersFragment extends Fragment {
 
         private void showListItemMenu(View anchorView, Container container) {
             MainActivity activity = (MainActivity)getActivity();
-            PopupMenu listItemMenu = new PopupMenu(activity, anchorView);
+            PopupMenu listItemMenu = AppUtils.createPopupMenu(activity, anchorView);
             listItemMenu.inflate(R.menu.container_popup_menu);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listItemMenu.setForceShowIcon(true);
 
             listItemMenu.setOnMenuItemClickListener((menuItem) -> {
                 switch (menuItem.getItemId()) {
@@ -1102,7 +1101,7 @@ public class ContainersFragment extends Fragment {
                 }
                 return true;
             });
-            listItemMenu.show();
+            AppUtils.showPopupMenu(listItemMenu, anchorView);
         }
 
         private void runContainer(Container container) {

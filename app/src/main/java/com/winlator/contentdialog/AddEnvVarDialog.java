@@ -6,6 +6,7 @@ import android.widget.EditText;
 import android.widget.PopupMenu;
 
 import com.winlator.R;
+import com.winlator.core.AppUtils;
 import com.winlator.widget.EnvVarsView;
 
 public class AddEnvVarDialog extends ContentDialog {
@@ -18,7 +19,7 @@ public class AddEnvVarDialog extends ContentDialog {
         setIcon(R.drawable.icon_env_var);
 
         findViewById(R.id.BTMenu).setOnClickListener((v) -> {
-            PopupMenu popupMenu = new PopupMenu(context, v);
+            PopupMenu popupMenu = AppUtils.createPopupMenu(context, v);
             Menu menu = popupMenu.getMenu();
             for (String[] knownEnvVar : EnvVarsView.knownEnvVars) menu.add(knownEnvVar[0]);
 
@@ -26,7 +27,7 @@ public class AddEnvVarDialog extends ContentDialog {
                 etName.setText(menuItem.getTitle());
                 return true;
             });
-            popupMenu.show();
+            AppUtils.showPopupMenu(popupMenu, v);
         });
 
         setOnConfirmCallback(() -> {

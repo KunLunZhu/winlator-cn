@@ -379,8 +379,7 @@ public abstract class GeneralComponents {
                     openFileForInstall((MainActivity)context, type, spinner, defaultItem);
                     break;
                 case BOTH:
-                    PopupMenu popupMenu = new PopupMenu(context, v);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) popupMenu.setForceShowIcon(true);
+                    PopupMenu popupMenu = AppUtils.createPopupMenu(context, v);
                     popupMenu.inflate(R.menu.open_file_popup_menu);
                     popupMenu.setOnMenuItemClickListener((menuItem) -> {
                         int itemId = menuItem.getItemId();
@@ -392,7 +391,7 @@ public abstract class GeneralComponents {
                         }
                         return true;
                     });
-                    popupMenu.show();
+                    AppUtils.showPopupMenu(popupMenu, v);
                     break;
             }
         });

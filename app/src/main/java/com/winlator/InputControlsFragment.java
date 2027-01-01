@@ -239,8 +239,7 @@ public class InputControlsFragment extends Fragment {
         });
 
         view.findViewById(R.id.BTImportProfile).setOnClickListener((v) -> {
-            PopupMenu popupMenu = new PopupMenu(context, v);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) popupMenu.setForceShowIcon(true);
+            PopupMenu popupMenu = AppUtils.createPopupMenu(context, v);
             popupMenu.inflate(R.menu.open_file_popup_menu);
             popupMenu.setOnMenuItemClickListener((menuItem) -> {
                 int itemId = menuItem.getItemId();
@@ -252,7 +251,7 @@ public class InputControlsFragment extends Fragment {
                 }
                 return true;
             });
-            popupMenu.show();
+            AppUtils.showPopupMenu(popupMenu, v);
         });
 
         view.findViewById(R.id.BTExportProfile).setOnClickListener((v) -> {

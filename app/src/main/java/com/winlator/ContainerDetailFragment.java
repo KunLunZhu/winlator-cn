@@ -603,8 +603,7 @@ public class ContainerDetailFragment extends Fragment {
         final FragmentActivity activity = getActivity();
         final Fragment $this = ContainerDetailFragment.this;
 
-        PopupMenu popupMenu = new PopupMenu(activity, anchorView);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) popupMenu.setForceShowIcon(true);
+        PopupMenu popupMenu = AppUtils.createPopupMenu(activity, anchorView);
         popupMenu.inflate(R.menu.drive_search_popup_menu);
         Menu menu = popupMenu.getMenu();
         SubMenu subMenu = menu.findItem(R.id.menu_item_locations).getSubMenu();
@@ -647,7 +646,7 @@ public class ContainerDetailFragment extends Fragment {
             return true;
         });
 
-        popupMenu.show();
+        AppUtils.showPopupMenu(popupMenu, anchorView);
     }
 
     private void loadWineVersionSpinner(final View view, Spinner sWineVersion, final ArrayList<WineInfo> wineInfos) {

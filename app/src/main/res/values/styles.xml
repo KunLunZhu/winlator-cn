@@ -22,6 +22,7 @@
         <item name="android:toolbarStyle">@style/Toolbar</item>
         <item name="toolbarStyle">@style/Toolbar</item>
         <item name="android:spinnerDropDownItemStyle">@style/SpinnerDropDownItem</item>
+        <item name="android:spinnerStyle">@style/IOSSpinner</item>
         <item name="android:statusBarColor">?attr/colorNavBar</item>
         <item name="android:navigationBarColor">?attr/colorPrimarySurface</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -66,6 +67,10 @@
         <item name="colorNeutralEnd">#E7E7EE</item>
         <item name="colorIconButtonStart">#FFFFFF</item>
         <item name="colorIconButtonEnd">#E8E8EF</item>
+        <item name="colorPopupStart">#FFFFFF</item>
+        <item name="colorPopupEnd">#E6E6EE</item>
+        <item name="colorPopupBorder">#C6C6D1</item>
+        <item name="colorPopupHighlight">#CCFFFFFF</item>
         <item name="popupMenuBackground">@drawable/ios_popup_background</item>
         <item name="toolboxBackground">@drawable/ios_toolbox_background</item>
         <item name="panelBackground">@drawable/ios_panel_background</item>
@@ -109,6 +114,10 @@
         <item name="colorNeutralEnd">#28282D</item>
         <item name="colorIconButtonStart">#3A3A41</item>
         <item name="colorIconButtonEnd">#25252A</item>
+        <item name="colorPopupStart">#3B3B43</item>
+        <item name="colorPopupEnd">#202025</item>
+        <item name="colorPopupBorder">#55555F</item>
+        <item name="colorPopupHighlight">#33FFFFFF</item>
         <item name="popupMenuBackground">@drawable/ios_popup_background</item>
         <item name="toolboxBackground">@drawable/ios_toolbox_background</item>
         <item name="panelBackground">@drawable/ios_panel_background</item>
@@ -180,16 +189,28 @@
         <item name="android:minHeight">44dp</item>
         <item name="android:fontFamily">@font/noto_sans_sc</item>
     </style>
+    <style name="IOSSpinner" parent="@android:style/Widget.Material.Spinner">
+        <item name="android:popupBackground">?attr/popupMenuBackground</item>
+        <item name="android:popupElevation">10dp</item>
+        <item name="android:dropDownVerticalOffset">8dp</item>
+        <item name="android:overlapAnchor">false</item>
+    </style>
     <style name="ListPopupWindow" parent="@android:style/Widget.ListPopupWindow">
         <item name="android:popupBackground">?attr/popupMenuBackground</item>
         <item name="android:dropDownHorizontalOffset">-4dp</item>
+        <item name="android:dropDownVerticalOffset">8dp</item>
+        <item name="android:popupElevation">10dp</item>
     </style>
     <style name="PopupWindow" parent="@android:style/Widget.PopupWindow">
         <item name="android:popupBackground">?attr/popupMenuBackground</item>
         <item name="android:dropDownHorizontalOffset">-4dp</item>
+        <item name="android:popupElevation">10dp</item>
     </style>
     <style name="PopupMenu" parent="@android:style/Widget.PopupMenu">
         <item name="android:popupBackground">?attr/popupMenuBackground</item>
+        <item name="android:dropDownVerticalOffset">8dp</item>
+        <item name="android:dropDownHorizontalOffset">0dp</item>
+        <item name="android:popupElevation">10dp</item>
     </style>
     <style name="ContentDialog" parent="@android:style/Theme.Dialog">
         <item name="android:windowNoTitle">true</item>

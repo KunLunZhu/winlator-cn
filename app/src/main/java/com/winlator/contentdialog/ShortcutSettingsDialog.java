@@ -394,7 +394,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
             PEParser.FileVersionInfo fileVersionInfo = PEParser.getFileVersionInfo(peFile);
             if (fileVersionInfo != null && !fileVersionInfo.FileDescription.isEmpty() &&
                                            !fileVersionInfo.OriginalFilename.isEmpty()) {
-                PopupMenu popupMenu = new PopupMenu(context, v);
+                PopupMenu popupMenu = AppUtils.createPopupMenu(context, v);
                 Menu menu = popupMenu.getMenu();
                 menu.add(fileVersionInfo.FileDescription);
                 menu.add(FileUtils.getBasename(fileVersionInfo.OriginalFilename));
@@ -402,12 +402,12 @@ public class ShortcutSettingsDialog extends ContentDialog {
                     etName.setText(String.valueOf(menuItem.getTitle()));
                     return true;
                 });
-                popupMenu.show();
+                AppUtils.showPopupMenu(popupMenu, v);
             }
         });
 
         findViewById(R.id.BTExtraArgsMenu).setOnClickListener((v) -> {
-            PopupMenu popupMenu = new PopupMenu(context, v);
+            PopupMenu popupMenu = AppUtils.createPopupMenu(context, v);
             popupMenu.inflate(R.menu.extra_args_popup_menu);
             popupMenu.setOnMenuItemClickListener((menuItem) -> {
             String value = String.valueOf(menuItem.getTitle());
@@ -415,7 +415,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
                 if (!execArgs.contains(value)) etExecArgs.setText(!execArgs.isEmpty() ? execArgs+" "+value : value);
                 return true;
             });
-            popupMenu.show();
+            AppUtils.showPopupMenu(popupMenu, v);
         });
 
         setOnConfirmCallback(() -> {
@@ -721,7 +721,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
     private void showShortcutDriveSearchPopup(View anchorView, final EditText editText,
                                               final ContainerManager containerManager) {
         final Context context = this.context;
-        PopupMenu popupMenu = new PopupMenu(context, anchorView);
+        PopupMenu popupMenu = AppUtils.createPopupMenu(context, anchorView);
         popupMenu.inflate(R.menu.drive_search_popup_menu);
         SubMenu subMenu = popupMenu.getMenu().findItem(R.id.menu_item_locations).getSubMenu();
         ArrayList<Container> containers = containerManager.getContainers();
@@ -759,7 +759,7 @@ public class ShortcutSettingsDialog extends ContentDialog {
             }
             return true;
         });
-        popupMenu.show();
+        AppUtils.showPopupMenu(popupMenu, anchorView);
     }
 
     private void loadControlsProfileSpinner(Spinner spinner, String selectedValue) {

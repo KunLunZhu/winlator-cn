@@ -183,8 +183,7 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
 
         private void showListItemMenu(View anchorView, final Shortcut shortcut) {
             final Context context = getContext();
-            PopupMenu listItemMenu = new PopupMenu(context, anchorView);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) listItemMenu.setForceShowIcon(true);
+            PopupMenu listItemMenu = AppUtils.createPopupMenu(context, anchorView);
 
             listItemMenu.inflate(R.menu.file_manager_popup_menu);
 
@@ -227,7 +226,7 @@ public class ShortcutsFragment extends BaseFileManagerFragment<Shortcut> {
                 }
                 return true;
             });
-            listItemMenu.show();
+            AppUtils.showPopupMenu(listItemMenu, anchorView);
         }
 
         private void sendToDesktop(Shortcut shortcut) {

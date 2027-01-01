@@ -8,8 +8,8 @@ android {
         applicationId 'com.winlator'
         minSdkVersion 26
         targetSdkVersion 28
-        versionCode 46
-        versionName "11.2.cn.17"
+        versionCode 47
+        versionName "11.2.cn.18"
     }
 
     buildTypes {

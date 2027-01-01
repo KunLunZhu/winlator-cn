@@ -28,6 +28,9 @@
     <attr name="colorSwitchThumbBorder" format="color" />
     <attr name="colorSwitchThumbShadow" format="color" />
     <attr name="colorSwitchHighlight" format="color" />
+    <attr name="colorStatusOnStart" format="color" />
+    <attr name="colorStatusOnEnd" format="color" />
+    <attr name="colorStatusOnBorder" format="color" />
     <attr name="colorInputStart" format="color" />
     <attr name="colorInputEnd" format="color" />
     <attr name="colorInputBorder" format="color" />

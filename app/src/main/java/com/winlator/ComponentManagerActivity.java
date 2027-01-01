@@ -210,7 +210,7 @@ public class ComponentManagerActivity extends AppCompatActivity {
             if (isRecommended) state = getString(R.string.component_recommended_short)+" · "+state;
             status.setText(state);
             status.setBackgroundResource(checked ? R.drawable.component_status_pill_on : R.drawable.component_status_pill_off);
-            status.setTextColor(checked ? Color.WHITE : themeColor(R.attr.colorPrimaryText));
+            status.setTextColor(checked ? themeColor(R.attr.colorAccentText) : themeColor(R.attr.colorPrimaryText));
         };
         refreshStatus.run();
 

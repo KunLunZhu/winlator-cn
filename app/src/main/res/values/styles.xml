@@ -66,6 +66,9 @@
         <item name="colorSwitchThumbBorder">#CACAD4</item>
         <item name="colorSwitchThumbShadow">#26000000</item>
         <item name="colorSwitchHighlight">#4DFFFFFF</item>
+        <item name="colorStatusOnStart">#EAF8EE</item>
+        <item name="colorStatusOnEnd">#D4EFDB</item>
+        <item name="colorStatusOnBorder">#9AD7AA</item>
         <item name="colorInputStart">#FFFFFF</item>
         <item name="colorInputEnd">#ECECF2</item>
         <item name="colorInputBorder">#D5D5DE</item>
@@ -124,6 +127,9 @@
         <item name="colorSwitchThumbBorder">#8B8B95</item>
         <item name="colorSwitchThumbShadow">#4D000000</item>
         <item name="colorSwitchHighlight">#2EFFFFFF</item>
+        <item name="colorStatusOnStart">#213F2A</item>
+        <item name="colorStatusOnEnd">#173020</item>
+        <item name="colorStatusOnBorder">#356F45</item>
         <item name="colorInputStart">#36363B</item>
         <item name="colorInputEnd">#26262A</item>
         <item name="colorInputBorder">#48484F</item>
